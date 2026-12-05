@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "iq.kezh.orders",
+    "sha256_cert_fingerprints": ["0B:3A:E2:71:10:6A:69:DE:5C:C8:C0:EF:B6:70:04:67:B4:25:AE:B5:5A:3A:FD:CC:62:19:44:17:59:FB:E2:F3"]
+  }
+}]
