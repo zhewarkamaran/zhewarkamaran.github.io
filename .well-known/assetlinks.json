@@ -1,8 +1,26 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "iq.kezh.orders",
-    "sha256_cert_fingerprints": ["0B:3A:E2:71:10:6A:69:DE:5C:C8:C0:EF:B6:70:04:67:B4:25:AE:B5:5A:3A:FD:CC:62:19:44:17:59:FB:E2:F3"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "iq.kezh.orders",
+      "sha256_cert_fingerprints": [
+        "0B:3A:E2:71:10:6A:69:DE:5C:C8:C0:EF:B6:70:04:67:B4:25:AE:B5:5A:3A:FD:CC:62:19:44:17:59:FB:E2:F3"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.zhewarkamaran.planner",
+      "sha256_cert_fingerprints": [
+        "0E:E4:8A:BD:2D:CD:B4:98:E7:FB:CE:F0:68:D9:27:F2:A5:F2:AF:ED:45:35:33:3D:75:0E:9E:BB:2B:84:4F:69"
+      ]
+    }
   }
-}]
+]
