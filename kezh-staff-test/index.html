@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>خۆماڵی کەژ - کارگە</title>
+<meta name="theme-color" content="#414f3e">
+<meta name="description" content="سیستەمی ئۆردەر و کارمەندانی خۆماڵی کەژ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="کەژ - کارگە">
+<link rel="stylesheet" href="staff.css">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1080x2340.png">
+
+<style>
+/* VOICE: a calm factory dispatch desk — clear, sturdy, nothing decorative
+   IDEA: the dispatch clipboard: every order is a slip that moves from received to sent
+   PICTURE: the live board itself — status counts on top, order slips with fill bars below
+   COLOUR and TYPE: Kezh forest green #414f3e and cream #e7e1b1 from the logo; signal colours only for status; Rudaw throughout
+   LAYOUT: green header band with tabs, the board under it, drawers slide in for forms */
+@font-face{font-family:Rudaw;src:url(rudaw.ttf) format("truetype");font-display:swap}
+:root{color-scheme:light dark;--g:#414f3e;--g2:#2f3a2d;--cr:#e7e1b1;--bg:light-dark(#f4f2e9,#131912);--card:light-dark(#fff,#1c241b);--ink:light-dark(#1c251b,#ebe7d0);--mut:light-dark(#5b6657,#a3ad9e);--line:light-dark(#e1ddcc,#2d372b);--soft:light-dark(#ebe8d8,#242d22);--new:#6b7280;--prep:#bd820f;--partial:#d2601c;--done:#2e7d45;--closed:#8b6a2a;--cancel:#b3372a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rudaw,"Noto Naskh Arabic",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 55%,var(--cr));outline-offset:2px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+.auth{position:fixed;inset:0;z-index:200;background:var(--g);color:var(--cr);display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));overflow:auto}
+.auth-card{width:min(420px,100%);text-align:center}
+.auth-card>img{width:88px;height:88px;border-radius:22px;border:1px solid rgb(231 225 177/.35)}
+.auth-card h1{font-weight:normal;font-size:30px;margin:12px 0 2px}
+.auth-sub{margin:0 0 20px;opacity:.8;font-size:15px}
+.ap{background:var(--bg);color:var(--ink);border-radius:18px;padding:20px;text-align:start;box-shadow:0 20px 50px rgb(0 0 0/.25)}
+.ap h2{font-weight:normal;font-size:20px;margin:0 0 12px}
+.ap label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.ap input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;font-size:16px;direction:ltr;text-align:left}
+.ap input.rtl{direction:rtl;text-align:right}
+.ap .go{width:100%;margin-top:16px;background:var(--g);color:var(--cr);border:0;border-radius:12px;min-height:50px;font-size:17px}
+.ap .go:disabled{opacity:.6}
+.ap .links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.ap .links button{background:none;border:0;color:var(--g);text-decoration:underline;text-underline-offset:3px;padding:4px 0;min-height:36px}
+.ap p{margin:6px 0;line-height:1.7}
+.ap .row2{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.ap .row2 button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.auth-msg{min-height:24px;margin:12px 0 0;font-size:15px}
+.auth-msg.err{color:#ffb4a3}
+.boot-dot{width:10px;height:10px;border-radius:50%;background:var(--cr);display:inline-block;margin:18px 3px 0;animation:bd 1s infinite alternate}
+.boot-dot:nth-child(2){animation-delay:.2s}.boot-dot:nth-child(3){animation-delay:.4s}
+@keyframes bd{to{opacity:.25}}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:95;background:var(--g2);color:var(--cr);border-radius:14px;padding:8px 10px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgb(0 0 0/.25);font-size:15px}
+.upd button{background:var(--cr);color:var(--g2);border:0;border-radius:10px;padding:6px 14px;min-height:38px}
+@media(max-width:600px){.upd{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="auth" id="boot"><div class="auth-card"><img src="logo.jpg" alt=""><h1>خۆماڵی کەژ - کارگە</h1><p class="auth-sub">ئۆردەر و کارمەندان</p><span class="boot-dot"></span><span class="boot-dot"></span><span class="boot-dot"></span></div></div>
+<div class="auth" id="auth" hidden><div class="auth-card"><img src="logo.jpg" alt="لۆگۆی خۆماڵی کەژ"><h1>خۆماڵی کەژ - کارگە</h1><p class="auth-sub">ئۆردەر و کارمەندان</p>
+  <form class="ap" id="pLogin" novalidate><h2>چوونەژوورەوە</h2>
+    <label for="lEmail">ئیمەیڵ</label><input id="lEmail" type="email" autocomplete="username" inputmode="email" required>
+    <label for="lPass">وشەی نهێنی</label><input id="lPass" type="password" autocomplete="current-password" required>
+    <button class="go" type="submit">چوونەژوورەوە</button>
+    <div class="links"><button type="button" data-ap="pSignup">هەژمارێکی نوێ دروست بکە</button><button type="button" data-ap="pReset">وشەی نهێنیت لەبیر چووە؟</button></div></form>
+  <form class="ap" id="pSignup" novalidate hidden><h2>هەژماری نوێ</h2>
+    <label for="sName">ناوی تەواو</label><input id="sName" class="rtl" autocomplete="name" required>
+    <label for="sEmail">ئیمەیڵ</label><input id="sEmail" type="email" autocomplete="username" inputmode="email" required>
+    <label for="sPass">وشەی نهێنی (لانیکەم 6 پیت)</label><input id="sPass" type="password" autocomplete="new-password" required>
+    <button class="go" type="submit">دروستکردنی هەژمار</button>
+    <div class="links"><button type="button" data-ap="pLogin">هەژمارم هەیە، چوونەژوورەوە</button></div></form>
+  <form class="ap" id="pReset" novalidate hidden><h2>گۆڕینی وشەی نهێنی</h2><p>ئیمەیڵەکەت بنووسە، بەستەرێکی گۆڕینی وشەی نهێنیت بۆ دەنێرین.</p>
+    <label for="rEmail">ئیمەیڵ</label><input id="rEmail" type="email" autocomplete="username" inputmode="email" required>
+    <button class="go" type="submit">ناردنی بەستەر</button>
+    <div class="links"><button type="button" data-ap="pLogin">گەڕانەوە بۆ چوونەژوورەوە</button></div></form>
+  <div class="ap" id="pWait" hidden><h2>چاوەڕێی دەسەڵات</h2><p>سڵاو <b id="waitName"></b>. هەژمارەکەت دروست کرا.</p><p>بەڕێوەبەری کارگە دەبێت دەسەڵاتت بۆ دیاری بکات. هەر کە دیاری کرا، ئەم پەڕەیە خۆی دەکرێتەوە.</p>
+    <div class="row2"><button type="button" data-out>چوونەدەرەوە</button></div></div>
+  <div class="ap" id="pVerify" hidden><h2>پشتڕاستکردنەوەی ئیمەیڵ</h2><p>بۆ چالاککردنی هەژماری بەڕێوەبەری کارگە، ئیمەیڵەکەت پشتڕاست بکەرەوە: بەستەرەکەی ناو ئیمەیڵەکە بکەرەوە، پاشان «پشتڕاستم کردەوە» دابگرە.</p>
+    <div class="row2"><button type="button" id="vDone">پشتڕاستم کردەوە</button><button type="button" id="vSend">ناردنەوەی ئیمەیڵ</button><button type="button" data-out>چوونەدەرەوە</button></div></div>
+  <p class="auth-msg" id="authMsg" role="status"></p>
+</div></div>
+<div class="upd" id="upd" hidden>وەشانێکی نوێی ئەپەکە ئامادەیە <button type="button" id="updBtn">نوێکردنەوە</button></div>
+
+<style>
+.top{background:var(--g);color:var(--cr)}
+.top .wrap{max-width:1240px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(4vw,16px) 0}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand img{width:52px;height:52px;border-radius:14px;border:1px solid rgb(231 225 177/.35)}
+.brand h1{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.1;font-weight:normal}
+.brand p{margin:2px 0 0;font-size:14px;opacity:.8}
+.brand .grow{flex:1}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 12px;border-radius:99px;background:rgb(0 0 0/.18);white-space:nowrap}
+.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#c9c3a0}
+.sync.on::before{background:#7ee08f;box-shadow:0 0 0 3px rgb(126 224 143/.25)}
+.sync.bad::before{background:#ff8a70}
+.newbtn{background:var(--cr);color:var(--g2);border:0;border-radius:12px;padding:10px 20px;font-size:17px;min-height:46px;white-space:nowrap}
+.newbtn:hover{background:#f1ecc6}
+.tabs{display:flex;gap:4px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;background:none;border:0;color:var(--cr);padding:10px 18px;border-radius:12px 12px 0 0;min-height:46px;font-size:16px;opacity:.85}
+.tab.on{background:var(--bg);color:var(--ink);opacity:1}
+.tab b{font-weight:normal;font-size:12px;background:var(--partial);color:#fff;border-radius:99px;padding:0 7px;margin-inline-start:6px}
+.hst{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.me{font-size:13px;opacity:.95;white-space:nowrap;background:none;border:0;color:inherit;padding:2px 0;text-decoration:underline;text-decoration-color:rgb(231 225 177/.4);text-underline-offset:4px}
+.inst{background:rgb(0 0 0/.18);color:var(--cr);border:1px solid rgb(231 225 177/.35);border-radius:99px;padding:4px 12px;font-size:13px;min-height:32px}
+.tab .ts{display:none}
+.note-bar{background:color-mix(in srgb,var(--prep) 18%,var(--bg));color:var(--ink);text-align:center;font-size:15px;padding:10px 16px;border-bottom:1px solid color-mix(in srgb,var(--prep) 40%,var(--line))}
+.note-bar.bad{background:color-mix(in srgb,var(--cancel) 14%,var(--bg));border-color:color-mix(in srgb,var(--cancel) 40%,var(--line))}
+@media(max-width:600px){.brand img{width:42px;height:42px}.brand .newbtn{width:100%;order:9}.hst{align-items:flex-start}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:40;margin:0;background:var(--g2);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:3px;box-shadow:0 -4px 18px rgb(0 0 0/.2)}
+.tab{flex:1 1 0;border-radius:10px;padding:4px 2px;font-size:13px;min-height:50px;position:relative}
+.tab .tl{display:none}.tab .ts{display:inline}
+.tab.on{background:var(--cr);color:var(--g2)}
+.tab b{position:absolute;top:2px;left:4px;margin:0}
+.top .wrap{padding-bottom:14px}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <img src="logo.jpg" alt="لۆگۆی خۆماڵی کەژ">
+      <div class="grow">
+        <h1 id="hTitle">خۆماڵی کەژ - کارگە</h1>
+        <p id="hSub">بەدواداچوونی ڕۆژانەی ئۆردەر</p>
+      </div>
+      <div class="secsw" id="secSw" hidden><button type="button" data-sec="orders">ئۆردەرەکان</button><button type="button" data-sec="staff">کارمەندان</button></div>
+      <div class="hst"><button class="me" id="me" hidden></button><span class="sync" id="sync">پەیوەندی دەکرێت…</span><button class="inst" id="bInstall" hidden>دامەزراندنی ئەپ</button></div>
+      <button class="newbtn" id="bNew" hidden>+ ئۆردەری نوێ</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-v="day"><span class="tl">ڕۆژانە</span><span class="ts">ڕۆژانە</span></button>
+      <button class="tab" data-v="short"><span class="tl">کەموکوڕییەکان</span><span class="ts">کەموکوڕی</span><b id="shortN" hidden></b></button>
+      <button class="tab" data-v="week"><span class="tl">ڕاپۆرتی هەفتانە</span><span class="ts">ڕاپۆرت</span></button>
+      <button class="tab" data-v="log"><span class="tl">چالاکییەکان</span><span class="ts">چالاکی</span></button>
+      <button class="tab" data-v="setup" id="tSet" hidden><span class="tl">ڕێکخستنەکان</span><span class="ts">ڕێکخستن</span></button>
+    </nav>
+  </div>
+</header>
+<div class="note-bar" id="noteBar" hidden></div>
+
+<style>
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 70px}
+.view[hidden]{display:none}
+.row-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.datenav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.daylbl{font-size:22px;margin-inline-end:6px}
+.ib{width:46px;height:46px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:22px;line-height:1}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:46px;font-size:16px;width:100%}
+textarea{min-height:80px;resize:vertical;line-height:1.7}
+input[type=date],input[type=time]{width:auto;direction:ltr;text-align:right}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--g)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 16px;min-height:46px;white-space:nowrap}
+.btn:hover{border-color:var(--g)}
+.btn.pri{background:var(--g);color:var(--cr);border-color:var(--g)}
+.btn.warn{color:var(--cancel)}
+.btn.sm{min-height:38px;padding:4px 12px;font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+.tools input{max-width:300px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:18px 0 12px}
+.stat{--c:var(--g);text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-weight:normal;font-size:32px;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.stat span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.stat.on{outline:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--card))}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.cf{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 14px;min-height:40px;font-size:15px}
+.cf.on{background:var(--g);color:var(--cr);border-color:var(--g)}
+h2{font-size:20px;font-weight:normal;margin:26px 0 10px;display:flex;align-items:baseline;gap:8px}
+h2 small{font-size:14px;color:var(--mut)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.card{--c:var(--new);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.card:hover{box-shadow:0 6px 22px rgb(20 30 18/.09);border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
+.card.x{opacity:.72}.card.x .dest{text-decoration:line-through}
+.c-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.code{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.tm{margin-inline-start:auto;font-size:13px;color:var(--mut);white-space:nowrap}
+.st{font-size:13px;padding:2px 11px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 72%,var(--ink));white-space:nowrap}
+.badge{font-size:12.5px;border:1px solid;border-radius:99px;padding:0 9px;white-space:nowrap}
+.badge.late{color:var(--cancel)}.badge.prior{color:var(--partial)}
+.dest{font-size:20px;line-height:1.3}
+.dest small{font-size:15px;color:var(--mut)}
+.meta{font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 14px}
+.meta .bad{color:var(--partial)}
+.pbar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--c);border-radius:99px}
+.why{font-size:14px;background:var(--soft);border-radius:8px;padding:4px 10px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+@media(max-width:600px){.stats{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(4vw,16px));padding-inline:max(4vw,16px)}.stat{flex:none;min-width:108px}.stat b{font-size:26px}.daylbl{width:100%}.tools input{max-width:none}}
+@media(max-width:600px){main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}.tools .btn{flex:1 1 auto}}
+.empty{grid-column:1/-1;padding:26px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:16px}
+</style>
+<main id="ordersMain">
+<section class="view" id="v-day">
+  <div class="row-bar">
+    <div class="datenav">
+      <span class="daylbl" id="dLbl">ئەمڕۆ</span>
+      <button class="ib" id="dPrev" aria-label="ڕۆژی پێشوو">›</button>
+      <input type="date" id="dDate" aria-label="بەروار">
+      <button class="ib" id="dNext" aria-label="ڕۆژی دواتر">‹</button>
+      <button class="btn" id="dToday">ئەمڕۆ</button>
+    </div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="گەڕان: کۆد، شوێن، کاڵا…" aria-label="گەڕان">
+      <button class="btn" id="dCopy">کۆپی بۆ واتسئاپ</button>
+    </div>
+  </div>
+  <div class="stats" id="dStats"></div>
+  <div class="chips" id="dGroups"></div>
+  <h2>ئۆردەرەکانی ئەم ڕۆژە <small id="dCount"></small></h2>
+  <div class="list" id="dList"></div>
+  <div id="oldWrap">
+    <h2>هێشتا کراوەن لە ڕۆژانی پێشوو <small id="oCount"></small></h2>
+    <div class="list" id="dOld"></div>
+  </div>
+</section>
+
+<style>
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{font-weight:normal;color:var(--mut);font-size:13px;text-align:start;border-bottom:2px solid var(--line);padding:8px 6px;white-space:nowrap}
+.tbl td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+.tbl .n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.grp td{background:var(--soft);font-size:14px;color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.box h3{margin:0 0 8px;font-size:18px;font-weight:normal}
+.hint{font-size:14px;color:var(--mut);margin:4px 0 10px}
+.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<section class="view" id="v-short" hidden>
+  <div class="row-bar">
+    <h2 style="margin:0">کاڵای ماوە و کەموکوڕییەکان</h2>
+    <div class="chips" id="sGroups"></div>
+  </div>
+  <p class="hint">هەموو ئەو کاڵایانەی داواکراون و هێشتا نەنێردراون. لیستی یەکەم پێت دەڵێت چی ئامادە بکرێت؛ لیستی دووەم کەموکوڕی ئەو ئۆردەرانەیە کە بەشێکیان نێردراوە.</p>
+  <div class="two">
+    <div class="box"><h3>پێویستی کۆکراوە بۆ ئامادەکردن</h3><div id="sNeed"></div></div>
+    <div class="box"><h3>کەموکوڕی بەپێی شوێن</h3><div id="sList"></div></div>
+  </div>
+</section>
+
+<style>
+.wk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wk .lbl{font-size:18px;padding:0 6px}
+.rep h2.fd{font-size:clamp(24px,3.2vw,34px);line-height:1.15;margin:18px 0 4px;text-wrap:balance}
+.rep .sub{color:var(--mut);margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-weight:normal;font-size:clamp(26px,3vw,34px);line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--mut)}
+.kpi em{display:block;font-style:normal;font-size:13px;color:var(--mut)}
+.rep h3{font-size:18px;font-weight:normal;margin:22px 0 8px}
+.cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;padding-top:6px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;color:var(--mut)}
+.col .stk{display:flex;flex-direction:column-reverse;border-radius:8px 8px 3px 3px;overflow:hidden;background:var(--soft);min-height:3px}
+.col .stk i{display:block}
+.col b{font-weight:normal;color:var(--ink);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-inline-end:5px;vertical-align:-1px}
+.mini{display:inline-block;width:70px;height:6px;background:var(--soft);border-radius:9px;overflow:hidden;vertical-align:middle;margin-inline-start:6px}
+.mini i{display:block;height:100%;background:var(--done)}
+.short-txt{color:var(--partial)}
+.col .ds{display:none}
+@media(max-width:560px){.cols{gap:4px}.kpi{padding:8px 10px}.kpi b{font-size:24px}.col{font-size:11px}.col .dl{display:none}.col .ds{display:block}}
+</style>
+<section class="view" id="v-week" hidden>
+  <div class="row-bar">
+    <div class="wk">
+      <button class="ib" id="wPrev" aria-label="هەفتەی پێشوو">›</button>
+      <span class="lbl" id="wLbl"></span>
+      <button class="ib" id="wNext" aria-label="هەفتەی دواتر">‹</button>
+      <button class="btn" id="wNow">ئەم هەفتەیە</button>
+    </div>
+    <div class="tools">
+      <button class="btn" id="wCopy">کۆپی بۆ واتسئاپ</button>
+      <button class="btn pri" id="wHtml">داگرتنی ڕاپۆرت</button>
+      <button class="btn" id="wCsv">داتا (CSV)</button>
+    </div>
+  </div>
+  <div id="wBody" class="rep"></div>
+</section>
+
+<style>
+.acts-l{list-style:none;margin:0 0 10px;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.acts-l li{display:flex;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.acts-l li:last-child{border-bottom:0}
+.acts-l .lt{color:var(--mut);font-variant-numeric:tabular-nums;min-width:44px}
+.acts-l li div{flex:1}
+.acts-l small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
+.lday{font-size:16px;font-weight:normal;margin:18px 0 8px}
+.lday small{color:var(--mut);font-size:13px}
+.lsum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.lsum span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px}
+#v-log select{width:auto;min-width:150px}
+@media(max-width:600px){#v-log .tools select{flex:1 1 40%;min-width:0}}
+</style>
+<section class="view" id="v-log" hidden>
+  <div class="row-bar">
+    <h2 style="margin:0">چالاکییەکان</h2>
+    <div class="tools">
+      <select id="lUser" aria-label="کەس"></select>
+      <select id="lDays" aria-label="ماوە"><option value="1">ئەمڕۆ</option><option value="7" selected>7 ڕۆژی ڕابردوو</option><option value="30">30 ڕۆژی ڕابردوو</option><option value="60">60 ڕۆژی ڕابردوو</option></select>
+      <input type="search" id="lQ" placeholder="گەڕان: کۆد، شوێن، کار…" aria-label="گەڕان لە چالاکییەکان">
+    </div>
+  </div>
+  <p class="hint">هەموو کارێک لێرە تۆمار دەکرێت: کێ، کەی و چی گۆڕی. هەر کەسێک تەنها لە تۆماری خۆیدا دەنووسێت و ناتوانێت تۆماری کەسانی تر بگۆڕێت یان بیسڕێتەوە.</p>
+  <div class="lsum" id="lSum"></div>
+  <div id="lBody"></div>
+</section>
+
+<style>
+.hits{position:absolute;inset-inline:0;top:100%;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.15);overflow:hidden}
+.hits:empty{display:none}
+.hits button{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;min-height:44px}
+.hits button:hover{background:var(--soft)}
+.ptbl td,.ptbl th{text-align:center}.ptbl td:first-child,.ptbl th:first-child{text-align:start}
+.ptbl .y{color:var(--done)}.ptbl .no{color:var(--mut)}
+.dests{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.dcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:var(--bg)}
+.dcard .r{display:flex;gap:8px;align-items:center}
+.dcard label{font-size:13px;color:var(--mut)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+.catrow td{padding:4px}
+.catrow input{min-height:40px}
+.savebar{position:sticky;bottom:0;z-index:3;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:12px 0;display:flex;gap:10px;align-items:center;border-top:1px solid var(--line)}
+@media(max-width:600px){.savebar{bottom:62px}}
+</style>
+<section class="view" id="v-setup" hidden>
+  <div id="rolesWrap"></div>
+  <div id="setBody"></div>
+  <div class="savebar"><button class="btn pri" id="setSave">پاشەکەوتکردنی ڕێکخستنەکان</button><span class="hint" id="setMsg"></span></div>
+</section>
+</main>
+<main class="smain" id="staffMain" hidden></main>
+<div class="more" id="sMore" hidden></div>
+
+<style>
+.drawer{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end}
+.drawer[hidden]{display:none}
+.dr-back{position:absolute;inset:0;background:rgb(10 16 10/.45)}
+.dr-panel{position:relative;width:min(660px,100%);height:100%;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 40px rgb(0 0 0/.25);animation:slin .22s ease-out}
+@keyframes slin{from{transform:translateX(-30px);opacity:.4}}
+.dr-head{background:var(--g);color:var(--cr);padding:12px 18px;display:flex;align-items:center;gap:10px}
+.dr-head h3{margin:0;font-size:20px;font-weight:normal;flex:1}
+.dr-head .ib{background:rgb(0 0 0/.15);border-color:transparent;color:var(--cr)}
+.dr-body{flex:1;overflow:auto;padding:16px 18px 30px}
+.dr-foot{border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap;background:var(--card)}
+.fld{display:grid;gap:4px;margin-bottom:14px}
+.fld>label,.lab{font-size:14px;color:var(--mut)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.dg{margin-bottom:8px}
+.dg>span{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+.opt{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 16px;min-height:42px;margin:0 0 6px 6px}
+.opt.on{background:var(--g);color:var(--cr);border-color:var(--g)}
+.paste{border:1px dashed color-mix(in srgb,var(--g) 50%,var(--line));border-radius:14px;padding:12px;background:color-mix(in srgb,var(--g) 5%,var(--card));margin-bottom:14px}
+.paste textarea{min-height:110px}
+.paste .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.itbl{width:100%;border-collapse:collapse}
+.itbl th{font-weight:normal;font-size:13px;color:var(--mut);text-align:start;padding:4px}
+.itbl td{padding:3px}
+.itbl td.k{width:96px}.itbl td.u{width:118px}.itbl td.d{width:46px}
+.itbl input{min-height:42px;padding:6px 10px}
+.itbl tr.fr input{background:color-mix(in srgb,var(--partial) 8%,var(--card))}
+.itbl .fix{display:block;font-size:12px;color:var(--mut);padding:0 4px}
+.xb{width:42px;height:42px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:18px;color:var(--mut)}
+.warnbox{border:1px solid color-mix(in srgb,var(--partial) 45%,var(--line));background:color-mix(in srgb,var(--partial) 8%,var(--card));border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.warnbox ul{margin:6px 0;padding-inline-start:20px}
+.infobox{background:var(--soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.dmeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.dmeta div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.dmeta dt{font-size:12.5px;color:var(--mut)}.dmeta dd{margin:0}
+.ships{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.ships li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14.5px;display:flex;gap:8px;align-items:flex-start}
+.ships li div{flex:1}
+.ships small{color:var(--mut)}
+.log{font-size:13.5px;color:var(--mut);padding-inline-start:18px}
+.raw{white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:10px;font:inherit;font-size:14px}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;padding:6px 0}
+h4{font-weight:normal;font-size:16px;margin:16px 0 8px}
+.qin{width:90px;min-height:40px;text-align:center;direction:ltr}
+.modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.m-back{position:absolute;inset:0;background:rgb(10 16 10/.5)}
+.m-box{position:relative;background:var(--bg);border-radius:16px;padding:18px;width:min(460px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgb(0 0 0/.3)}
+.m-box h3{margin:0 0 10px;font-weight:normal;font-size:19px}
+.m-foot{display:flex;gap:8px;margin-top:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--g2);color:var(--cr);padding:10px 18px;border-radius:12px;z-index:90;font-size:15px;box-shadow:0 8px 24px rgb(0 0 0/.25);max-width:92vw}
+.toast[hidden]{display:none}
+.toast.err{background:var(--cancel);color:#fff}
+@media(max-width:600px){.toast{bottom:84px}
+.itbl thead{display:none}.itbl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px;gap:4px;padding:6px 0;border-bottom:1px solid var(--line)}
+.itbl td{padding:0}.itbl td:first-child{grid-column:1/-1}.itbl td.k,.itbl td.u,.itbl td.d{width:auto}
+.dr-foot .btn{flex:1 1 auto}}
+</style>
+<div class="drawer" id="drawer" hidden>
+  <div class="dr-back" data-close></div>
+  <aside class="dr-panel" role="dialog" aria-modal="true" aria-labelledby="drTitle">
+    <div class="dr-head"><h3 id="drTitle"></h3><button class="ib" data-close aria-label="داخستن">×</button></div>
+    <div class="dr-body" id="drBody"></div>
+    <div class="dr-foot" id="drFoot"></div>
+  </aside>
+</div>
+<div class="modal" id="modal" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<datalist id="catList"></datalist><datalist id="unitList"></datalist><datalist id="subList"></datalist><datalist id="drvList"></datalist>
+
+
+<script src="firebase-config.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="staff-core.js"></script>
+<script src="staff.js"></script>
+<script>
+{
+'use strict';
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const parseYmd = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const dayDiff = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
+const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fmtD = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '';
+const fmtDs = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}` : '';
+const DIG = s => String(s ?? '').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776);
+const num = v => { const n = parseFloat(DIG(v).replace(/[,،٫]/, '.')); return isFinite(n) ? n : 0; };
+const fmtN = n => (Math.round(n * 100) / 100).toLocaleString('en-US');
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const rid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+const clone = o => JSON.parse(JSON.stringify(o));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const T = c => `\u2066#${c}\u2069`;
+const CH = c => `<bdi dir="ltr">#${esc(c)}</bdi>`;
+const DAYS = ['یەکشەممە','دووشەممە','سێشەممە','چوارشەممە','پێنجشەممە','هەینی','شەممە'];
+const DAYS_S = ['یەک','دوو','سێ','چوار','پێنج','هەینی','شەممە'];
+const dayName = s => DAYS[parseYmd(s).getDay()];
+const weekStart = s => { const d = parseYmd(s); d.setDate(d.getDate() - (d.getDay() + 1) % 7); return ymd(d); };
+function norm(s) {
+  return DIG(s).replace(/ه‌/g, 'ە').replace(/ة/g, 'ە').replace(/ك/g, 'ک').replace(/[يى]/g, 'ی').replace(/ھ/g, 'ه')
+    .replace(/[‌‍ـً-ٟ]/g, '').replace(/ه(?=$|[\s\d.,،)\-])/g, 'ە').replace(/\s+/g, ' ').trim();
+}
+const key = s => norm(s).replace(/ڕ/g, 'ر').replace(/ڵ/g, 'ل').replace(/ێ/g, 'ی').replace(/ۆ/g, 'و').replace(/وو/g, 'و').replace(/ە/g, 'ه').replace(/[\s\-–_.]/g, '').toLowerCase();
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const c = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); best = Math.min(best, c[j]); }
+    if (best > max) return max + 1; p = c;
+  }
+  return p[b.length];
+}
+
+/* ---------- css of the downloaded report ---------- */
+const REP_CSS = `:root{--g:#414f3e;--cr:#e7e1b1;--ink:#1c251b;--mut:#5b6657;--line:#e1ddcc;--soft:#ebe8d8;--new:#6b7280;--prep:#bd820f;--partial:#d2601c;--done:#2e7d45;--closed:#8b6a2a;--cancel:#b3372a}
+*{box-sizing:border-box}body{margin:0;background:#f4f2e9;color:var(--ink);font:15px/1.6 Rudaw,Tahoma,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{max-width:900px;margin:24px auto;background:#fff;padding:0 32px 24px;border-radius:14px;overflow:hidden}
+.rh{display:flex;align-items:center;gap:14px;background:var(--g);color:var(--cr);margin:0 -32px 8px;padding:16px 32px}
+.rh img{width:56px;height:56px;border-radius:12px}.rh b{display:block;font-weight:normal;font-size:22px;line-height:1.2}.rh span{font-size:14px;opacity:.85}.rh .rd{margin-inline-start:auto;font-size:13px}
+.rf{margin-top:20px;font-size:12px;color:var(--mut);text-align:center}
+.rep h2.fd{font-size:28px;line-height:1.2;margin:14px 0 4px;font-weight:normal}.rep .sub{color:var(--mut);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.kpi b{display:block;font-weight:normal;font-size:26px;line-height:1.2}
+.kpi span{font-size:13px;color:var(--mut)}.kpi em{display:block;font-style:normal;font-size:12px;color:var(--mut)}
+.rep h3{font-size:17px;font-weight:normal;margin:18px 0 6px;color:var(--g)}
+.cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.col{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:12px;color:var(--mut)}
+.col .stk{display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden;background:var(--soft);min-height:3px}.col .stk i{display:block}.col b{font-weight:normal;color:var(--ink);font-size:14px}.col .ds{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-inline-end:5px;vertical-align:-1px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl th{font-weight:normal;color:var(--mut);font-size:12px;text-align:start;border-bottom:2px solid var(--line);padding:6px 5px}
+.tbl td{border-bottom:1px solid var(--line);padding:6px 5px;vertical-align:top}.tbl .n{white-space:nowrap}
+.mini{display:inline-block;width:56px;height:6px;background:var(--soft);border-radius:9px;overflow:hidden;vertical-align:middle;margin-inline-start:6px}.mini i{display:block;height:100%;background:var(--done)}
+.short-txt{color:var(--partial)}small{color:var(--mut)}
+@page{size:A4;margin:10mm}
+@media print{body{background:#fff}.page{margin:0;max-width:none;padding:0;border-radius:0}.rh{margin:0 0 8px;border-radius:10px}.rf{display:none}tr{break-inside:avoid}h3{break-after:avoid}.cols{break-inside:avoid}}
+@media(max-width:640px){.page{margin:0;border-radius:0;padding:0 14px 20px}.rh{margin:0 -14px 8px;padding:14px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.col .dl{display:none}.col .ds{display:block}}`;
+
+/* ---------- labels and defaults ---------- */
+const ST = {new:'نەنێردراوە', prep:'ئامادە دەکرێت', partial:'بە کەموکوڕی نێردرا', done:'تەواو نێردرا', closed:'داخرا بە کەموکوڕی', cancel:'هەڵوەشایەوە'};
+const ST_ORDER = {new:0, prep:1, partial:2, closed:3, done:4, cancel:5};
+const GRP = {branch:'لقەکان', dist:'دابەشکردنی مارکێت', fest:'ڤیستیڤاڵ'};
+const SRC = {wa:'واتسئاپ', tel:'تەلەفۆن', walk:'ڕاستەوخۆ', other:'هی تر'};
+const UNIT_VAR = [
+  ['سەتڵ', ['سەتڵ','سەتل','ستل','سطل','سەطل','سەتڵی','سەتلی']],
+  ['پارچە', ['پارچە','پارجە','پارچه','پارجه','قطعە','قطع']],
+  ['کارتۆن', ['کارتۆن','کارتون','کارتۆنی','کارتونە','کرتونە','کرتون','کارتۆنە']],
+  ['دانە', ['دانە','دانه','دانەی','دنە','عدد','حبە','حبه']],
+  ['کیلۆ', ['کیلۆ','کیلو','کیلۆگرام','کغم','kg']],
+  ['پاکەت', ['پاکەت','پاکێت','پاکت','باکیت','پاکەتی']],
+  ['قوتوو', ['قوتوو','قوتو','علبە','علب']],
+  ['بوتڵ', ['بوتڵ','بوتل','شووشە','شوشە']],
+  ['کیس', ['کیس','کیسە']],
+  ['گاڵۆن', ['گاڵۆن','گالون','گالۆن']]
+];
+const DEF = {
+  lateDays: 1,
+  dests: [
+    {id:'orzdi', n:'ئۆرزدی', g:'branch', a:['ئۆرزی','ئورزدی','اورزدی'], sub:false, on:true, subs:[]},
+    {id:'barchina', n:'بەرچینە', g:'branch', a:['بەرچینا','برچینە'], sub:false, on:true, subs:[]},
+    {id:'halabja', n:'بازاڕی هەڵەبجە', g:'branch', a:['بازاری هەڵەبجە','لقی هەڵەبجە'], sub:false, on:true, subs:[]},
+    {id:'dist-sul', n:'مارکێتەکانی سلێمانی', g:'dist', a:['دابەشکردنی سلێمانی'], sub:true, on:true, subs:[]},
+    {id:'dist-hal', n:'مارکێتەکانی هەڵەبجە', g:'dist', a:['دابەشکردنی هەڵەبجە'], sub:true, on:true, subs:[]},
+    {id:'fest', n:'ڤیستیڤاڵ', g:'fest', a:['فێستیڤاڵ','مهرجان'], sub:true, on:true, subs:['ڤیستیڤاڵی هەنار – هەڵەبجە','ڤیستیڤاڵی کەلار','ڤیستیڤاڵی سلێمانی']}
+  ],
+  items: [['بنێشتی 20 گرام','سەتڵ'],['بنێشتی 40 گرام','سەتڵ'],['بنێشتی ربعی','سەتڵ'],['دەبەی ڕاشی نیو کیلۆ','پارچە'],['دەبەی ڕاشی کیلۆ','پارچە'],['ئاوی بچوک','کارتۆن'],['ئاوی گەورە','کارتۆن'],['زەیتی مێخک','دانە'],['زەیتی ڕەشکەی گەورە','دانە'],['زەیتی ڕۆزماری گەورە','دانە'],['بادەم شیرین','دانە'],['دۆشاوی توو','کارتۆن'],['ڕووبەهەنار 250ملل','دانە'],['زەیتی زەیتوونی کەژ','دانە'],['زەیتی زەیتوون بە کیلۆگرام','کیلۆ'],['زەیتی گوێزهند 900ملل','دانە'],['کەرەی علی بابا 250گرام','دانە'],['ئاوتکی گوڵ محمدی','دانە'],['زەیتی گوڵەبەیبوون 60ملل','دانە'],['سرکەی سێوی سەوز','دانە']].map(([n, u]) => ({n, u})),
+  units: ['سەتڵ','پارچە','کارتۆن','دانە','کیلۆ','پاکەت','قوتوو','بوتڵ','کیس','گاڵۆن'],
+  reasons: ['بەرهەم لە کۆگادا نەماوە','بەرهەمهێنان تەواو نەبووە','بەستەبەندی تەواو نەبووە','ئۆتۆمبێل یان شۆفێر نەبوو','کەمی کرێکار','بە داوای کڕیار','کێشەی کوالیتی','هۆکاری تر']
+};
+
+/* ---------- state ---------- */
+const ROLES = {manager: 'بەڕێوەبەری کارگە', exec: 'بەڕێوەبەرایەتی باڵا', entry: 'تۆمارکردنی ئۆردەر', prod: 'بەرهەمهێنان و بەستەبەندی'};
+const PERM = {manager: 'create edit cancel delete ship unship prep close note settings', entry: 'create edit cancel ship unship prep close note', prod: 'prep ship note', exec: '', none: ''};
+const PERM_ROWS = [['view', 'بینینی هەموو ئۆردەر، کەموکوڕی، ڕاپۆرت و چالاکییەکان'], ['create', 'تۆمارکردنی ئۆردەری نوێ'], ['edit', 'دەستکاریکردنی ئۆردەر'], ['cancel', 'هەڵوەشاندنەوەی ئۆردەر'], ['delete', 'سڕینەوەی ئۆردەر'], ['prep', 'دیاریکردنی «ئامادە دەکرێت»'], ['ship', 'تۆمارکردنی ناردن'], ['close', 'داخستنی کەموکوڕی'], ['note', 'نووسینی هۆکار و تێبینی'], ['settings', 'ڕێکخستنەکان و باکئەپ'], ['roles', 'دیاریکردنی دەسەڵاتی کەسەکان']];
+const ENV = window.KEZH_ENV === 'test' ? 'test' : 'live';
+const ORDERS_ON = window.KEZH_ORDERS !== false;
+const STAFF_LBL = {owner: 'بەڕێوەبەری کارگە', emp: 'کارمەند', sup: 'سەرپەرشتیار', exec: 'بەڕێوەبەری جێبەجێکار'};
+const S = {cfg: clone(DEF), A: new Map(), B: new Map(), extra: {}, cut: addDays(today(), -70), view: 'day', day: today(), week: weekStart(today()), f: {st: 'all', g: 'all', q: ''}, sg: 'all', setDirty: false, dr: null,
+  db: '', role: 'none', roles: {}, rolesDraft: null, rolesDirty: false, owner: false, act: {}, prof: {}, actDay: '', email: '',
+  staffRole: 'none', rolesReady: false, staffReady: false, sec: '', hash0: ''};
+let store = null, live = false, user = null, me = {id: null}, canWrite = true;
+const names = {};
+const can = p => !!store && canWrite && (p === 'roles' ? S.owner : (PERM[S.role] || '').split(' ').includes(p));
+function resolveRole() {
+  if (S.db === 'local' || S.owner) S.role = 'manager';
+  else if (S.db !== 'live') S.role = 'exec';
+  else S.role = S.roles[me.id] || 'none';
+  applyRole();
+}
+function applyRole() {
+  $('#bNew').hidden = !can('create') || S.sec !== 'orders';
+  $('#tSet').hidden = !can('settings');
+  if (S.view === 'setup' && !can('settings')) setView('day');
+  const nb = $('#noteBar');
+  if (S.db === 'off') { nb.hidden = false; nb.className = 'note-bar bad'; nb.textContent = 'پەیوەندی بە بنکەی داتای ناوەندییەوە نییە. دڵنیابە کە بە هەژمارەکەت چوویتە ژوورەوە، پاشان پەڕەکە نوێ بکەرەوە. لەم دۆخەدا هیچ شتێک تۆمار ناکرێت.'; }
+  else nb.hidden = true;
+  const m = $('#me');
+  if ((S.db === 'live' && me.id) || S.db === 'local') { m.hidden = false; m.innerHTML = `<span data-uid="${esc(me.id || '')}"></span> · ${esc(meRole())}`; m.title = 'هەژمارەکەم'; fillNames(); }
+}
+
+const ordersOK = () => ORDERS_ON && S.role !== 'none';
+const staffOK = () => S.owner || (S.staffRole && S.staffRole !== 'none');
+const meRole = () => S.sec === 'staff' || !ordersOK() ? (STAFF_LBL[S.owner ? 'owner' : S.staffRole] || 'بێ دەسەڵات') : (ROLES[S.role] || 'بێ دەسەڵات');
+/* the app has two sections: ئۆردەرەکان and کارمەندان; each person sees only the ones they have a role in */
+function setSection(sec, byUser) {
+  const o = ordersOK(), st = staffOK();
+  if (sec === 'orders' && !o) sec = 'staff';
+  if (sec === 'staff' && !st) sec = 'orders';
+  S.sec = sec;
+  if (byUser) try { localStorage.setItem('kz_sec_' + ENV, sec); } catch (e) {}
+  $('#secSw').hidden = !(o && st);
+  $$('#secSw button').forEach(b => b.classList.toggle('on', b.dataset.sec === sec));
+  const isS = sec === 'staff';
+  $('#ordersMain').hidden = isS; $('#tabs').hidden = isS; $('#staffMain').hidden = !isS;
+  $('#hSub').textContent = isS ? 'بەڕێوەبردنی کارمەندان' : 'بەدواداچوونی ڕۆژانەی ئۆردەر';
+  applyRole();
+  if (isS) window.KZS?.show(); else { window.KZS?.hide(); setView(S.view); }
+}
+function shellCtx() {
+  return {store, auth, live, uid: me.id, email: S.email, name: S.prof[me.id]?.name || '', owner: S.owner, env: ENV, ordersOn: ORDERS_ON, isLocal: S.db === 'local',
+    toast, modal, openDrawer, closeDrawer, download, copyText, b64, dbErr, signOut, setSync, REP_CSS, dr: () => S.dr};
+}
+function cfgFix(c) {
+  const d = clone(DEF), o = Object.assign(d, c || {});
+  o.dests = (o.dests || []).map(x => ({id: x.id || 'd' + rid(), n: x.n || '', g: GRP[x.g] ? x.g : 'branch', a: x.a || [], sub: !!x.sub, on: x.on !== false, subs: x.subs || []}));
+  o.items = (o.items || []).filter(x => x && x.n); o.units = o.units?.length ? o.units : DEF.units; o.reasons = o.reasons?.length ? o.reasons : DEF.reasons;
+  o.lateDays = Math.max(0, Math.round(num(o.lateDays ?? 1)));
+  return o;
+}
+const destOf = id => S.cfg.dests.find(d => d.id === id);
+const allOrders = () => { const m = new Map(S.A); for (const [k, v] of S.B) m.set(k, v); return [...m.values()]; };
+const getOrder = id => S.B.get(id) || S.A.get(id) || Object.values(S.extra).flat().find(o => o && o.id === id);
+
+/* ---------- order maths ---------- */
+function calc(o) {
+  const items = o.items || [], ships = o.ships || [];
+  let q = 0, s = 0, sent2 = 0, open = 0, closed = 0;
+  const rows = items.map(it => {
+    const qq = num(it.q), sent = sum(ships, sh => num(sh.l?.[it.k]));
+    const rem = Math.max(0, qq - sent), isCl = !!it.cl;
+    q += qq; s += Math.min(sent, qq); sent2 += sent;
+    if (rem > 0) { if (isCl) closed += rem; else open += rem; }
+    return {...it, q: qq, sent, rem, open: rem > 0 && !isCl, closed: rem > 0 && isCl};
+  });
+  const shipped = sent2 > 0;
+  let st;
+  if (o.cancel) st = 'cancel';
+  else if (!shipped) st = (open === 0 && closed > 0) ? 'closed' : (o.prep ? 'prep' : 'new');
+  else if (open > 0) st = 'partial';
+  else if (closed > 0) st = 'closed';
+  else st = 'done';
+  const ts = ships.filter(x => x.t).map(x => x.t).sort();
+  const dl = o.need || addDays(o.date, S.cfg.lateDays);
+  const isOpen = st === 'new' || st === 'prep' || st === 'partial';
+  return {rows, q, s, open, closed, st, isOpen, first: ts[0] || null, last: ts.at(-1) || null, dl,
+    late: isOpen && today() > dl, lateShip: !!ts[0] && ts[0].slice(0, 10) > dl, fill: q ? s / q : 0, nShort: rows.filter(r => r.open).length};
+}
+const tFmt = (t, base) => !t ? '' : (t.slice(0, 10) === base ? t.slice(11, 16) : `${fmtDs(t.slice(0, 10))} ${t.slice(11, 16)}`);
+function priorShort(o) {
+  return allOrders().filter(x => x.id !== o.id && x.dest === o.dest && (x.sub || '') === (o.sub || '') && x.stt === 'partial' && (x.date < o.date || (x.date === o.date && (x.rt || '') < (o.rt || ''))));
+}
+function nextCode(date) {
+  const pre = date.slice(5, 7) + date.slice(8, 10);
+  const used = new Set(allOrders().filter(o => o.date === date).map(o => o.code));
+  let n = 1; while (used.has(`${pre}-${pad(n)}`)) n++;
+  return `${pre}-${pad(n)}`;
+}
+
+/* ---------- WhatsApp text parsing ---------- */
+function unitAlt() {
+  const all = new Set();
+  UNIT_VAR.forEach(([c, v]) => { all.add(norm(c)); v.forEach(x => all.add(norm(x))); });
+  S.cfg.units.forEach(u => all.add(norm(u)));
+  return [...all].filter(Boolean).sort((a, b) => b.length - a.length).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+}
+function canonUnit(u) {
+  const k = key(u);
+  for (const [c, v] of UNIT_VAR) if (key(c) === k || v.some(x => key(x) === k)) return c;
+  return S.cfg.units.find(x => key(x) === k) || norm(u);
+}
+function parseLine(s) {
+  s = s.replace(/^[\-\*•·▪●◦–]+\s*/, '').replace(/^\d{1,2}\s*[.)\-]\s+(?=\D)/, '').replace(/[:،,؛.]+$/, '').trim();
+  if (!s) return null;
+  const U = unitAlt();
+  let m = s.match(new RegExp(`^(.*?\\S)\\s*(\\d+(?:\\.\\d+)?)\\s*(${U})?\\s*$`, 'u'));
+  if (m && /\D/.test(m[1])) return {n: m[1].trim(), q: num(m[2]), u: m[3] ? canonUnit(m[3]) : ''};
+  m = s.match(new RegExp(`^(\\d+(?:\\.\\d+)?)\\s*(${U})?\\s+(.*\\D.*)$`, 'u'));
+  if (m) return {n: m[3].trim(), q: num(m[1]), u: m[2] ? canonUnit(m[2]) : ''};
+  m = s.match(/^(.*?\S)\s+(\d+(?:\.\d+)?)\s*([^\d\s]{2,12})$/u);
+  if (m && /\D/.test(m[1])) return {n: m[1].trim(), q: num(m[2]), u: m[3]};
+  return {n: s, q: 0, u: '', noQty: true};
+}
+function matchCat(n) {
+  const k = key(n), dg = (n.match(/\d+/g) || []).join(',');
+  let hit = S.cfg.items.find(c => key(c.n) === k);
+  if (hit || k.length < 6) return hit || null;
+  const max = k.length >= 14 ? 2 : 1;
+  return S.cfg.items.find(c => (c.n.match(/\d+/g) || []).join(',') === dg && lev(key(c.n), k, max) <= max) || null;
+}
+function findDest(s) {
+  const k = key(s);
+  for (const d of S.cfg.dests) if (d.on && d.sub) for (const sb of d.subs) { const kk = key(sb); if (kk.length >= 3 && (k === kk || k.includes(kk))) return {d, sub: sb}; }
+  for (const d of S.cfg.dests) if (d.on) for (const nm of [d.n, ...d.a]) { const kk = key(nm); if (kk.length >= 3 && (k === kk || k.includes(kk))) return {d}; }
+  return null;
+}
+function parseText(txt) {
+  const out = {items: [], unknown: [], dest: null, sub: null};
+  for (const raw of String(txt).split(/\r?\n/)) {
+    const s = norm(raw); if (!s) continue;
+    if (!/\d/.test(s)) { const d = findDest(s); if (d) { out.dest = out.dest || d.d; if (d.sub) out.sub = d.sub; continue; } }
+    const p = parseLine(s); if (!p) continue;
+    const m = matchCat(p.n);
+    if (p.noQty && !m) { out.unknown.push(s); continue; }
+    out.items.push({n: m ? m.n : p.n, q: p.noQty ? '' : p.q, u: p.u || (m ? m.u : ''), fix: m && m.n !== p.n ? p.n : ''});
+  }
+  return out;
+}
+
+/* ---------- store ---------- */
+function localDb() {
+  const KEY = 'kezh-orders-local'; let data = {};
+  try { data = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const subs = new Set();
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} subs.forEach(f => f()); };
+  const snap = p => ({id: p.split('/').pop(), exists: !!data[p], data: () => data[p] ? clone(data[p]) : undefined, metadata: {fromCache: false, hasPendingWrites: false}});
+  const ref = p => ({id: p.split('/').pop(), path: p, get: async () => snap(p),
+    set: async (v, o) => { data[p] = o && o.merge ? merge(data[p], clone(v)) : clone(v); persist(); }, update: async v => { data[p] = {...data[p], ...clone(v)}; persist(); },
+    delete: async () => { delete data[p]; persist(); },
+    onSnapshot: next => { const f = () => next(snap(p)); subs.add(f); setTimeout(f); return () => subs.delete(f); }});
+  const cmp = {'==': (a, b) => a === b, '!=': (a, b) => a !== b, '>=': (a, b) => a >= b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '<': (a, b) => a < b, 'in': (a, b) => b.includes(a), 'array-contains': (a, b) => (a || []).includes(b)};
+  const merge = (a, b) => { const o = {...(a || {})}; for (const k in b) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && o[k] && typeof o[k] === 'object' && !Array.isArray(o[k]) ? merge(o[k], b[k]) : b[k]; return o; };
+  const query = (col, fl = []) => {
+    const run = () => { const n = col.split('/').length + 1; const docs = Object.keys(data).filter(p => p.startsWith(col + '/') && p.split('/').length === n).map(snap).filter(d => fl.every(([f, op, v]) => cmp[op](d.data()[f], v))); return {docs, size: docs.length, empty: !docs.length, metadata: {fromCache: false}, docChanges: () => []}; };
+    return {where: (f, op, v) => query(col, [...fl, [f, op, v]]), orderBy() { return this; }, limit() { return this; }, get: async () => run(),
+      onSnapshot: next => { const f = () => next(run()); subs.add(f); setTimeout(f); return () => subs.delete(f); }};
+  };
+  const batch = () => { const ops = []; return {set: (r, v, o) => ops.push(() => r.set(v, o)), update: (r, v) => ops.push(() => r.update(v)), delete: r => ops.push(() => r.delete()), commit: async () => { for (const f of ops) await f(); }}; };
+  const runTransaction = async fn => fn({get: r => r.get(), set: (r, v, o) => r.set(v, o), update: (r, v) => r.update(v), delete: r => r.delete()});
+  return {doc: ref, batch, runTransaction, collection: col => ({...query(col), path: col, doc: id => ref(col + '/' + (id || rid())), add: async v => { const r = ref(col + '/' + rid()); await r.set(v); return r; }})};
+}
+const queues = {};
+function write(path, fn) {
+  const prev = queues[path] || Promise.resolve();
+  const p = prev.catch(() => {}).then(fn);
+  queues[path] = p; return p;
+}
+function dbErr(e, what) {
+  const code = e?.code || '';
+  toast((what || 'پاشەکەوت نەکرا') + (code === 'permission-denied' ? ': ئەم کارە لە دەسەڵاتی تۆدا نییە' : code === 'resource-exhausted' ? ': سنووری ڕۆژانەی بنکەی داتا پڕ بووە' : code === 'unavailable' ? ': ئینتەرنێت نییە، دووبارە هەوڵ بدەرەوە' : ': دووبارە هەوڵ بدەرەوە'), true);
+}
+function guard(p) { if (can(p)) return true; toast('ئەم کارە لە دەسەڵاتی تۆدا نییە', true); return false; }
+function stamp(o, a, d) {
+  const now = new Date().toISOString();
+  o.up = now; o.ub = me.id || '';
+  o.log = [...(o.log || []), {t: now, by: me.id || '', a, d: String(d || '').slice(0, 600)}].slice(-60);
+  const c = calc(o); o.stt = c.st; o.open = c.isOpen;
+  return o;
+}
+const itemsTxt = (items, max = 6) => { const s = (items || []).filter(i => i.n).map(i => `${i.n} ${fmtN(num(i.q))} ${i.u || ''}`.trim()); return s.slice(0, max).join('، ') + (s.length > max ? ` و ${s.length - max}ی تر` : ''); };
+function diffOrder(a, b) {
+  const ch = [], f = (l, x, y) => { if ((x || '') !== (y || '')) ch.push(`${l}: ${x || '–'} ← ${y || '–'}`); };
+  f('شوێن', a.dn, b.dn); f('مارکێت/ڤیستیڤاڵ', a.sub, b.sub); f('بەروار', fmtD(a.date), fmtD(b.date)); f('کاتی وەرگرتن', a.rt, b.rt);
+  f('پێویستە تا', fmtD(a.need), fmtD(b.need)); f('لە ڕێگەی', SRC[a.src], SRC[b.src]);
+  const A = new Map((a.items || []).map(i => [i.k, i])), B = new Map((b.items || []).map(i => [i.k, i]));
+  for (const [k, i] of A) if (!B.has(k)) ch.push(`لابرا: ${i.n} ${fmtN(num(i.q))} ${i.u || ''}`.trim());
+  for (const [k, i] of B) {
+    const p = A.get(k);
+    if (!p) { ch.push(`زیادکرا: ${i.n} ${fmtN(num(i.q))} ${i.u || ''}`.trim()); continue; }
+    if (p.n !== i.n) ch.push(`ناوی کاڵا: ${p.n} ← ${i.n}`);
+    if (num(p.q) !== num(i.q) || (p.u || '') !== (i.u || '')) ch.push(`${i.n}: ${fmtN(num(p.q))} ${p.u || ''} ← ${fmtN(num(i.q))} ${i.u || ''}`);
+  }
+  f('تێبینی', a.note, b.note); f('هۆکار', a.why, b.why);
+  return ch.join('؛ ');
+}
+async function logAct(e) {
+  const uid = me.id; if (!uid || !store) return;
+  const date = today(), path = `activity/${uid}/d/${date}`;
+  const ent = {t: new Date().toISOString(), ...e, d: String(e.d || '').slice(0, 600)};
+  try {
+    await write(path, async () => { const s = await store.doc(path).get(); const arr = s.exists ? (s.data().e || []) : []; await store.doc(path).set({date, e: [...arr, ent].slice(-700)}); });
+    if (S.actDay !== date) { S.actDay = date; await write('activity/' + uid, () => store.doc('activity/' + uid).set({last: date})); }
+  } catch (err) { console.warn('activity log', err?.code); }
+}
+async function createOrder(o, d) {
+  stamp(o, 'تۆمارکرا', d);
+  const body = clone(o); delete body.id;
+  try { await write('orders/' + o.id, () => store.doc('orders/' + o.id).set(body)); } catch (e) { dbErr(e); throw e; }
+  logAct({o: o.id, c: o.code, dn: o.dn, a: 'تۆمارکرا', d});
+  return o;
+}
+/* changes are applied to the latest saved copy, so two people working on one order do not undo each other */
+async function mutate(id, fn, a, det) {
+  let res = null;
+  try {
+    await write('orders/' + id, async () => {
+      const s = await store.doc('orders/' + id).get();
+      if (!s.exists) throw {code: 'gone'};
+      const o = {...clone(s.data()), id}, before = clone(o);
+      if (fn(o, before) === false) throw {code: 'noop'};
+      const d = typeof det === 'function' ? det(before, o) : (det || '');
+      stamp(o, a, d);
+      const body = clone(o); delete body.id;
+      await store.doc('orders/' + id).set(body);
+      res = {o, d, before};
+    });
+  } catch (e) {
+    if (e?.code === 'noop') return null;
+    if (e?.code === 'gone') toast('ئەم ئۆردەرە سڕاوەتەوە', true); else dbErr(e);
+    throw e;
+  }
+  logAct({o: id, c: res.o.code, dn: res.o.dn, a, d: res.d});
+  return res;
+}
+async function removeOrder(o) {
+  try { await write('orders/' + o.id, () => store.doc('orders/' + o.id).delete()); } catch (e) { dbErr(e, 'نەسڕایەوە'); throw e; }
+  logAct({o: o.id, c: o.code, dn: o.dn, a: 'سڕایەوە', d: `${ST[calc(o).st]} · ${itemsTxt(o.items, 30)}`});
+}
+async function saveCfg(c) {
+  try { await write('config/main', () => store.doc('config/main').set(clone(c))); } catch (e) { dbErr(e); throw e; }
+}
+async function learn(o) {
+  const c = clone(S.cfg); let ch = false;
+  for (const it of o.items) if (it.n && !c.items.some(x => key(x.n) === key(it.n))) { c.items.push({n: it.n, u: it.u || ''}); ch = true; }
+  for (const it of o.items) if (it.u && !c.units.some(u => key(u) === key(it.u))) { c.units.push(it.u); ch = true; }
+  const d = c.dests.find(x => x.id === o.dest);
+  if (d && o.sub && !d.subs.some(x => key(x) === key(o.sub))) { d.subs.push(o.sub); ch = true; }
+  if (ch && store && canWrite) { try { await saveCfg(c); } catch (e) {} }
+}
+
+/* ---------- ui primitives ---------- */
+let toastT;
+function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, err ? 5000 : 2600); }
+function modal(title, body, ok, opt = {}) {
+  return new Promise(res => {
+    const m = $('#modal');
+    m.innerHTML = `<div class="m-back"></div><div class="m-box" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><div class="m-body">${body}</div><div class="m-foot"><button class="btn ${opt.cls || 'pri'}" data-ok>${esc(ok)}</button><button class="btn" data-no>پاشگەزبوونەوە</button></div></div>`;
+    m.hidden = false;
+    const close = v => { m.hidden = true; m.innerHTML = ''; m.onclick = null; res(v); };
+    m.onclick = e => {
+      if (e.target.closest('[data-no]') || e.target.classList.contains('m-back')) close(null);
+      else if (e.target.closest('[data-ok]')) { const v = opt.collect ? opt.collect(m) : true; if (v !== false) close(v); }
+    };
+    setTimeout(() => (m.querySelector('input,textarea,select') || m.querySelector('[data-ok]'))?.focus(), 30);
+  });
+}
+function openDrawer(title, body, foot, mode, id) {
+  S.dr = {mode, id};
+  $('#drTitle').textContent = title; $('#drBody').innerHTML = body; $('#drFoot').innerHTML = foot || '';
+  $('#drawer').hidden = false; $('#drBody').scrollTop = 0; fillNames();
+}
+async function closeDrawer(force) {
+  if (!force && S.dr && (S.dr.mode === 'form' || S.dr.mode === 'ship') && S.dr.dirty) {
+    const ok = await modal('داخستن بێ پاشەکەوتکردن؟', '<p>ئەو زانیارییانەی نووسیوتە پاشەکەوت نەکراون.</p>', 'بەڵێ، دایبخە', {cls: 'warn'});
+    if (!ok) return;
+  }
+  $('#drawer').hidden = true; S.dr = null; $('#drBody').innerHTML = '';
+}
+function fillNames() {
+  $$('[data-uid]').forEach(e => { const id = e.dataset.uid; e.textContent = S.prof[id]?.name || (id && id === me.id ? 'تۆ' : 'بەکارهێنەر'); });
+}
+function setLists() {
+  $('#catList').innerHTML = S.cfg.items.map(i => `<option value="${esc(i.n)}">`).join('');
+  $('#unitList').innerHTML = S.cfg.units.map(u => `<option value="${esc(u)}">`).join('');
+  const drv = new Set(); allOrders().forEach(o => (o.ships || []).forEach(s => s.d && drv.add(s.d)));
+  $('#drvList').innerHTML = [...drv].slice(0, 40).map(d => `<option value="${esc(d)}">`).join('');
+}
+
+/* ---------- day view ---------- */
+function stLabel(c) { return `<span class="st" style="--c:var(--${c.st})">${ST[c.st]}</span>`; }
+function cardHTML({o, c}) {
+  const prior = c.isOpen || c.st === 'new' ? priorShort(o).length : 0;
+  const act = !c.isOpen ? '' : `${can('ship') ? `<button class="btn sm pri" data-act="ship">${c.st === 'partial' ? 'ناردنی ماوە' : 'ناردن'}</button>` : ''}${c.st === 'new' && can('prep') ? '<button class="btn sm" data-act="prep">ئامادە دەکرێت</button>' : ''}`;
+  return `<article class="card${c.st === 'cancel' ? ' x' : ''}" style="--c:var(--${c.st})" data-id="${esc(o.id)}" tabindex="0">
+    <div class="c-top"><span class="code" dir="ltr">#${esc(o.code)}</span>${stLabel(c)}${c.late ? '<span class="badge late">دواکەوتوو</span>' : ''}${prior ? '<span class="badge prior">کەموکوڕی پێشووی هەیە</span>' : ''}<span class="tm">${esc(fmtDs(o.date))} · ${esc(o.rt || '')}</span></div>
+    <div class="dest">${esc(o.dn)}${o.sub ? ` <small>· ${esc(o.sub)}</small>` : ''}</div>
+    <div class="meta"><span>${(o.items || []).length} کاڵا</span><span>${esc(GRP[o.g] || '')}</span>${c.first ? `<span>دەرچوو: ${esc(tFmt(c.first, o.date))}</span>` : ''}</div>
+    ${c.st === 'cancel' ? `<div class="meta">هۆکار: ${esc(o.cr || '—')}</div>` : `<div class="pbar"><i style="width:${pct(c.s, c.q)}%"></i></div><div class="meta"><span>${pct(c.s, c.q)}% نێردرا</span>${c.nShort && c.st !== 'new' && c.st !== 'prep' ? `<span class="bad">${c.nShort} کاڵا ماوە</span>` : ''}${c.closed ? `<span>${c.rows.filter(r => r.closed).length} کاڵا داخرا</span>` : ''}</div>`}
+    ${o.why ? `<div class="why">هۆکار: ${esc(o.why)}</div>` : ''}
+    ${act ? `<div class="acts">${act}</div>` : ''}
+  </article>`;
+}
+function matchF(x) {
+  const f = S.f;
+  if (f.st === 'late' ? !x.c.late : (f.st !== 'all' && x.c.st !== f.st)) return false;
+  if (f.g !== 'all' && x.o.g !== f.g) return false;
+  if (f.q) { const k = key(f.q); const hay = key([x.o.code, x.o.dn, x.o.sub, ...(x.o.items || []).map(i => i.n)].join(' ')); if (!hay.includes(k)) return false; }
+  return true;
+}
+const sortL = (a, b) => ST_ORDER[a.c.st] - ST_ORDER[b.c.st] || (a.o.date + (a.o.rt || '')).localeCompare(b.o.date + (b.o.rt || ''));
+function renderDay() {
+  const d = S.day, L = allOrders().map(o => ({o, c: calc(o)}));
+  $('#dDate').value = d;
+  $('#dLbl').textContent = d === today() ? 'ئەمڕۆ، ' + dayName(d) : d === addDays(today(), -1) ? 'دوێنێ' : dayName(d);
+  const dayL = L.filter(x => x.o.date === d), old = L.filter(x => x.o.date < d && x.c.isOpen);
+  const cnt = {all: dayL.length, late: [...dayL, ...old].filter(x => x.c.late).length};
+  Object.keys(ST).forEach(k => cnt[k] = dayL.filter(x => x.c.st === k).length);
+  const tiles = [['all', 'هەموو', 'g'], ['new', ST.new], ['prep', ST.prep], ['partial', ST.partial], ['done', ST.done], ['closed', ST.closed], ['cancel', ST.cancel], ['late', 'دواکەوتوو', 'cancel']];
+  $('#dStats').innerHTML = tiles.map(([k, l, c]) => `<button class="stat${S.f.st === k ? ' on' : ''}" style="--c:var(--${c || k})" data-st="${k}"><b>${cnt[k]}</b><span>${l}</span></button>`).join('');
+  $('#dGroups').innerHTML = [['all', 'هەموو شوێنەکان'], ...Object.entries(GRP)].map(([k, l]) => `<button class="cf${S.f.g === k ? ' on' : ''}" data-g="${k}">${l}</button>`).join('');
+  const dv = dayL.filter(matchF).sort(sortL), ov = old.filter(matchF).sort((a, b) => a.o.date.localeCompare(b.o.date) || sortL(a, b));
+  $('#dCount').textContent = `(${dv.length})`;
+  $('#dList').innerHTML = dv.map(cardHTML).join('') || `<div class="empty">${dayL.length ? 'هیچ ئۆردەرێک لەگەڵ ئەم فلتەرە ناگونجێت.' : 'هیچ ئۆردەرێک بۆ ئەم ڕۆژە تۆمار نەکراوە.'}${can('create') && !dayL.length ? ' <button class="lnk" data-new>ئۆردەری نوێ تۆمار بکە</button>' : ''}</div>`;
+  $('#oCount').textContent = `(${ov.length})`;
+  $('#oldWrap').hidden = !old.length;
+  $('#dOld').innerHTML = ov.map(cardHTML).join('') || '<div class="empty">هیچ ئۆردەرێکی کراوە لەگەڵ ئەم فلتەرە نییە.</div>';
+}
+function dayText() {
+  const d = S.day, L = allOrders().map(o => ({o, c: calc(o)}));
+  const dayL = L.filter(x => x.o.date === d).sort(sortL), old = L.filter(x => x.o.date < d && x.c.isOpen).sort((a, b) => a.o.date.localeCompare(b.o.date));
+  const n = k => dayL.filter(x => x.c.st === k).length;
+  const line = x => `• ${T(x.o.code)} ${x.o.dn}${x.o.sub ? ' (' + x.o.sub + ')' : ''} – ${ST[x.c.st]}${x.c.first ? ' ' + tFmt(x.c.first, x.o.date) : ''}${x.c.nShort && x.c.st === 'partial' ? ` – ${x.c.nShort} کاڵا ماوە` : ''}${x.c.late ? ' – دواکەوتوو' : ''}${x.o.why ? ' – هۆکار: ' + x.o.why : ''}`;
+  return [`دۆخی ئۆردەرەکان – خۆماڵی کەژ`, `${dayName(d)} ${fmtD(d)}`, '',
+    `کۆی ئۆردەر: ${dayL.length} | تەواو: ${n('done')} | بە کەموکوڕی: ${n('partial') + n('closed')} | نەنێردراو: ${n('new') + n('prep')} | هەڵوەشاوە: ${n('cancel')}`, '',
+    ...dayL.map(line), ...(old.length ? ['', `هێشتا کراوەن لە ڕۆژانی پێشوو (${old.length}):`, ...old.map(line)] : [])].join('\n');
+}
+
+/* ---------- shortages view ---------- */
+function renderShort() {
+  const L = allOrders().map(o => ({o, c: calc(o)})).filter(x => x.c.isOpen && (S.sg === 'all' || x.o.g === S.sg));
+  $('#sGroups').innerHTML = [['all', 'هەموو'], ...Object.entries(GRP)].map(([k, l]) => `<button class="cf${S.sg === k ? ' on' : ''}" data-sg="${k}">${l}</button>`).join('');
+  const need = new Map();
+  L.forEach(x => x.c.rows.filter(r => r.open).forEach(r => { const k = key(r.n) + '|' + r.u; if (!need.has(k)) need.set(k, {n: r.n, u: r.u, q: 0, o: new Set()}); const e = need.get(k); e.q += r.rem; e.o.add(x.o.id); }));
+  const nl = [...need.values()].sort((a, b) => b.o.size - a.o.size || b.q - a.q);
+  $('#sNeed').innerHTML = nl.length ? `<table class="tbl stack"><thead><tr><th>کاڵا</th><th>بڕی ماوە</th><th>لە ئۆردەر</th></tr></thead><tbody>${nl.map(e => `<tr><td>${esc(e.n)}</td><td class="n">${fmtN(e.q)} ${esc(e.u)}</td><td class="n">${e.o.size}</td></tr>`).join('')}</tbody></table>` : '<p class="hint">هیچ کاڵایەکی ماوە نییە. هەموو ئۆردەرەکان نێردراون.</p>';
+  const P = L.filter(x => x.c.st === 'partial').sort((a, b) => a.o.date.localeCompare(b.o.date));
+  setTimeout(labelStacks);
+  $('#sList').innerHTML = P.length ? `<table class="tbl stack"><thead><tr><th>ئۆردەر</th><th>شوێن</th><th>کاڵای ماوە</th><th>چاوەڕێ</th><th></th></tr></thead><tbody>${P.map(x => `<tr><td><button class="lnk" data-open="${esc(x.o.id)}" dir="ltr">#${esc(x.o.code)}</button></td><td>${esc(x.o.dn)}${x.o.sub ? `<br><small>${esc(x.o.sub)}</small>` : ''}</td><td>${x.c.rows.filter(r => r.open).map(r => `${esc(r.n)}: <span class="short-txt">${fmtN(r.rem)} ${esc(r.u)}</span>`).join('<br>')}</td><td class="n">${dayDiff(x.o.date, today())} ڕۆژ</td><td>${can('ship') ? `<button class="btn sm pri" data-ship="${esc(x.o.id)}">ناردن</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="hint">هیچ ئۆردەرێک بە کەموکوڕی نەماوەتەوە.</p>';
+}
+function labelStacks() {
+  $$('table.stack').forEach(t => { const h = [...(t.tHead?.rows[0]?.cells || [])].map(c => c.textContent); $$('tbody tr', t).forEach(tr => [...tr.cells].forEach((td, i) => td.dataset.l = h[i] || '')); });
+}
+function shortBadge() {
+  const n = allOrders().filter(o => o.stt === 'partial').length;
+  const b = $('#shortN'); b.hidden = !n; b.textContent = n;
+}
+
+/* ---------- weekly report ---------- */
+async function ensureRange(from, to) {
+  if (S.extra[from] || !store) return;
+  S.extra[from] = 'loading';
+  try { const s = await store.collection('orders').where('date', '>=', from).where('date', '<=', to).get(); S.extra[from] = s.docs.map(d => ({...d.data(), id: d.id})); }
+  catch (e) { S.extra[from] = []; toast('داتای ئەم هەفتەیە نەهێنرا', true); }
+  render();
+}
+function weekData(start) {
+  const end = addDays(start, 6);
+  let os;
+  if (start >= S.cut) os = allOrders().filter(o => o.date >= start && o.date <= end);
+  else { const x = S.extra[start]; if (!Array.isArray(x)) { ensureRange(start, end); return null; } os = x; }
+  const L = os.map(o => ({o, c: calc(o)})), act = L.filter(x => x.c.st !== 'cancel');
+  const cnt = {}; Object.keys(ST).forEach(k => cnt[k] = L.filter(x => x.c.st === k).length);
+  const q = sum(act, x => x.c.q), s = sum(act, x => x.c.s), shipped = act.filter(x => x.c.first);
+  const hrs = shipped.map(x => (new Date(x.c.first) - new Date(x.o.date + 'T' + (x.o.rt || '00:00'))) / 36e5).filter(h => h >= 0 && isFinite(h));
+  const days = Array.from({length: 7}, (_, i) => { const d = addDays(start, i), xs = L.filter(x => x.o.date === d), by = {}; xs.forEach(x => by[x.c.st] = (by[x.c.st] || 0) + 1); return {d, n: xs.length, by}; });
+  const dm = new Map();
+  L.forEach(x => { const k = x.o.dest; if (!dm.has(k)) dm.set(k, {dn: x.o.dn, g: x.o.g, n: 0, done: 0, part: 0, open: 0, cancel: 0, q: 0, s: 0}); const r = dm.get(k); r.n++;
+    if (x.c.st === 'done') r.done++; else if (x.c.st === 'partial' || x.c.st === 'closed') r.part++; else if (x.c.st === 'cancel') r.cancel++; else r.open++;
+    if (x.c.st !== 'cancel') { r.q += x.c.q; r.s += x.c.s; } });
+  const im = new Map();
+  act.forEach(x => x.c.rows.forEach(r => { const k = key(r.n) + '|' + r.u; if (!im.has(k)) im.set(k, {n: r.n, u: r.u, q: 0, s: 0, open: 0, cl: 0}); const e = im.get(k); e.q += r.q; e.s += Math.min(r.sent, r.q); if (r.open) e.open += r.rem; if (r.closed) e.cl += r.rem; }));
+  const issues = L.filter(x => x.c.late || x.c.lateShip || x.o.why || x.c.st === 'cancel' || x.c.st === 'partial' || x.c.st === 'closed').sort(sortL);
+  const gorder = {branch: 0, dist: 1, fest: 2};
+  return {start, end, L, cnt, q, s, fill: q ? s / q : 0, shipped: shipped.length, onTime: shipped.filter(x => !x.c.lateShip).length,
+    avgH: hrs.length ? sum(hrs, h => h) / hrs.length : null, late: L.filter(x => x.c.late).length, days,
+    dests: [...dm.values()].sort((a, b) => (gorder[a.g] ?? 9) - (gorder[b.g] ?? 9) || b.n - a.n), items: [...im.values()].sort((a, b) => b.q - a.q), issues};
+}
+function repHTML(w, prev, all) {
+  const n = w.L.length;
+  if (!n) return `<h2 class="fd">هیچ ئۆردەرێک لەم هەفتەیەدا تۆمار نەکراوە</h2><p class="sub">${fmtD(w.start)} – ${fmtD(w.end)}</p>`;
+  const part = w.cnt.partial + w.cnt.closed, notSent = w.cnt.new + w.cnt.prep;
+  const kpi = (v, l, e) => `<div class="kpi"><b>${v}</b><span>${l}</span>${e ? `<em>${e}</em>` : ''}</div>`;
+  const max = Math.max(1, ...w.days.map(d => d.n));
+  const segs = ['done', 'closed', 'partial', 'prep', 'new', 'cancel'];
+  const pv = prev && prev.L.length ? prev : null;
+  return `<h2 class="fd">${n} ئۆردەر وەرگیرا، ${pct(w.s, w.q)}%ی کاڵاکان نێردران</h2>
+  <p class="sub">هەفتەی ${fmtD(w.start)} – ${fmtD(w.end)} · ${w.cnt.done} تەواو، ${part} بە کەموکوڕی، ${notSent} هێشتا نەنێردراون</p>
+  <div class="kpis">
+    ${kpi(n, 'کۆی ئۆردەر', pv ? `هەفتەی پێشوو: ${pv.L.length}` : '')}
+    ${kpi(w.cnt.done, 'تەواو نێردرا', pct(w.cnt.done, n - w.cnt.cancel) + '%ی ئۆردەرەکان')}
+    ${kpi(part, 'بە کەموکوڕی', w.cnt.closed ? `${w.cnt.closed} داخراون` : '')}
+    ${kpi(notSent, 'نەنێردراوە', w.late ? `${w.late} دواکەوتوو` : '')}
+    ${kpi(w.cnt.cancel, 'هەڵوەشایەوە', '')}
+    ${kpi(pct(w.s, w.q) + '%', 'ڕێژەی ناردنی کاڵا', pv ? `هەفتەی پێشوو: ${pct(pv.s, pv.q)}%` : `${fmtN(w.s)} لە ${fmtN(w.q)}`)}
+    ${kpi(w.shipped ? pct(w.onTime, w.shipped) + '%' : '—', 'لە کاتی خۆیدا نێردرا', w.shipped ? `${w.onTime} لە ${w.shipped}` : '')}
+    ${kpi(w.avgH == null ? '—' : fmtN(Math.round(w.avgH * 10) / 10), 'ناوەندی ماوەی ناردن', 'کاتژمێر لە وەرگرتنەوە')}
+  </div>
+  <h3>ئۆردەر بەپێی ڕۆژ</h3>
+  <div class="cols">${w.days.map(d => `<div class="col"><b>${d.n || ''}</b><div class="stk" style="height:${d.n / max * 150}px">${segs.filter(k => d.by[k]).map(k => `<i style="height:${d.by[k] / d.n * 100}%;background:var(--${k})"></i>`).join('')}</div><span class="dl">${DAYS[parseYmd(d.d).getDay()]}</span><span class="ds">${DAYS_S[parseYmd(d.d).getDay()]}</span><span>${fmtDs(d.d)}</span></div>`).join('')}</div>
+  <div class="legend">${segs.map(k => `<span style="--c:var(--${k})">${ST[k]}</span>`).join('')}</div>
+  <h3>بەپێی شوێن</h3>
+  <div class="scroll"><table class="tbl"><thead><tr><th>شوێن</th><th>ئۆردەر</th><th>تەواو</th><th>کەموکوڕی</th><th>نەنێردراو</th><th>هەڵوەشاوە</th><th>ناردنی کاڵا</th></tr></thead><tbody>
+  ${w.dests.map(r => `<tr><td>${esc(r.dn)}<br><small style="color:var(--mut)">${esc(GRP[r.g] || '')}</small></td><td class="n">${r.n}</td><td class="n">${r.done}</td><td class="n">${r.part}</td><td class="n">${r.open}</td><td class="n">${r.cancel}</td><td class="n">${pct(r.s, r.q)}%<span class="mini"><i style="width:${pct(r.s, r.q)}%"></i></span></td></tr>`).join('')}
+  </tbody></table></div>
+  <h3>کاڵاکان${!all && w.items.length > 15 ? ` <small style="color:var(--mut);font-size:14px">(15 زۆرترین داواکراو لە ${w.items.length})</small>` : ''}</h3>
+  <div class="scroll"><table class="tbl"><thead><tr><th>کاڵا</th><th>یەکە</th><th>داواکراو</th><th>نێردراو</th><th>ماوە</th><th>داخراو</th></tr></thead><tbody>
+  ${(all ? w.items : w.items.slice(0, 15)).map(e => `<tr><td>${esc(e.n)}</td><td>${esc(e.u)}</td><td class="n">${fmtN(e.q)}</td><td class="n">${fmtN(e.s)}</td><td class="n${e.open ? ' short-txt' : ''}">${e.open ? fmtN(e.open) : '–'}</td><td class="n">${e.cl ? fmtN(e.cl) : '–'}</td></tr>`).join('')}
+  </tbody></table></div>
+  <h3>کەموکوڕی، دواکەوتن و تێبینییەکان</h3>
+  ${w.issues.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>ئۆردەر</th><th>شوێن</th><th>دۆخ</th><th>کاڵای کەم</th><th>هۆکار و تێبینی</th></tr></thead><tbody>
+  ${w.issues.map(x => `<tr><td class="n" dir="ltr">#${esc(x.o.code)}</td><td>${esc(x.o.dn)}${x.o.sub ? `<br><small>${esc(x.o.sub)}</small>` : ''}</td><td>${ST[x.c.st]}${x.c.late || x.c.lateShip ? '<br><small class="short-txt">دواکەوتوو</small>' : ''}</td><td>${x.c.rows.filter(r => r.rem > 0).map(r => `${esc(r.n)} ${fmtN(r.rem)} ${esc(r.u)}`).join('، ') || '–'}</td><td>${esc([x.c.st === 'cancel' ? x.o.cr : x.o.why, x.o.note].filter(Boolean).join(' · ') || '–')}</td></tr>`).join('')}
+  </tbody></table></div>` : '<p class="hint">هیچ کەموکوڕی و دواکەوتنێک لەم هەفتەیەدا نییە.</p>'}`;
+}
+function renderWeek() {
+  const st = S.week;
+  $('#wLbl').textContent = `${fmtD(st)} – ${fmtD(addDays(st, 6))}`;
+  const w = weekData(st);
+  if (!w) { $('#wBody').innerHTML = '<p class="hint">داتای ئەم هەفتەیە دەهێنرێت…</p>'; return; }
+  const ps = addDays(st, -7), prev = ps >= S.cut || Array.isArray(S.extra[ps]) ? weekData(ps) : null;
+  $('#wBody').innerHTML = repHTML(w, prev, false);
+  S.lastW = {w, prev};
+}
+function weekText(w) {
+  const part = w.cnt.partial + w.cnt.closed;
+  const open = [];
+  w.L.filter(x => x.c.st === 'partial').forEach(x => x.c.rows.filter(r => r.open).forEach(r => open.push(`• ${r.n}: ${fmtN(r.rem)} ${r.u} (${x.o.dn} ${T(x.o.code)})`)));
+  return [`ڕاپۆرتی هەفتانەی ئۆردەرەکان – خۆماڵی کەژ`, `هەفتە: ${fmtD(w.start)} – ${fmtD(w.end)}`, '',
+    `کۆی ئۆردەر: ${w.L.length}`, `• تەواو نێردرا: ${w.cnt.done}`, `• بە کەموکوڕی: ${part}`, `• نەنێردراوە: ${w.cnt.new + w.cnt.prep}`, `• هەڵوەشایەوە: ${w.cnt.cancel}`,
+    `ڕێژەی ناردنی کاڵا: ${pct(w.s, w.q)}%`, w.shipped ? `لە کاتی خۆیدا نێردرا: ${pct(w.onTime, w.shipped)}%` : '', w.avgH != null ? `ناوەندی ماوەی ناردن: ${fmtN(Math.round(w.avgH * 10) / 10)} کاتژمێر` : '', '',
+    'بەپێی شوێن:', ...w.dests.map(r => `• ${r.dn}: ${r.n} ئۆردەر (${r.done} تەواو، ${r.part} کەموکوڕی، ${r.open} نەنێردراو${r.cancel ? '، ' + r.cancel + ' هەڵوەشاوە' : ''})`),
+    ...(open.length ? ['', 'کەموکوڕییە کراوەکان:', ...open] : []),
+    ...(w.issues.filter(x => x.o.why || x.c.st === 'cancel').length ? ['', 'هۆکارەکان:', ...w.issues.filter(x => x.o.why || x.c.st === 'cancel').map(x => `• ${T(x.o.code)} ${x.o.dn}: ${x.c.st === 'cancel' ? 'هەڵوەشایەوە – ' + (x.o.cr || '') : x.o.why}`)] : [])
+  ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+}
+async function b64(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error('fetch');
+  const b = new Uint8Array(await r.arrayBuffer()); let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function download(filename, data) {
+  try {
+    const type = /\.html$/.test(filename) ? 'text/html;charset=utf-8' : /\.csv$/.test(filename) ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8';
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type}));
+    const a = document.createElement('a'); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000); toast('فایلەکە دابەزێنرا');
+  } catch (e) { toast('داگرتن سەرنەکەوت', true); }
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); toast('کۆپی کرا، ئێستا لە واتسئاپ دایبنێ'); }
+  catch (e) { await modal('دەقەکە کۆپی بکە', `<textarea readonly style="min-height:260px">${esc(t)}</textarea>`, 'باشە'); }
+}
+
+/* ---------- order form ---------- */
+function itemRow(it = {}) {
+  const k = it.k || rid();
+  return `<tr data-k="${esc(k)}"${it.fr ? ` class="fr" data-fr="${esc(JSON.stringify(it.fr))}"` : ''}><td><input class="iN" list="catList" value="${esc(it.n || '')}" placeholder="ناوی کاڵا" aria-label="ناوی کاڵا">${it.fix ? `<span class="fix">لە دەقەکەدا: ${esc(it.fix)}</span>` : it.fr ? `<span class="fix">کەموکوڕی ${CH(it.fr.c)}</span>` : ''}</td><td class="k"><input class="iQ" inputmode="decimal" value="${esc(it.q ?? '')}" placeholder="ژمارە" aria-label="ژمارە"></td><td class="u"><input class="iU" list="unitList" value="${esc(it.u || '')}" placeholder="یەکە" aria-label="یەکە"></td><td class="d"><button type="button" class="xb" data-rm aria-label="لابردن">×</button></td></tr>`;
+}
+function destPick(sel) {
+  return Object.entries(GRP).map(([g, l]) => { const ds = S.cfg.dests.filter(d => d.g === g && (d.on || d.id === sel)); return ds.length ? `<div class="dg"><span>${l}</span>${ds.map(d => `<button type="button" class="opt${d.id === sel ? ' on' : ''}" data-dest="${esc(d.id)}">${esc(d.n)}</button>`).join('')}</div>` : ''; }).join('');
+}
+function openForm(o, mode) {
+  const isNew = mode !== 'edit';
+  const d = o.dest ? destOf(o.dest) : null;
+  const body = `<form id="fO" autocomplete="off">
+    <div class="fld"><span class="lab">شوێنی ئۆردەر</span><div id="fDest">${destPick(o.dest)}</div></div>
+    <div class="fld" id="fSubW" ${d?.sub ? '' : 'hidden'}><label for="fSub">${d?.g === 'fest' ? 'ناوی ڤیستیڤاڵ' : 'ناوی مارکێت'}</label><input id="fSub" list="subList" value="${esc(o.sub || '')}"></div>
+    <div class="grid3">
+      <div class="fld"><label for="fDate">بەرواری وەرگرتن</label><input type="date" id="fDate" value="${esc(o.date)}"></div>
+      <div class="fld"><label for="fRt">کاتی وەرگرتن</label><input type="time" id="fRt" value="${esc(o.rt)}"></div>
+      <div class="fld"><label for="fSrc">لە ڕێگەی</label><select id="fSrc">${Object.entries(SRC).map(([k, l]) => `<option value="${k}"${o.src === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="fld"><label for="fNeed">دەبێت بگات تا (ئارەزوومەندانە)</label><input type="date" id="fNeed" value="${esc(o.need || '')}"></div>
+    </div>
+    ${isNew ? `<div class="paste"><label for="fPaste" class="lab">نامەی واتسئاپ لێرە دابنێ، کاڵاکان خۆکارانە دەردەهێنرێن</label><textarea id="fPaste" placeholder="بنێشتی 20 گرام ١٠ سەتڵ&#10;زەیتی مێخک ١٥ دانە&#10;…">${esc(o.raw || '')}</textarea><div class="r"><button type="button" class="btn sm pri" id="bParse">کاڵاکان دەربهێنە</button><span class="hint" id="pHint" style="margin:0"></span></div></div>` : ''}
+    <div id="fCarry"></div>
+    <table class="itbl"><thead><tr><th>کاڵا</th><th>ژمارە</th><th>یەکە</th><th></th></tr></thead><tbody id="itB">${(o.items?.length ? o.items : [{}]).map(itemRow).join('')}</tbody></table>
+    <button type="button" class="btn sm" id="bRow" style="margin:6px 0 16px">+ کاڵایەکی تر</button>
+    <div class="fld"><label for="fNote">تێبینی</label><textarea id="fNote" placeholder="هەر تێبینییەک لەسەر ئەم ئۆردەرە">${esc(o.note || '')}</textarea></div>
+  </form>`;
+  openDrawer(isNew ? 'ئۆردەری نوێ' : `دەستکاریکردنی ${T(o.code)}`, body, `<button class="btn pri" id="fSave">${isNew ? 'تۆمارکردنی ئۆردەر' : 'پاشەکەوتکردن'}</button><button class="btn" data-close>پاشگەزبوونەوە</button>`, 'form', o.id);
+  S.dr.o = o; S.dr.dest = o.dest || ''; S.dr.carried = false;
+  subList(); carryBox();
+}
+function subList() { const d = destOf(S.dr?.dest); $('#subList').innerHTML = (d?.subs || []).map(s => `<option value="${esc(s)}">`).join(''); }
+function carryBox() {
+  const el = $('#fCarry'); if (!el || !S.dr) return;
+  const dest = S.dr.dest, sub = norm($('#fSub')?.value || '');
+  if (!dest) { el.innerHTML = ''; return; }
+  const ps = allOrders().filter(x => x.id !== S.dr.o.id && x.dest === dest && (!destOf(dest)?.sub || !sub || key(x.sub || '') === key(sub)) && x.stt === 'partial');
+  const ns = allOrders().filter(x => x.id !== S.dr.o.id && x.dest === dest && (!destOf(dest)?.sub || !sub || key(x.sub || '') === key(sub)) && (x.stt === 'new' || x.stt === 'prep'));
+  let h = '';
+  if (ps.length) {
+    const li = ps.map(x => calc(x).rows.filter(r => r.open).map(r => `<li>${esc(r.n)}: ${fmtN(r.rem)} ${esc(r.u)} <small>(${CH(x.code)} · ${fmtDs(x.date)})</small></li>`).join('')).join('');
+    h += `<div class="warnbox"><b>ئەم شوێنە کەموکوڕی پێشووی هەیە</b><ul>${li}</ul>${S.dr.carried ? '<span class="hint">زیاد کران بۆ خوارەوە ✓</span>' : `<button type="button" class="btn sm" id="bCarry">زیادکردنیان بۆ ئەم ئۆردەرە</button>`}</div>`;
+  }
+  if (ns.length) h += `<div class="infobox">ئاگاداربە: ئەم شوێنە ${ns.length} ئۆردەری نەنێردراوی تری هەیە (${ns.map(x => CH(x.code)).join('، ')}).</div>`;
+  el.innerHTML = h;
+}
+function doCarry() {
+  const dest = S.dr.dest, sub = norm($('#fSub')?.value || '');
+  const ps = allOrders().filter(x => x.id !== S.dr.o.id && x.dest === dest && (!destOf(dest)?.sub || !sub || key(x.sub || '') === key(sub)) && x.stt === 'partial');
+  const rows = []; ps.forEach(x => calc(x).rows.filter(r => r.open).forEach(r => rows.push({n: r.n, q: r.rem, u: r.u, fr: {id: x.id, k: r.k, c: x.code}})));
+  const tb = $('#itB'); $$('tr', tb).forEach(tr => { if (!$('.iN', tr).value.trim() && !$('.iQ', tr).value.trim()) tr.remove(); });
+  tb.insertAdjacentHTML('beforeend', rows.map(itemRow).join(''));
+  S.dr.carried = true; S.dr.dirty = true; carryBox();
+}
+function doParse() {
+  const txt = $('#fPaste').value; if (!txt.trim()) return;
+  const r = parseText(txt);
+  const tb = $('#itB'); $$('tr', tb).forEach(tr => { if (!$('.iN', tr).value.trim() && !$('.iQ', tr).value.trim()) tr.remove(); });
+  tb.insertAdjacentHTML('beforeend', r.items.map(itemRow).join(''));
+  if (!tb.children.length) tb.insertAdjacentHTML('beforeend', itemRow());
+  if (r.dest && !S.dr.dest) pickDest(r.dest.id);
+  if (r.sub && $('#fSub') && !$('#fSub').value) { $('#fSub').value = r.sub; carryBox(); }
+  const miss = r.items.filter(i => i.q === '').length;
+  $('#pHint').innerHTML = `${r.items.length} کاڵا دەرهێنران${r.dest ? ` · شوێن: ${esc(r.dest.n)}` : ''}${miss ? ` · ${miss} ژمارەیان نییە` : ''}${r.unknown.length ? ` · نەناسرانەوە: ${r.unknown.map(esc).join('، ')}` : ''}`;
+  S.dr.dirty = true;
+}
+function pickDest(id) {
+  S.dr.dest = id; S.dr.dirty = true;
+  $$('#fDest .opt').forEach(b => b.classList.toggle('on', b.dataset.dest === id));
+  const d = destOf(id); $('#fSubW').hidden = !d?.sub;
+  $('#fSubW label').textContent = d?.g === 'fest' ? 'ناوی ڤیستیڤاڵ' : 'ناوی مارکێت';
+  subList(); carryBox();
+}
+async function saveForm() {
+  const dr = S.dr, base = dr.o, isNew = !base.code;
+  if (!guard(isNew ? 'create' : 'edit')) return;
+  const d = destOf(dr.dest);
+  if (!d) { toast('شوێنی ئۆردەر هەڵبژێرە', true); return; }
+  const sub = norm($('#fSub').value);
+  if (d.sub && !sub) { toast(d.g === 'fest' ? 'ناوی ڤیستیڤاڵ بنووسە' : 'ناوی مارکێت بنووسە', true); $('#fSub').focus(); return; }
+  const items = $$('#itB tr').map(tr => { const it = {k: tr.dataset.k, n: norm($('.iN', tr).value), q: num($('.iQ', tr).value), u: norm($('.iU', tr).value)}; if (tr.dataset.fr) it.fr = JSON.parse(tr.dataset.fr); return it; }).filter(i => i.n);
+  if (!items.length || !items.some(i => i.q > 0)) { toast('بەلایەنی کەمەوە یەک کاڵا بە ژمارەوە بنووسە', true); return; }
+  items.forEach(it => { if (!it.u) { const m = matchCat(it.n); if (m?.u) it.u = m.u; } });
+  const fields = {date: $('#fDate').value || today(), rt: $('#fRt').value || hm(new Date()), src: $('#fSrc').value, need: $('#fNeed').value || '', dest: d.id, dn: d.n, g: d.g, sub: d.sub ? sub : '', note: $('#fNote').value.trim()};
+  $('#fSave').disabled = true;
+  let o, stale = false;
+  try {
+    if (isNew) {
+      o = {...fields, items, id: rid(), code: nextCode(fields.date), raw: ($('#fPaste')?.value || '').trim(), by: me.id || '', at: new Date().toISOString(), ships: [], prep: false, cancel: false, why: '', cr: ''};
+      await createOrder(o, itemsTxt(o.items, 40));
+    } else {
+      const r = await mutate(base.id, (x, before) => {
+        stale = x.up !== base.up;
+        const old = new Map((x.items || []).map(i => [i.k, i]));
+        Object.assign(x, fields);
+        x.items = items.map(i => { const p = old.get(i.k), n = {...i}; if (p?.cl) n.cl = p.cl; if (!n.fr && p?.fr) n.fr = p.fr; return n; });
+        if (!diffOrder(before, x)) return false;
+      }, 'دەستکاری کرا', diffOrder);
+      if (!r) { toast('هیچ گۆڕانکارییەک نەکرا'); $('#fSave').disabled = false; await closeDrawer(true); return; }
+      o = r.o;
+    }
+  } catch (e) { $('#fSave').disabled = false; return; }
+  const prevFr = new Set((base.items || []).filter(i => i.fr).map(i => i.k));
+  const srcs = new Map();
+  items.filter(i => i.fr && !prevFr.has(i.k)).forEach(i => { if (!srcs.has(i.fr.id)) srcs.set(i.fr.id, []); srcs.get(i.fr.id).push(i.fr.k); });
+  for (const [sid, ks] of srcs) {
+    try {
+      await mutate(sid, x => { let ch = false; x.items.forEach(it => { if (ks.includes(it.k) && !it.cl) { it.cl = {r: `گوازرایەوە بۆ ${T(o.code)}`, to: o.id, t: new Date().toISOString()}; ch = true; } }); return ch ? undefined : false; },
+        'کەموکوڕی گوازرایەوە', (b, x) => `بۆ ${T(o.code)}: ` + itemsTxt(calc(b).rows.filter(r => ks.includes(r.k)).map(r => ({n: r.n, q: r.rem, u: r.u})), 30));
+    } catch (e) {}
+  }
+  learn(o);
+  toast(isNew ? `ئۆردەری ${T(o.code)} تۆمار کرا` : stale ? 'پاشەکەوت کرا. ئاگاداربە: کەسێکی تر لە هەمان کاتدا ئەم ئۆردەرەی گۆڕیبوو، گۆڕانکارییەکانت لەسەر دوایین وەشان دانران' : 'پاشەکەوت کرا');
+  if (isNew && o.date !== S.day) S.day = o.date;
+  await closeDrawer(true); render();
+}
+
+/* ---------- dispatch ---------- */
+function openShip(id) {
+  if (!guard('ship')) return;
+  const o = getOrder(id); if (!o) return;
+  const c = calc(o), now = new Date();
+  const rows = c.rows.map(r => `<tr><td>${esc(r.n)}${r.closed ? '<br><small style="color:var(--mut)">داخراوە</small>' : ''}</td><td class="n">${fmtN(r.q)} ${esc(r.u)}</td><td class="n">${r.sent ? fmtN(r.sent) : '–'}</td><td><input class="qin sq" data-k="${esc(r.k)}" inputmode="decimal" value="${r.open ? +r.rem.toFixed(2) : ''}" aria-label="ئێستا دەنێردرێت: ${esc(r.n)}"></td></tr>`).join('');
+  const body = `<div class="infobox">${esc(o.dn)}${o.sub ? ' · ' + esc(o.sub) : ''} · وەرگیرا ${fmtD(o.date)} ${esc(o.rt || '')}${c.late ? ' · <b style="color:var(--cancel)">دواکەوتووە</b>' : ''}</div>
+    <p class="hint">ژمارەی ئەوەی ئێستا دەنێردرێت بنووسە. ئەگەر کاڵایەک کەمە، ژمارە کەمترەکە بنووسە یان بەتاڵی بهێڵەوە.</p>
+    <div style="display:flex;gap:8px;margin-bottom:8px"><button type="button" class="btn sm" id="sAll">هەمووی تەواو</button><button type="button" class="btn sm" id="sZero">هەمووی سفر</button></div>
+    <table class="tbl stack"><thead><tr><th>کاڵا</th><th>داواکراو</th><th>پێشتر نێردراو</th><th>ئێستا</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="grid3" style="margin-top:14px">
+      <div class="fld"><label for="sDate">بەرواری دەرچوون</label><input type="date" id="sDate" value="${ymd(now)}"></div>
+      <div class="fld"><label for="sTime">کاتی دەرچوون</label><input type="time" id="sTime" value="${hm(now)}"></div>
+      <div class="fld"><label for="sDrv">شۆفێر / ئۆتۆمبێل</label><input id="sDrv" list="drvList"></div>
+    </div>
+    <div class="fld"><label for="sWhy">هۆکاری دواکەوتن یان کەموکوڕی</label><select id="sWhy"><option value="">—</option>${S.cfg.reasons.map(r => `<option${o.why === r ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+    <div class="fld"><label for="sWhy2">ڕوونکردنەوە</label><input id="sWhy2" placeholder="بۆ نموونە: بنێشتی 40 گرام سبەی ئامادە دەبێت"></div>`;
+  openDrawer(`ناردنی ${T(o.code)}`, body, '<button class="btn pri" id="sSave">تۆمارکردنی ناردن</button><button class="btn" data-close>پاشگەزبوونەوە</button>', 'ship', id);
+  labelStacks();
+}
+async function saveShip() {
+  if (!guard('ship')) return;
+  const id = S.dr.id, cur = getOrder(id); if (!cur) return;
+  const l = {};
+  $$('.sq').forEach(i => { const v = num(i.value); if (v > 0) l[i.dataset.k] = v; });
+  if (!Object.keys(l).length) { toast('هیچ ژمارەیەک نەنووسراوە', true); return; }
+  const date = $('#sDate').value || today(), time = $('#sTime').value || hm(new Date()), drv = $('#sDrv').value.trim();
+  const why = [$('#sWhy').value, $('#sWhy2').value.trim()].filter(Boolean).join(' – ');
+  const what = calc(cur).rows.filter(r => l[r.k]).map(r => `${r.n} ×${fmtN(l[r.k])}`).join('، ');
+  $('#sSave').disabled = true;
+  let r;
+  try {
+    r = await mutate(id, x => { x.ships = [...(x.ships || []), {id: rid(), t: `${date}T${time}`, l, d: drv, by: me.id || ''}]; if (why) x.why = why; x.prep = false; },
+      'نێردرا', `${what} · دەرچوون: ${fmtD(date)} ${time}${drv ? ' · شۆفێر: ' + drv : ''}${why ? ' · هۆکار: ' + why : ''}`);
+  } catch (e) { $('#sSave').disabled = false; return; }
+  const c = calc(r.o);
+  toast(c.st === 'done' ? `${T(r.o.code)} تەواو نێردرا` : `تۆمار کرا · ${c.nShort} کاڵا ماوە${r.o.why ? '' : '. هۆکارەکە لە وردەکاری بنووسە'}`);
+  await closeDrawer(true); render();
+}
+
+/* ---------- detail ---------- */
+function detailHTML(o) {
+  const c = calc(o), prior = priorShort(o), note = can('note');
+  const rows = c.rows.map(r => `<tr><td>${esc(r.n)}${r.cl ? `<br><small style="color:var(--mut)">${esc(r.cl.r || 'داخرا')}</small>` : ''}${r.fr ? `<br><small style="color:var(--mut)">کەموکوڕی ${CH(r.fr.c)}</small>` : ''}</td><td class="n">${fmtN(r.q)} ${esc(r.u)}</td><td class="n">${r.sent ? fmtN(r.sent) : '–'}</td><td class="n${r.open ? ' short-txt' : ''}">${r.rem ? fmtN(r.rem) : '✓'}</td></tr>`).join('');
+  const ships = (o.ships || []).map((s, i) => `<li><div><b>ناردنی ${i + 1}</b> · ${fmtD(s.t.slice(0, 10))} ${esc(s.t.slice(11, 16))}${s.d ? ' · ' + esc(s.d) : ''}<br><small>${c.rows.filter(r => s.l?.[r.k]).map(r => `${esc(r.n)} ×${fmtN(s.l[r.k])}`).join('، ')} · <span data-uid="${esc(s.by || '')}"></span></small></div>${can('unship') ? `<button class="xb" data-unship="${esc(s.id)}" aria-label="سڕینەوەی ئەم ناردنە">×</button>` : ''}</li>`).join('');
+  const log = (o.log || []).slice().reverse().map(l => `<li>${fmtD(ymd(new Date(l.t)))} ${esc(hm(new Date(l.t)))} · <span data-uid="${esc(l.by || '')}"></span> · ${esc(l.a)}${l.d ? `<br><small>${esc(l.d)}</small>` : ''}</li>`).join('');
+  return `<div class="c-top">${stLabel(c)}${c.late ? '<span class="badge late">دواکەوتوو</span>' : ''}${c.lateShip ? '<span class="badge late">بە دواکەوتن نێردرا</span>' : ''}<span class="tm" dir="ltr">#${esc(o.code)}</span></div>
+    <div class="dest" style="font-size:24px;margin-top:6px">${esc(o.dn)}${o.sub ? ` <small>· ${esc(o.sub)}</small>` : ''}</div>
+    <dl class="dmeta"><div><dt>وەرگیرا</dt><dd>${fmtD(o.date)} · ${esc(o.rt || '')}</dd></div><div><dt>لە ڕێگەی</dt><dd>${SRC[o.src] || '–'}</dd></div><div><dt>دەبێت بنێردرێت تا</dt><dd>${fmtD(c.dl)}</dd></div><div><dt>دەرچوون</dt><dd>${c.first ? esc(tFmt(c.first, o.date)) : '–'}</dd></div><div><dt>تۆمارکەر</dt><dd><span data-uid="${esc(o.by || '')}"></span></dd></div><div><dt>دوایین گۆڕانکاری</dt><dd><span data-uid="${esc(o.ub || '')}"></span><br><small>${o.up ? `${fmtDs(ymd(new Date(o.up)))} ${hm(new Date(o.up))}` : ''}</small></dd></div></dl>
+    ${o.cancel ? `<div class="warnbox"><b>ئەم ئۆردەرە هەڵوەشێنراوەتەوە.</b> هۆکار: ${esc(o.cr || '–')}</div>` : ''}
+    ${prior.length && c.isOpen ? `<div class="warnbox">ئەم شوێنە کەموکوڕی پێشووی هەیە لە ${prior.map(x => `<button class="lnk" data-open="${esc(x.id)}" dir="ltr">#${esc(x.code)}</button>`).join('، ')}</div>` : ''}
+    ${o.cancel ? '' : `<div class="pbar" style="--c:var(--${c.st});margin:6px 0"><i style="width:${pct(c.s, c.q)}%"></i></div><p class="hint">${pct(c.s, c.q)}%ی کاڵاکان نێردراون${c.nShort ? ` · ${c.nShort} کاڵا هێشتا ماوە` : ''}</p>`}
+    <div class="scroll"><table class="tbl"><thead><tr><th>کاڵا</th><th>داواکراو</th><th>نێردراو</th><th>ماوە</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <h4>ناردنەکان</h4>${ships ? `<ul class="ships">${ships}</ul>` : '<p class="hint">هێشتا هیچ شتێک نەنێردراوە.</p>'}
+    ${note ? `<div class="fld"><label for="dWhy">هۆکاری دواکەوتن یان کەموکوڕی</label><input id="dWhy" list="whyList" value="${esc(o.why || '')}"><datalist id="whyList">${S.cfg.reasons.map(r => `<option value="${esc(r)}">`).join('')}</datalist></div>
+    <div class="fld"><label for="dNote">تێبینی گشتی</label><textarea id="dNote">${esc(o.note || '')}</textarea></div>
+    <button class="btn sm" id="dTxt">پاشەکەوتکردنی هۆکار و تێبینی</button>`
+    : `${o.why ? `<div class="infobox"><b>هۆکار:</b> ${esc(o.why)}</div>` : ''}${o.note ? `<div class="infobox"><b>تێبینی:</b> ${esc(o.note)}</div>` : ''}`}
+    ${o.raw ? `<details><summary>نامە ئەسڵییەکەی واتسئاپ</summary><pre class="raw">${esc(o.raw)}</pre></details>` : ''}
+    <details open><summary>مێژووی ئەم ئۆردەرە (${(o.log || []).length})</summary><ul class="log">${log}</ul></details>`;
+}
+function detailFoot(o) {
+  const c = calc(o), b = [];
+  if (c.isOpen && can('ship')) b.push(`<button class="btn pri" data-d="ship">${c.st === 'partial' ? 'ناردنی ماوە' : 'ناردن'}</button>`);
+  if (c.st === 'new' && can('prep')) b.push('<button class="btn" data-d="prep">ئامادە دەکرێت</button>');
+  if (c.st === 'prep' && can('prep')) b.push('<button class="btn" data-d="unprep">ڕاگرتنی ئامادەکردن</button>');
+  if (c.open > 0 && !o.cancel && can('close')) b.push('<button class="btn" data-d="close">داخستنی کەموکوڕی</button>');
+  if (c.closed > 0 && !o.cancel && can('close')) b.push('<button class="btn" data-d="reopen">کردنەوەی کاڵا داخراوەکان</button>');
+  if (!o.cancel && can('edit')) b.push('<button class="btn" data-d="edit">دەستکاری</button>');
+  if (can('create')) b.push('<button class="btn" data-d="dup">دووبارەکردنەوە</button>');
+  if (can('cancel')) b.push(o.cancel ? '<button class="btn" data-d="uncancel">گەڕاندنەوەی ئۆردەر</button>' : '<button class="btn warn" data-d="cancel">هەڵوەشاندنەوە</button>');
+  if (can('delete')) b.push('<button class="btn warn" data-d="del">سڕینەوە</button>');
+  return b.join('') || '<span class="hint" style="margin:0">تەنها بینین</span>';
+}
+function openDetail(id) {
+  const o = getOrder(id); if (!o) { toast('ئەم ئۆردەرە نەدۆزرایەوە', true); return; }
+  openDrawer(`ئۆردەری ${T(o.code)}`, detailHTML(o), detailFoot(o), 'detail', id);
+  S.dr.up = o.up;
+}
+async function detailAct(a) {
+  const cur = getOrder(S.dr.id); if (!cur) return;
+  const c = calc(cur), id = cur.id;
+  try {
+    if (a === 'ship') return openShip(id);
+    if (a === 'edit') { if (guard('edit')) openForm(clone(cur), 'edit'); return; }
+    if (a === 'dup') { if (guard('create')) openForm({date: today(), rt: hm(new Date()), src: 'wa', dest: cur.dest, sub: cur.sub, items: cur.items.map(i => ({n: i.n, q: i.q, u: i.u}))}, 'new'); return; }
+    if (a === 'prep' || a === 'unprep') { if (!guard('prep')) return; const on = a === 'prep'; await mutate(id, x => { if (!!x.prep === on) return false; x.prep = on; }, on ? 'ئامادەکردن دەستیپێکرد' : 'ئامادەکردن ڕاگیرا'); }
+    if (a === 'cancel') {
+      if (!guard('cancel')) return;
+      const r = await modal('هەڵوەشاندنەوەی ئۆردەر', `<div class="fld"><label for="mR">هۆکار</label><input id="mR" placeholder="بۆ نموونە: کڕیار پەشیمان بووەوە"></div>`, 'هەڵوەشاندنەوە', {cls: 'warn', collect: m => { const v = $('#mR', m).value.trim(); if (!v) { toast('هۆکارێک بنووسە', true); return false; } return v; }});
+      if (!r) return; await mutate(id, x => { x.cancel = true; x.cr = r; }, 'هەڵوەشێنرایەوە', 'هۆکار: ' + r);
+    }
+    if (a === 'uncancel') { if (!guard('cancel')) return; await mutate(id, x => { if (!x.cancel) return false; x.cancel = false; }, 'گەڕێندرایەوە', 'هۆکاری پێشوو: ' + (cur.cr || '–')); }
+    if (a === 'close') {
+      if (!guard('close')) return;
+      const open = c.rows.filter(r => r.open);
+      const r = await modal('داخستنی کەموکوڕی', `<p class="hint">ئەم کاڵایانە چیتر نانێردرێن و ئۆردەرەکە دادەخرێت.</p>${open.map(x => `<label class="chk"><input type="checkbox" class="mC" value="${esc(x.k)}" checked> ${esc(x.n)}: ${fmtN(x.rem)} ${esc(x.u)}</label>`).join('')}<div class="fld" style="margin-top:10px"><label for="mR">هۆکار</label><input id="mR" list="whyList2" placeholder="بۆ نموونە: کڕیار پێویستی پێی نەما"><datalist id="whyList2">${S.cfg.reasons.map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>`, 'داخستن', {collect: m => { const ks = $$('.mC', m).filter(x => x.checked).map(x => x.value); const v = $('#mR', m).value.trim(); if (!ks.length) return false; if (!v) { toast('هۆکارێک بنووسە', true); return false; } return {ks, v}; }});
+      if (!r) return;
+      await mutate(id, x => { x.items.forEach(it => { if (r.ks.includes(it.k)) it.cl = {r: r.v, t: new Date().toISOString()}; }); }, 'کەموکوڕی داخرا',
+        `${itemsTxt(open.filter(x => r.ks.includes(x.k)).map(x => ({n: x.n, q: x.rem, u: x.u})), 30)} · هۆکار: ${r.v}`);
+    }
+    if (a === 'reopen') { if (!guard('close')) return; await mutate(id, x => { x.items.forEach(it => delete it.cl); }, 'کاڵا داخراوەکان کرانەوە', itemsTxt(c.rows.filter(x => x.closed).map(x => ({n: x.n, q: x.rem, u: x.u})), 30)); }
+    if (a === 'del') {
+      if (!guard('delete')) return;
+      const r = await modal(`سڕینەوەی ${T(cur.code)}؟`, '<p>ئەم ئۆردەرە بە تەواوی دەسڕێتەوە و ناگەڕێتەوە. ئەگەر تەنها نانێردرێت، «هەڵوەشاندنەوە» باشترە. سڕینەوەکە لە چالاکییەکاندا تۆمار دەکرێت.</p>', 'بەڵێ، بیسڕەوە', {cls: 'warn'});
+      if (!r) return;
+      await removeOrder(cur);
+      S.A.delete(id); S.B.delete(id); toast('سڕایەوە'); await closeDrawer(true); render(); return;
+    }
+    openDetail(id); render();
+  } catch (e) {}
+}
+
+/* ---------- settings ---------- */
+function destCard(d) {
+  return `<div class="dcard" data-id="${esc(d.id)}">
+    <div class="r"><input class="sN" value="${esc(d.n)}" placeholder="ناوی شوێن" aria-label="ناوی شوێن"><button class="xb" data-rmd aria-label="لابردن">×</button></div>
+    <div class="r"><select class="sG" aria-label="گرووپ">${Object.entries(GRP).map(([k, l]) => `<option value="${k}"${d.g === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+    <label>ناوی تر کە لە نامەکاندا دێت (بە کۆما جیا بکەرەوە)<input class="sA" value="${esc(d.a.join('، '))}"></label>
+    <label class="chk"><input type="checkbox" class="sS"${d.sub ? ' checked' : ''}> ناوی مارکێت یان ڤیستیڤاڵ دەپرسێت</label>
+    <label class="sSubs"${d.sub ? '' : ' hidden'}>ناوەکان (هەر یەکە لە دێڕێک)<textarea class="sL">${esc(d.subs.join('\n'))}</textarea></label>
+    <label class="chk"><input type="checkbox" class="sO"${d.on ? ' checked' : ''}> چالاکە</label>
+  </div>`;
+}
+const catRow = (i = {}) => `<tr class="catrow"><td><input class="cN" value="${esc(i.n || '')}" placeholder="ناوی کاڵا" aria-label="ناوی کاڵا"></td><td style="width:140px"><input class="cU" list="unitList" value="${esc(i.u || '')}" placeholder="یەکە" aria-label="یەکە"></td><td style="width:50px"><button class="xb" data-rmc aria-label="لابردن">×</button></td></tr>`;
+function permTable() {
+  const rs = Object.keys(ROLES);
+  return `<div class="scroll"><table class="tbl ptbl"><thead><tr><th>کار</th>${rs.map(r => `<th>${ROLES[r]}</th>`).join('')}</tr></thead><tbody>${PERM_ROWS.map(([p, l]) => `<tr><td>${l}</td>${rs.map(r => { const y = p === 'view' || (p === 'roles' ? false : (PERM[r] || '').split(' ').includes(p)) || (p === 'roles' && r === 'manager'); return `<td class="${y ? 'y' : 'no'}">${y ? '✓' : '–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="hint">دیاریکردنی دەسەڵات تەنها بۆ بەڕێوەبەری کارگەیە. بەڕێوەبەرایەتی باڵا هەموو شتێک دەبینێت بەڵام هیچ ناگۆڕێت. ئەم سنوورانە لە بنکەی داتاکەدا جێبەجێ دەکرێن، نەک تەنها لە ڕووکارەکەدا.</p>`;
+}
+function renderRoles(force) {
+  const w = $('#rolesWrap');
+  if (!can('roles')) { w.innerHTML = ''; return; }
+  if (S.rolesDirty && !force && $('#rBody')) return;
+  if (!S.rolesDirty || !S.rolesDraft) S.rolesDraft = {...S.roles};
+  const ids = Object.keys(S.rolesDraft).filter(id => id !== me.id);
+  const extra = Object.keys(S.prof).filter(id => id && id !== me.id && !(id in S.rolesDraft));
+  w.innerHTML = `<div class="box"><h3>بەکارهێنەران و دەسەڵاتەکان</h3>
+    <p class="hint">هەر کارمەندێک لە پەڕەی چوونەژوورەوە هەژمارێک بۆ خۆی دروست دەکات. پاشان لێرە دەردەکەوێت و تۆ دەسەڵاتی بۆ دیاری دەکەیت. کەسێک کە دەسەڵاتی نییە هیچ داتایەک نابینێت.</p>
+    <div class="fld" style="max-width:440px;position:relative"><label for="uQ">زیادکردنی کەسێک</label><input id="uQ" type="search" placeholder="ناوی کەسەکە بنووسە…" autocomplete="off"><div class="hits" id="uHits"></div></div>
+    ${extra.length ? `<div class="infobox">ئەم کەسانە هەژماریان دروست کردووە بەڵام هێشتا دەسەڵاتیان نییە: ${extra.map(id => `<button class="cf" data-addu="${esc(id)}"><span data-uid="${esc(id)}"></span> <small>${esc(S.prof[id]?.email || '')}</small> +</button>`).join(' ')}</div>` : ''}
+    <div class="scroll"><table class="tbl"><thead><tr><th>کەس</th><th>دەسەڵات</th><th></th></tr></thead><tbody id="rBody">
+      <tr><td><span data-uid="${esc(me.id || '')}"></span> <small style="color:var(--mut)">(خاوەن)</small></td><td>${ROLES.manager}</td><td></td></tr>
+      ${ids.map(id => `<tr><td><span data-uid="${esc(id)}"></span><br><small style="color:var(--mut)">${esc(S.prof[id]?.email || '')}</small></td><td><select class="uR" data-u="${esc(id)}" aria-label="دەسەڵات">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}"${S.rolesDraft[id] === k ? ' selected' : ''}>${l}</option>`).join('')}</select></td><td><button class="xb" data-rmu="${esc(id)}" aria-label="لابردن">×</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button class="btn pri" id="saveRoles">پاشەکەوتکردنی دەسەڵاتەکان</button><span class="hint" id="rolesMsg" style="margin:0">${S.rolesDirty ? 'گۆڕانکاری پاشەکەوت نەکراو هەیە' : ''}</span></div>
+    <details style="margin-top:12px"><summary>خشتەی دەسەڵاتەکان</summary>${permTable()}</details></div>`;
+  fillNames();
+}
+function addRoleUser(id) { if (!id || id === me.id) return; if (!(id in S.rolesDraft)) S.rolesDraft[id] = 'entry'; S.rolesDirty = true; renderRoles(true); }
+async function saveRoles() {
+  if (!guard('roles')) return;
+  const nw = {...S.rolesDraft}, old = S.roles, us = [];
+  for (const id of new Set([...Object.keys(old), ...Object.keys(nw)])) if (old[id] !== nw[id]) us.push({u: id, r: nw[id] || ''});
+  if (!us.length) { toast('هیچ گۆڕانکارییەک نییە'); return; }
+  $('#saveRoles').disabled = true;
+  try { await write('access/roles', () => store.doc('access/roles').set({owner: me.id, r: nw})); }
+  catch (e) { dbErr(e); $('#saveRoles').disabled = false; return; }
+  S.roles = nw; S.rolesDirty = false;
+  logAct({a: 'دەسەڵاتەکان گۆڕدران', d: `${us.length} کەس`, us});
+  toast('دەسەڵاتەکان پاشەکەوت کران'); renderRoles();
+}
+function renderSetup() {
+  renderRoles();
+  if (S.setDirty) return;
+  const c = S.cfg;
+  $('#setBody').innerHTML = `
+  <div class="box"><h3>شوێنەکانی ئۆردەر</h3><p class="hint">لق، دابەشکردنی مارکێت و ڤیستیڤاڵ. بۆ ڤیستیڤاڵێکی نوێ، ناوەکەی لە لیستی ڤیستیڤاڵ زیاد بکە؛ ڤیستیڤاڵی تەواوبوو دەتوانیت لە لیستەکە لایبەریت.</p>
+    <div class="dests" id="sD">${c.dests.map(destCard).join('')}</div><button class="btn sm" id="addD" style="margin-top:10px">+ شوێنی نوێ</button></div>
+  <div class="box"><h3>لیستی کاڵاکان <small style="color:var(--mut);font-size:14px">(${c.items.length})</small></h3><p class="hint">ئەم لیستە بۆ پێشنیارکردنی ناو و یەکەیە. هەر کاڵایەکی نوێ لە ئۆردەرێکدا بنووسرێت، خۆکارانە زیاد دەکرێت.</p>
+    <input type="search" id="catQ" placeholder="گەڕان لە کاڵاکان" style="max-width:320px;margin-bottom:8px" aria-label="گەڕان لە کاڵاکان">
+    <div class="scroll" style="max-height:440px;overflow:auto"><table class="tbl"><tbody id="sC">${c.items.map(catRow).join('')}</tbody></table></div><button class="btn sm" id="addC" style="margin-top:10px">+ کاڵای نوێ</button></div>
+  <div class="box"><h3>گشتی</h3>
+    <div class="grid3"><div class="fld"><label for="sLate">ماوەی ناردن (ڕۆژ)</label><input id="sLate" type="number" min="0" max="30" value="${c.lateDays}" style="max-width:140px"><span class="hint" style="margin:0">ئۆردەرێک کە دوای ئەم ماوەیە نەنێردرابێت بە «دواکەوتوو» دادەنرێت. 0 واتە هەمان ڕۆژ.</span></div></div>
+    <div class="grid3"><div class="fld"><label for="sU">یەکەکان (هەر یەکە لە دێڕێک)</label><textarea id="sU" style="min-height:160px">${esc(c.units.join('\n'))}</textarea></div>
+    <div class="fld"><label for="sR">هۆکارە ئامادەکراوەکان (هەر یەکە لە دێڕێک)</label><textarea id="sR" style="min-height:160px">${esc(c.reasons.join('\n'))}</textarea></div></div></div>
+  <div class="box"><h3>بنکەی داتا و باکئەپ</h3>
+    <p class="hint">${S.db === 'live' ? 'هەموو داتا لە بنکەی داتای ناوەندیدا (Firebase) هەڵدەگیرێت، نەک لە ناو مۆبایل یان کۆمپیوتەر؛ داخستنی ئەپەکە یان گۆڕینی ئامێر هیچ شتێک لەناو نابات. هەر گۆڕانکارییەک لە چرکەیەکدا لای هەمووان دەردەکەوێت، و ئەگەر ئینتەرنێت بڕا، دوای گەڕانەوەی ئینتەرنێت هاوکات دەکرێتەوە.' : 'دۆخی تاقیکردنەوە: داتا تەنها لەم وێبگەڕەدایە.'} بۆ دڵنیایی زیاتر، مانگانە کۆپییەکی تەواو دابگرە.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bBackup">باکئەپی تەواو (JSON)</button><button class="btn" id="bAllCsv">هەموو ئۆردەرەکان (CSV)</button></div>
+    <details style="margin-top:12px"><summary>هێنانەوەی داتا لە باکئەپ</summary><p class="hint">دەقی فایلی باکئەپ (JSON) لێرە دابنێ یان فایلەکە هەڵبژێرە. ئۆردەرێک کە پێشتر هەبێت نوێ دەکرێتەوە.</p>
+    <input type="file" id="impFile" accept=".json,application/json" style="margin-bottom:8px"><textarea id="impTxt" style="min-height:120px;direction:ltr;text-align:left" placeholder="{ &quot;orders&quot;: [ … ] }"></textarea>
+    <button class="btn" id="bImport" style="margin-top:8px">هێنانەوە</button></details></div>`;
+}
+async function saveSetup() {
+  if (!guard('settings')) return;
+  const c = clone(S.cfg), o = S.cfg;
+  c.dests = $$('#sD .dcard').map(el => ({id: el.dataset.id, n: norm($('.sN', el).value), g: $('.sG', el).value, a: $('.sA', el).value.split(/[,،\n]/).map(norm).filter(Boolean), sub: $('.sS', el).checked, on: $('.sO', el).checked, subs: $('.sL', el).value.split('\n').map(norm).filter(Boolean)})).filter(d => d.n);
+  const seen = new Set();
+  c.items = $$('#sC tr').map(tr => ({n: norm($('.cN', tr).value), u: norm($('.cU', tr).value)})).filter(i => i.n && !seen.has(key(i.n)) && seen.add(key(i.n)));
+  c.units = $('#sU').value.split('\n').map(norm).filter(Boolean);
+  c.reasons = $('#sR').value.split('\n').map(s => s.trim()).filter(Boolean);
+  c.lateDays = Math.max(0, Math.round(num($('#sLate').value)));
+  if (!c.dests.length) { toast('بەلایەنی کەمەوە یەک شوێن پێویستە', true); return; }
+  const ch = [];
+  const dn = new Set(o.dests.map(d => d.n)), dn2 = new Set(c.dests.map(d => d.n));
+  const addD = c.dests.filter(d => !dn.has(d.n)).map(d => d.n), rmD = o.dests.filter(d => !dn2.has(d.n)).map(d => d.n);
+  if (addD.length) ch.push('شوێنی نوێ: ' + addD.join('، ')); if (rmD.length) ch.push('شوێن لابرا: ' + rmD.join('، '));
+  const ik = new Set(o.items.map(i => key(i.n))), ik2 = new Set(c.items.map(i => key(i.n)));
+  const addI = c.items.filter(i => !ik.has(key(i.n))).map(i => i.n), rmI = o.items.filter(i => !ik2.has(key(i.n))).map(i => i.n);
+  if (addI.length) ch.push('کاڵای نوێ: ' + addI.join('، ')); if (rmI.length) ch.push('کاڵا لابرا: ' + rmI.join('، '));
+  if (c.lateDays !== o.lateDays) ch.push(`ماوەی ناردن: ${o.lateDays} ← ${c.lateDays} ڕۆژ`);
+  if (JSON.stringify(c.units) !== JSON.stringify(o.units)) ch.push('یەکەکان گۆڕدران');
+  if (JSON.stringify(c.reasons) !== JSON.stringify(o.reasons)) ch.push('هۆکارەکان گۆڕدران');
+  if (JSON.stringify(c.dests) !== JSON.stringify(o.dests) && !addD.length && !rmD.length) ch.push('زانیاری شوێنەکان گۆڕدرا');
+  if (JSON.stringify(c.items) !== JSON.stringify(o.items) && !addI.length && !rmI.length) ch.push('لیستی کاڵاکان گۆڕدرا');
+  $('#setSave').disabled = true;
+  try { await saveCfg(c); S.cfg = cfgFix(c); S.setDirty = false; $('#setMsg').textContent = ''; if (ch.length) logAct({a: 'ڕێکخستنەکان گۆڕدران', d: ch.join('؛ ')}); toast('ڕێکخستنەکان پاشەکەوت کران'); render(); } catch (e) {}
+  $('#setSave').disabled = false;
+}
+const csvOf = L => {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const head = ['کۆد','بەروار','کاتی وەرگرتن','شوێن','گرووپ','مارکێت/ڤیستیڤاڵ','کاڵا','یەکە','داواکراو','نێردراو','ماوە','دۆخی ئۆردەر','کاتی دەرچوون','هۆکار','تێبینی'];
+  const lines = [head.map(q).join(',')];
+  L.forEach(x => x.c.rows.forEach(r => lines.push([x.o.code, x.o.date, x.o.rt, x.o.dn, GRP[x.o.g], x.o.sub, r.n, r.u, r.q, r.sent, r.rem, ST[x.c.st], (x.o.ships || []).map(s => s.t.replace('T', ' ')).join(' / '), x.c.st === 'cancel' ? x.o.cr : x.o.why, x.o.note].map(q).join(','))));
+  return '﻿' + lines.join('\r\n');
+};
+async function allFromDb() { const s = await store.collection('orders').get(); return s.docs.map(d => ({...d.data(), id: d.id})); }
+async function backupJson() {
+  if (!guard('settings')) return;
+  try {
+    const orders = await allFromDb();
+    const data = {app: 'ئۆردەرەکانی کەژ', exported: new Date().toISOString(), ownerId: me.id, orders, config: S.cfg, roles: S.roles, activity: S.act};
+    await download(`Kezh Orders Backup ${today()}.json`, JSON.stringify(data, null, 1));
+  } catch (e) { toast('باکئەپ دروست نەکرا', true); }
+}
+async function importBackup(text) {
+  if (!guard('settings')) return;
+  let d; try { d = JSON.parse(text); } catch (e) { toast('دەقەکە فایلی باکئەپی دروست نییە', true); return; }
+  const orders = (Array.isArray(d.orders) ? d.orders : []).filter(o => o && o.id && o.code);
+  const map = id => (d.ownerId && id === d.ownerId) ? me.id : id;
+  const ok = await modal('هێنانەوەی داتا', `<p>${orders.length} ئۆردەر${d.config ? ' و ڕێکخستنەکان' : ''} دەهێنرێنەوە. ئۆردەرێک کە پێشتر هەبێت نوێ دەکرێتەوە.</p>`, 'هێنانەوە');
+  if (!ok) return;
+  let n = 0;
+  for (const o of orders) {
+    const b = clone(o), id = String(b.id).replace(/[^A-Za-z0-9_-]/g, ''); delete b.id;
+    b.by = map(b.by); b.ub = map(b.ub); (b.log || []).forEach(l => l.by = map(l.by)); (b.ships || []).forEach(x => x.by = map(x.by));
+    const c = calc(b); b.stt = c.st; b.open = c.isOpen;
+    try { await write('orders/' + id, () => store.doc('orders/' + id).set(b)); n++; } catch (e) { dbErr(e); break; }
+  }
+  if (d.config) { const c = cfgFix(d.config), cur = clone(S.cfg); for (const it of c.items) if (!cur.items.some(x => key(x.n) === key(it.n))) cur.items.push(it); for (const u of c.units) if (!cur.units.includes(u)) cur.units.push(u); try { await saveCfg(cur); } catch (e) {} }
+  logAct({a: 'داتا هێنرایەوە', d: `${n} ئۆردەر`});
+  toast(`${n} ئۆردەر هێنرایەوە`); $('#impTxt').value = ''; render();
+}
+async function allCsv() {
+  if (!guard('settings')) return;
+  try { const orders = await allFromDb(); orders.sort((a, b) => (a.date + a.code).localeCompare(b.date + b.code)); await download(`Kezh All Orders ${today()}.csv`, csvOf(orders.map(o => ({o, c: calc(o)})))); }
+  catch (e) { toast('فایلەکە دروست نەکرا', true); }
+}
+
+/* ---------- activity ---------- */
+function renderLog() {
+  const days = +$('#lDays').value || 7, from = addDays(today(), -(days - 1)), q = key($('#lQ').value || '');
+  const uids = Object.keys(S.act).filter(u => (S.act[u] || []).length);
+  const sel = $('#lUser'), cur = sel.value;
+  sel.innerHTML = '<option value="">هەموو کەسەکان</option>' + uids.map(id => `<option value="${esc(id)}" data-uid="${esc(id)}"></option>`).join('');
+  sel.value = uids.includes(cur) ? cur : '';
+  let E = [];
+  for (const u of uids) for (const day of S.act[u] || []) if (day.date >= from) for (const e of day.e || []) E.push({...e, u});
+  if (sel.value) E = E.filter(e => e.u === sel.value);
+  if (q) E = E.filter(e => key([e.c, e.dn, e.a, e.d].join(' ')).includes(q));
+  E.sort((a, b) => b.t.localeCompare(a.t));
+  const per = {}; E.forEach(e => per[e.u] = (per[e.u] || 0) + 1);
+  $('#lSum').innerHTML = E.length ? `<span>${E.length} کار</span>` + Object.entries(per).map(([u, n]) => `<span><b data-uid="${esc(u)}" style="font-weight:normal"></b>: ${n}</span>`).join('') : '';
+  const g = new Map(); E.slice(0, 600).forEach(e => { const d = ymd(new Date(e.t)); if (!g.has(d)) g.set(d, []); g.get(d).push(e); });
+  $('#lBody').innerHTML = g.size ? [...g].map(([d, es]) => `<h3 class="lday">${dayName(d)} ${fmtD(d)} <small>(${es.length})</small></h3><ul class="acts-l">${es.map(e => `<li><span class="lt">${hm(new Date(e.t))}</span><div><b data-uid="${esc(e.u)}" style="font-weight:normal"></b> · ${esc(e.a)}${e.c ? ` · ${getOrder(e.o) ? `<button class="lnk" data-open="${esc(e.o)}">${CH(e.c)}</button>` : CH(e.c)}` : ''}${e.dn ? ` · ${esc(e.dn)}` : ''}${e.d ? `<small>${esc(e.d)}</small>` : ''}${e.us ? `<small>${e.us.map(x => `<span data-uid="${esc(x.u)}"></span>: ${esc(ROLES[x.r] || 'دەسەڵات لابرا')}`).join('، ')}</small>` : ''}</div></li>`).join('')}</ul>`).join('')
+    : `<div class="empty">${S.db === 'off' ? 'بنکەی داتا بەردەست نییە.' : 'هیچ چالاکییەک لەم ماوەیەدا تۆمار نەکراوە.'}</div>`;
+}
+
+/* ---------- render ---------- */
+let rq = 0;
+function render() { cancelAnimationFrame(rq); rq = requestAnimationFrame(renderNow); }
+function renderNow() {
+  shortBadge(); setLists();
+  if (S.view === 'day') renderDay(); else if (S.view === 'short') renderShort(); else if (S.view === 'week') renderWeek(); else if (S.view === 'log') renderLog(); else renderSetup();
+  if (S.dr?.mode === 'detail') {
+    const o = getOrder(S.dr.id), dirty = S.dr.txtDirty;
+    if (o && (o.up !== S.dr.up || S.dr.role !== S.role) && !dirty) { const sc = $('#drBody').scrollTop; $('#drBody').innerHTML = detailHTML(o); $('#drFoot').innerHTML = detailFoot(o); $('#drBody').scrollTop = sc; S.dr.up = o.up; S.dr.role = S.role; }
+    if (!o) closeDrawer(true);
+  }
+  if (S.dr?.mode === 'form') carryBox();
+  fillNames();
+}
+function setView(v) {
+  if (!['day', 'short', 'week', 'log', 'setup'].includes(v)) v = 'day';
+  if (v === 'setup' && store && !can('settings')) v = 'day';
+  S.view = v;
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  $$('.view').forEach(s => s.hidden = s.id !== 'v-' + v);
+  if (S.sec === 'orders' && location.hash.slice(1) !== v) try { history.replaceState(null, '', '#' + v); } catch (e) { location.hash = v; }
+  if (S.sec !== 'staff') window.scrollTo(0, 0);
+  render();
+}
+
+/* ---------- events ---------- */
+$('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) setView(t.dataset.v); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h.startsWith('s-') || S.sec === 'staff') return; setView(h); });
+$('#secSw').addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) setSection(b.dataset.sec, true); });
+const newOrder = () => { if (guard('create')) openForm({date: today(), rt: hm(new Date()), src: 'wa', items: []}, 'new'); };
+$('#bNew').addEventListener('click', newOrder);
+$('#dPrev').addEventListener('click', () => { S.day = addDays(S.day, -1); render(); });
+$('#dNext').addEventListener('click', () => { S.day = addDays(S.day, 1); render(); });
+$('#dToday').addEventListener('click', () => { S.day = today(); render(); });
+$('#dDate').addEventListener('change', e => { if (e.target.value) { S.day = e.target.value; render(); } });
+let qT; $('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { S.f.q = e.target.value.trim(); render(); }, 150); });
+$('#dCopy').addEventListener('click', () => copyText(dayText()));
+$('#v-day').addEventListener('click', e => {
+  const st = e.target.closest('[data-st]'); if (st) { S.f.st = S.f.st === st.dataset.st ? 'all' : st.dataset.st; return render(); }
+  const g = e.target.closest('[data-g]'); if (g) { S.f.g = g.dataset.g; return render(); }
+  if (e.target.closest('[data-new]')) return newOrder();
+  const card = e.target.closest('.card'); if (!card) return;
+  const a = e.target.closest('[data-act]');
+  if (a?.dataset.act === 'ship') return openShip(card.dataset.id);
+  if (a?.dataset.act === 'prep') { if (guard('prep')) mutate(card.dataset.id, x => { if (x.prep) return false; x.prep = true; }, 'ئامادەکردن دەستیپێکرد').then(render, () => {}); return; }
+  openDetail(card.dataset.id);
+});
+$('#v-day').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('card')) openDetail(e.target.dataset.id); });
+$('#v-short').addEventListener('click', e => {
+  const g = e.target.closest('[data-sg]'); if (g) { S.sg = g.dataset.sg; return render(); }
+  const o = e.target.closest('[data-open]'); if (o) return openDetail(o.dataset.open);
+  const s = e.target.closest('[data-ship]'); if (s) return openShip(s.dataset.ship);
+});
+$('#wPrev').addEventListener('click', () => { S.week = addDays(S.week, -7); render(); });
+$('#wNext').addEventListener('click', () => { S.week = addDays(S.week, 7); render(); });
+$('#wNow').addEventListener('click', () => { S.week = weekStart(today()); render(); });
+$('#wCopy').addEventListener('click', () => { if (S.lastW) copyText(weekText(S.lastW.w)); });
+$('#wHtml').addEventListener('click', async () => {
+  if (!S.lastW) return;
+  const {w, prev} = S.lastW;
+  let font = '', logo = '';
+  try { font = await b64('rudaw.ttf'); } catch (e) {}
+  try { logo = await b64('logo.jpg'); } catch (e) {}
+  const doc = `<!DOCTYPE html><html lang="ckb" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ڕاپۆرتی هەفتانەی ئۆردەرەکان ${fmtD(w.start)}</title><style>${font ? `@font-face{font-family:Rudaw;src:url(data:font/ttf;base64,${font}) format("truetype")}` : ''}${REP_CSS}</style></head><body><div class="page"><header class="rh">${logo ? `<img src="data:image/jpeg;base64,${logo}" alt="">` : ''}<div><b>خۆماڵی کەژ</b><span>ڕاپۆرتی هەفتانەی ئۆردەرەکان</span></div><span class="rd">ئامادەکراوە: ${fmtD(today())} ${hm(new Date())}</span></header><div class="rep">${repHTML(w, prev, true)}</div><footer class="rf">بۆ چاپکردن یان PDF: Ctrl + P</footer></div></body></html>`;
+  download(`Kezh Orders Report ${w.start}.html`, doc);
+});
+$('#wCsv').addEventListener('click', () => { if (S.lastW) download(`Kezh Orders ${S.lastW.w.start}.csv`, csvOf(S.lastW.w.L)); });
+$('#lDays').addEventListener('change', render);
+$('#lUser').addEventListener('change', render);
+let lT; $('#lQ').addEventListener('input', () => { clearTimeout(lT); lT = setTimeout(render, 150); });
+$('#v-log').addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) openDetail(o.dataset.open); });
+$('#setBody').addEventListener('input', e => {
+  if (e.target.id === 'catQ') { const k = key(e.target.value); $$('#sC tr').forEach(tr => tr.hidden = !!k && !key($('.cN', tr).value).includes(k)); return; }
+  if (e.target.id === 'impTxt') return;
+  S.setDirty = true; $('#setMsg').textContent = 'گۆڕانکاری پاشەکەوت نەکراو هەیە';
+});
+$('#setBody').addEventListener('change', async e => { if (e.target.id === 'impFile' && e.target.files[0]) { $('#impTxt').value = await e.target.files[0].text(); return; } if (e.target.classList.contains('sS')) e.target.closest('.dcard').querySelector('.sSubs').hidden = !e.target.checked; });
+$('#setBody').addEventListener('click', e => {
+  if (e.target.closest('#bBackup')) return backupJson();
+  if (e.target.closest('#bAllCsv')) return allCsv();
+  if (e.target.closest('#bImport')) return importBackup($('#impTxt').value);
+  if (e.target.closest('#addD')) { $('#sD').insertAdjacentHTML('beforeend', destCard({id: 'd' + rid(), n: '', g: 'branch', a: [], sub: false, on: true, subs: []})); S.setDirty = true; $('#sD .dcard:last-child .sN').focus(); }
+  if (e.target.closest('#addC')) { $('#sC').insertAdjacentHTML('afterbegin', catRow()); S.setDirty = true; $('#sC .cN').focus(); }
+  if (e.target.closest('[data-rmd]')) { e.target.closest('.dcard').remove(); S.setDirty = true; }
+  if (e.target.closest('[data-rmc]')) { e.target.closest('tr').remove(); S.setDirty = true; }
+  if (S.setDirty) $('#setMsg').textContent = 'گۆڕانکاری پاشەکەوت نەکراو هەیە';
+});
+$('#setSave').addEventListener('click', saveSetup);
+let uT;
+$('#rolesWrap').addEventListener('input', e => {
+  if (e.target.id !== 'uQ') return;
+  const q = e.target.value.trim(), box = $('#uHits');
+  clearTimeout(uT);
+  if (!q) { box.innerHTML = ''; return; }
+  uT = setTimeout(async () => {
+    const k = key(q), hits = Object.entries(S.prof).filter(([id, p]) => key(`${p.name || ''} ${p.email || ''}`).includes(k)).slice(0, 8).map(([id, p]) => ({id, name: `${p.name || ''} · ${p.email || ''}`}));
+    box.innerHTML = '';
+    const list = (hits || []).filter(h => h.id && h.id !== me.id);
+    if (!list.length) { const p = document.createElement('div'); p.className = 'hint'; p.style.padding = '10px 14px'; p.textContent = 'کەس نەدۆزرایەوە. با ئەو کەسە سەرەتا لە پەڕەی چوونەژوورەوە هەژمارێک دروست بکات؛ ئینجا لێرە دەردەکەوێت.'; box.append(p); return; }
+    list.forEach(h => { const b = document.createElement('button'); b.type = 'button'; b.dataset.addu = h.id; b.textContent = h.name + (h.guest ? ' (میوان)' : ''); box.append(b); });
+  }, 200);
+});
+$('#rolesWrap').addEventListener('change', e => { if (e.target.classList.contains('uR')) { S.rolesDraft[e.target.dataset.u] = e.target.value; S.rolesDirty = true; $('#rolesMsg').textContent = 'گۆڕانکاری پاشەکەوت نەکراو هەیە'; } });
+$('#rolesWrap').addEventListener('click', e => {
+  const ad = e.target.closest('[data-addu]'); if (ad) return addRoleUser(ad.dataset.addu);
+  const rm = e.target.closest('[data-rmu]'); if (rm) { delete S.rolesDraft[rm.dataset.rmu]; S.rolesDirty = true; return renderRoles(true); }
+  if (e.target.closest('#saveRoles')) return saveRoles();
+});
+$('#drawer').addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) return closeDrawer();
+  const dr = S.dr; if (!dr) return;
+  if (dr.mode === 'form') {
+    const d = e.target.closest('[data-dest]'); if (d) return pickDest(d.dataset.dest);
+    if (e.target.closest('#bParse')) return doParse();
+    if (e.target.closest('#bCarry')) return doCarry();
+    if (e.target.closest('#bRow')) { $('#itB').insertAdjacentHTML('beforeend', itemRow()); $('#itB tr:last-child .iN').focus(); return; }
+    if (e.target.closest('[data-rm]')) { const tb = $('#itB'); e.target.closest('tr').remove(); if (!tb.children.length) tb.insertAdjacentHTML('beforeend', itemRow()); dr.dirty = true; return; }
+    if (e.target.closest('#fSave')) return saveForm();
+  }
+  if (dr.mode === 'ship') {
+    if (e.target.closest('#sAll')) { const o = getOrder(dr.id), c = calc(o); $$('.sq').forEach(i => { const r = c.rows.find(x => x.k === i.dataset.k); i.value = r && r.open ? +r.rem.toFixed(2) : ''; }); return; }
+    if (e.target.closest('#sZero')) { $$('.sq').forEach(i => i.value = ''); return; }
+    if (e.target.closest('#sSave')) return saveShip();
+  }
+  if (dr.mode === 'detail') {
+    const op = e.target.closest('[data-open]'); if (op) return openDetail(op.dataset.open);
+    const a = e.target.closest('[data-d]'); if (a) return detailAct(a.dataset.d);
+    if (e.target.closest('#dTxt')) {
+      if (!guard('note')) return;
+      const why = $('#dWhy').value.trim(), note = $('#dNote').value.trim();
+      mutate(dr.id, x => { if (why === (x.why || '') && note === (x.note || '')) return false; x.why = why; x.note = note; }, 'هۆکار و تێبینی نوێکرانەوە', diffOrder)
+        .then(r => { dr.txtDirty = false; toast(r ? 'پاشەکەوت کرا' : 'هیچ گۆڕانکارییەک نییە'); render(); }, () => {});
+      return;
+    }
+    const un = e.target.closest('[data-unship]');
+    if (un && guard('unship')) {
+      modal('سڕینەوەی ئەم ناردنە؟', '<p>ئەگەر بە هەڵە تۆمارکرابێت، دەتوانیت بیسڕیتەوە. بڕەکانی دەگەڕێنەوە بۆ «ماوە» و لە چالاکییەکاندا تۆمار دەکرێت.</p>', 'سڕینەوە', {cls: 'warn'}).then(ok => {
+        if (!ok) return;
+        const o = getOrder(dr.id), c = calc(o), sh = (o.ships || []).find(s => s.id === un.dataset.unship);
+        const what = sh ? `${c.rows.filter(r => sh.l?.[r.k]).map(r => `${r.n} ×${fmtN(sh.l[r.k])}`).join('، ')} · ${fmtD(sh.t.slice(0, 10))} ${sh.t.slice(11, 16)}` : '';
+        mutate(dr.id, x => { const n = (x.ships || []).length; x.ships = (x.ships || []).filter(s => s.id !== un.dataset.unship); if (x.ships.length === n) return false; }, 'ناردنێک سڕایەوە', what).then(() => { openDetail(dr.id); render(); }, () => {});
+      });
+    }
+  }
+});
+$('#drawer').addEventListener('input', e => {
+  if (!S.dr) return;
+  if (S.dr.mode === 'detail' && (e.target.id === 'dWhy' || e.target.id === 'dNote')) S.dr.txtDirty = true;
+  else S.dr.dirty = true;
+  if (e.target.id === 'fSub') carryBox();
+  if (e.target.classList.contains('iN')) { const tr = e.target.closest('tr'), u = $('.iU', tr); const m = S.cfg.items.find(i => key(i.n) === key(e.target.value)); if (m && m.u && !u.value) u.value = m.u; }
+});
+$('#drawer').addEventListener('paste', e => { if (e.target.id === 'fPaste') setTimeout(doParse, 0); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modal').hidden) return; if (S.dr) closeDrawer(); } });
+
+/* ---------- start ---------- */
+function setSync(t, cls) { const s = $('#sync'); s.textContent = t; s.className = 'sync' + (cls ? ' ' + cls : ''); }
+function onErr(e) { setSync(e?.code === 'permission-denied' ? 'دەسەڵات نییە' : 'پەیوەندی پچڕا، پەڕەکە نوێ بکەرەوە', 'bad'); }
+let auth = null, authUser = null, dataOn = false, pendingName = '';
+const AUTH_ERR = {'auth/invalid-credential': 'ئیمەیڵ یان وشەی نهێنی هەڵەیە', 'auth/invalid-login-credentials': 'ئیمەیڵ یان وشەی نهێنی هەڵەیە', 'auth/wrong-password': 'ئیمەیڵ یان وشەی نهێنی هەڵەیە', 'auth/user-not-found': 'ئەم ئیمەیڵە هەژماری نییە',
+  'auth/email-already-in-use': 'ئەم ئیمەیڵە پێشتر هەژماری بۆ دروستکراوە', 'auth/weak-password': 'وشەی نهێنی دەبێت لانیکەم 6 پیت یان ژمارە بێت', 'auth/invalid-email': 'ئیمەیڵەکە دروست نییە', 'auth/missing-password': 'وشەی نهێنی بنووسە',
+  'auth/network-request-failed': 'پەیوەندی ئینتەرنێت نییە', 'auth/too-many-requests': 'هەوڵدان زۆر بوو، کەمێک چاوەڕێ بکە و دووبارە هەوڵ بدەرەوە', 'auth/user-disabled': 'ئەم هەژمارە ڕاگیراوە'};
+const authErr = e => AUTH_ERR[e?.code] || 'هەڵەیەک ڕوویدا، دووبارە هەوڵ بدەرەوە';
+function authMsg(t, err) { const m = $('#authMsg'); m.textContent = t || ''; m.className = 'auth-msg' + (err ? ' err' : ''); }
+function showPanel(id) { $('#boot').hidden = true; $('#auth').hidden = false; $$('#auth .ap').forEach(p => p.hidden = p.id !== id); authMsg(''); }
+function hideAuth() { $('#auth').hidden = true; $('#boot').hidden = true; }
+async function busy(form, fn) { const b = $('.go', form); if (b) b.disabled = true; authMsg(''); try { await fn(); } catch (e) { authMsg(authErr(e), true); } if (b) b.disabled = false; }
+$('#auth').addEventListener('click', e => {
+  const ap = e.target.closest('[data-ap]'); if (ap) { showPanel(ap.dataset.ap); const em = $('#lEmail').value; if (em) { $('#sEmail').value = $('#sEmail').value || em; $('#rEmail').value = $('#rEmail').value || em; } return; }
+  if (e.target.closest('[data-out]')) return signOut();
+  if (e.target.closest('#vSend')) return authUser?.sendEmailVerification().then(() => authMsg('ئیمەیڵی پشتڕاستکردنەوە دووبارە نێردرا.'), er => authMsg(authErr(er), true));
+  if (e.target.closest('#vDone')) return claimOwner();
+});
+$('#pLogin').addEventListener('submit', e => { e.preventDefault(); busy(e.target, () => auth.signInWithEmailAndPassword($('#lEmail').value.trim(), $('#lPass').value)); });
+$('#pSignup').addEventListener('submit', e => { e.preventDefault(); busy(e.target, async () => {
+  const name = norm($('#sName').value); if (!name) { authMsg('ناوی تەواوت بنووسە', true); return; }
+  pendingName = name;
+  const cred = await auth.createUserWithEmailAndPassword($('#sEmail').value.trim(), $('#sPass').value);
+  try { await cred.user.updateProfile({displayName: name}); } catch (er) {}
+  try { await store.doc('profiles/' + cred.user.uid).set({name, email: (cred.user.email || '').toLowerCase()}); } catch (er) {}
+  try { await cred.user.sendEmailVerification(); } catch (er) {}
+}); });
+$('#pReset').addEventListener('submit', e => { e.preventDefault(); busy(e.target, async () => { await auth.sendPasswordResetEmail($('#rEmail').value.trim()); authMsg('بەستەرێک بۆ گۆڕینی وشەی نهێنی نێردرا بۆ ئیمەیڵەکەت. سەیری Inbox و Spam بکە.'); }); });
+async function signOut() { try { await auth.signOut(); } catch (e) {} location.reload(); }
+async function signedIn(u) {
+  authUser = u; me.id = u.uid; S.email = (u.email || '').toLowerCase();
+  $('#boot').hidden = false; $('#auth').hidden = true;
+  try {
+    const ref = store.doc('profiles/' + u.uid), p = await ref.get();
+    const name = (p.exists && p.data().name) || pendingName || u.displayName || S.email.split('@')[0];
+    if (!p.exists || p.data().email !== S.email || !p.data().name) await ref.set({name, email: S.email});
+    S.prof[u.uid] = {name, email: S.email};
+  } catch (e) {}
+  store.doc('access/roles').onSnapshot(s => {
+    const d = s.exists ? s.data() : null;
+    S.roles = (d && d.r) || {}; S.owner = !!d && d.owner === me.id;
+    if (!d) return claimOwner();
+    S.rolesReady = true; resolveRole(); decide(); render();
+  }, e => { onErr(e); showPanel('pWait'); });
+  if (window.KZS) window.KZS.watch(store, u.uid, ENV, r => { S.staffRole = r; S.staffReady = true; decide(); });
+  else S.staffReady = true;
+}
+function decide() { if (S.rolesReady && S.staffReady) gate(); }
+async function claimOwner() {
+  const ownerEmail = String(window.KEZH_OWNER_EMAIL || '').trim().toLowerCase();
+  if (!ownerEmail || S.email !== ownerEmail) { S.role = 'none'; return gate(); }
+  try { await authUser.reload(); authUser = auth.currentUser; } catch (e) {}
+  if (!authUser.emailVerified) { showPanel('pVerify'); return; }
+  try { await authUser.getIdToken(true); await store.doc('access/roles').set({owner: me.id, r: {}}); }
+  catch (e) { showPanel('pVerify'); authMsg('نەتوانرا هەژمارەکە وەک بەڕێوەبەر چالاک بکرێت. دڵنیابە ئیمەیڵەکەت پشتڕاست کردۆتەوە.', true); }
+}
+function gate() {
+  const o = ordersOK(), st = staffOK();
+  if (!o && !st) { window.KZS?.stop(); showPanel('pWait'); $('#waitName').textContent = S.prof[me.id]?.name || S.email; return; }
+  hideAuth();
+  if (o && !dataOn) startData();
+  if (st) window.KZS?.start(shellCtx()); else window.KZS?.stop();
+  let sec = S.sec;
+  if (!sec) {
+    try { sec = localStorage.getItem('kz_sec_' + ENV) || ''; } catch (e) {}
+    if (!sec) sec = S.owner || !o ? 'staff' : 'orders';
+    if (S.hash0.startsWith('s-')) sec = 'staff';
+  }
+  setSection(sec);
+}
+function startData() {
+  dataOn = true;
+  let got = false;
+  const timer = setTimeout(() => { if (!got) setSync('داتا نەگەیشت، ئینتەرنێت بپشکنە', 'bad'); }, 12000);
+  const ok = snap => { if (!snap.metadata?.fromCache) { got = true; clearTimeout(timer); setSync(live ? 'لایڤ' : 'دۆخی تاقیکردنەوە', live ? 'on' : ''); } else if (!got) setSync('بێ ئینتەرنێت، داتای هەڵگیراو', 'bad'); };
+  const toMap = snap => new Map(snap.docs.filter(d => d.exists !== false).map(d => [d.id, {...d.data(), id: d.id}]));
+  const col = store.collection('orders');
+  col.where('date', '>=', S.cut).onSnapshot(s => { S.A = toMap(s); ok(s); render(); }, onErr);
+  col.where('open', '==', true).onSnapshot(s => { S.B = toMap(s); ok(s); render(); }, onErr);
+  store.doc('config/main').onSnapshot(s => { S.cfg = cfgFix(s.exists ? s.data() : null); render(); }, onErr);
+  store.collection('profiles').onSnapshot(s => { s.docs.forEach(d => { S.prof[d.id] = d.data(); }); render(); applyRole(); }, () => {});
+  const actCut = addDays(today(), -60), actSubs = {};
+  store.collection('activity').onSnapshot(s => {
+    s.docs.forEach(d => { const u = d.id; if (actSubs[u]) return;
+      actSubs[u] = store.collection(`activity/${u}/d`).where('date', '>=', actCut).onSnapshot(x => { S.act[u] = x.docs.map(y => y.data()); render(); }, () => {}); });
+  }, () => {});
+}
+async function start() {
+  S.hash0 = location.hash.slice(1);
+  setView(S.hash0 && !S.hash0.startsWith('s-') ? S.hash0 : 'day');
+  const cfg = window.FIREBASE_CONFIG;
+  if (!cfg || !cfg.apiKey || typeof firebase === 'undefined') {
+    store = localDb(); live = false; S.db = 'local'; me.id = 'local'; S.owner = true; S.prof.local = {name: 'تاقیکردنەوە'};
+    S.rolesReady = S.staffReady = true; resolveRole(); gate(); setSync('دۆخی تاقیکردنەوە'); return;
+  }
+  if (ENV === 'test') $('#hTitle').insertAdjacentHTML('beforeend', ' <span class="envtag">تاقیکردنەوە</span>');
+  firebase.initializeApp(cfg);
+  const fs = firebase.firestore();
+  try { await fs.enablePersistence({synchronizeTabs: true}); } catch (e) {}
+  store = fs; live = true; S.db = 'live';
+  auth = firebase.auth();
+  auth.onAuthStateChanged(u => { if (u) signedIn(u); else if (authUser) location.reload(); else showPanel('pLogin'); });
+}
+
+/* ---------- account, install, updates ---------- */
+$('#me').addEventListener('click', async () => {
+  if (S.db !== 'live') return;
+  const p = S.prof[me.id] || {};
+  const r = await modal('هەژمارەکەم', `<div class="fld"><label for="mName">ناو</label><input id="mName" value="${esc(p.name || '')}"></div><p class="hint">ئیمەیڵ: <span dir="ltr">${esc(S.email)}</span>${ordersOK() ? ` · ئۆردەر: ${esc(ROLES[S.role])}` : ''}${staffOK() ? ` · کارمەندان: ${esc(STAFF_LBL[S.owner ? 'owner' : S.staffRole])}` : ''}${!ordersOK() && !staffOK() ? ' · بێ دەسەڵات' : ''}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="mReset">ناردنی بەستەری گۆڕینی وشەی نهێنی</button><button type="button" class="btn sm warn" id="mOut">چوونەدەرەوە</button></div>`, 'پاشەکەوتکردنی ناو', {collect: m => norm($('#mName', m).value)});
+  if (r && r !== p.name) { try { await store.doc('profiles/' + me.id).set({name: r, email: S.email}); S.prof[me.id] = {name: r, email: S.email}; toast('ناوەکەت نوێکرایەوە'); applyRole(); render(); } catch (e) { dbErr(e); } }
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('#mOut')) return signOut();
+  if (e.target.closest('#mReset')) auth?.sendPasswordResetEmail(S.email).then(() => toast('بەستەرەکە نێردرا بۆ ئیمەیڵەکەت'), er => toast(authErr(er), true));
+});
+let installEvt = null;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#bInstall').hidden = false; });
+window.addEventListener('appinstalled', () => { $('#bInstall').hidden = true; toast('ئەپەکە دامەزرا'); });
+if (isIOS && !standalone) $('#bInstall').hidden = false;
+$('#bInstall').addEventListener('click', async () => {
+  if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $('#bInstall').hidden = true; return; }
+  modal('دامەزراندن لەسەر iPhone', '<ol style="line-height:2;padding-inline-start:20px;margin:0"><li>ئەم پەڕەیە لە <b>Safari</b> بکەرەوە.</li><li>دوگمەی <b>Share</b> دابگرە (چوارگۆشەیەک بە تیرێکی سەرەوە).</li><li><b>Add to Home Screen</b> هەڵبژێرە، پاشان <b>Add</b>.</li></ol><p class="hint">ئایکۆنی کەژ لەسەر شاشەکەت دەردەکەوێت و وەک ئەپێکی ئاسایی دەکرێتەوە.</p>', 'تێگەیشتم');
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const show = () => { $('#upd').hidden = false; };
+    if (reg.waiting && navigator.serviceWorker.controller) show();
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) show(); }); });
+    setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+}
+$('#updBtn').addEventListener('click', async () => { const reg = await navigator.serviceWorker?.getRegistration(); if (reg?.waiting) reg.waiting.postMessage('skip'); else location.reload(); });
+start();
+}
+</script>
+</body>
+</html>
