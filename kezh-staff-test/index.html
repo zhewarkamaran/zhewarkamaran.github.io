@@ -425,6 +425,7 @@ h4{font-weight:normal;font-size:16px;margin:16px 0 8px}
 <script src="vendor/firebase-firestore-compat.js"></script>
 <script src="staff-core.js"></script>
 <script src="staff.js"></script>
+<script src="staff-att.js"></script>
 <script>
 {
 'use strict';
@@ -684,7 +685,7 @@ function localDb() {
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} subs.forEach(f => f()); };
   const snap = p => ({id: p.split('/').pop(), exists: !!data[p], data: () => data[p] ? clone(data[p]) : undefined, metadata: {fromCache: false, hasPendingWrites: false}});
   const ref = p => ({id: p.split('/').pop(), path: p, get: async () => snap(p),
-    set: async (v, o) => { data[p] = o && o.merge ? merge(data[p], clone(v)) : clone(v); persist(); }, update: async v => { data[p] = {...data[p], ...clone(v)}; persist(); },
+    set: async (v, o) => { data[p] = o && o.merge ? merge(data[p], clone(v)) : clone(v); persist(); }, update: async v => { const o = clone(data[p] || {}); for (const [k, x] of Object.entries(clone(v))) { const ks = k.split('.'); let t = o; while (ks.length > 1) { const kk = ks.shift(); t[kk] = t[kk] && typeof t[kk] === 'object' ? t[kk] : {}; t = t[kk]; } t[ks[0]] = x; } data[p] = o; persist(); },
     delete: async () => { delete data[p]; persist(); },
     onSnapshot: next => { const f = () => next(snap(p)); subs.add(f); setTimeout(f); return () => subs.delete(f); }});
   const cmp = {'==': (a, b) => a === b, '!=': (a, b) => a !== b, '>=': (a, b) => a >= b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '<': (a, b) => a < b, 'in': (a, b) => b.includes(a), 'array-contains': (a, b) => (a || []).includes(b)};

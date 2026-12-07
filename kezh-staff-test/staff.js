@@ -28,7 +28,7 @@ const Z = {
   keys: null, vault: null, monthSubs: {}, denied: {},
   view: 'home', tab: {}, mon: {}, dayv: {}, hold: false, viewAs: null
 };
-const MOD = {views: {}, acts: {}, badges: {}, homes: [], alerts: [], onStart: [], drawer: {}};
+const MOD = {views: {}, acts: {}, badges: {}, homes: [], alerts: [], onStart: [], drawer: {}, demoGen: [], demoCols: ['att']};
 
 /* effective role: the owner can look through someone else's eyes in the trial copy */
 const R = () => Z.viewAs ? Z.viewAs.role : Z.role;
@@ -51,7 +51,7 @@ const nameOf = id => { if (!id) return '—'; const e = E(id); if (e) return e.n
 const A = (id, date = today()) => C.asg(E(id), date);
 const deptN = id => (Z.set.depts.find(d => d.id === id) || {}).n || '—';
 const posN = id => (Z.set.pos.find(p => p.id === id) || {}).n || (Z.tpls[id] && Z.tpls[id].n) || '—';
-const LTR = t => `\u2066${t}\u2069`;
+const LTR = t => `\u2066${String(t).replace(/–/g, '\u2060–\u2060')}\u2069`;
 const shN = id => { const s = C.shiftOf(Z.set, id); return s ? `${s.n} ${LTR(s.s + '–' + s.e)}` : '—'; };
 const byName = (a, b) => (a.n || '').localeCompare(b.n || '', 'ckb');
 const people = (date = today()) => [...Z.emps.values()].filter(e => C.asg(e, date)).sort(byName);
@@ -81,7 +81,10 @@ function sub(q, fn, key) {
     e => { console.warn('staff listen', key, e && e.code); Z.denied[key] = e && e.code || 'error'; paint(); });
   unsubs.push(u); return u;
 }
-const docsMap = s => new Map(s.docs.filter(d => d.exists !== false).map(d => [d.id, Object.assign(conv(d.data()), {id: d.id})]));
+const ddata = d => { try { return d.data({serverTimestamps: 'estimate'}); } catch (e) { return d.data(); } };
+const docsMap = s => new Map(s.docs.filter(d => d.exists !== false).map(d => [d.id, Object.assign(conv(ddata(d)), {id: d.id, _pend: !!(d.metadata && d.metadata.hasPendingWrites)})]));
+/* the green status pill in the header: when the orders are off, the staff section keeps it up to date */
+function syncPill(s) { if (!Z.K || Z.K.ordersOn) return; const fc = s.metadata && s.metadata.fromCache; if (!fc) { Z.gotServer = true; Z.K.setSync(Z.K.live ? 'لایڤ' : 'دۆخی تاقیکردنەوە', Z.K.live ? 'on' : ''); } else if (!Z.gotServer) Z.K.setSync('بێ ئینتەرنێت، داتای هەڵگیراو', 'bad'); }
 function stopAll() {
   unsubs.splice(0).forEach(u => { try { u(); } catch (e) {} });
   Object.values(Z.monthSubs).forEach(u => { try { u(); } catch (e) {} }); Z.monthSubs = {};
@@ -92,7 +95,7 @@ function resetData() {
 }
 function subscribeAll() {
   const r = Z.role, me = (Z.u && Z.u.emp) || '';
-  sub(dref('meta/settings'), s => { Z.set = C.fixSettings(s.exists ? conv(s.data()) : null); Z.setOK = !!s.exists; }, 'settings');
+  sub(dref('meta/settings'), s => { Z.set = C.fixSettings(s.exists ? conv(s.data()) : null); Z.setOK = !!s.exists; syncPill(s); }, 'settings');
   sub(dref('meta/dir'), s => { Z.dir = s.exists ? (conv(s.data()).e || {}) : {}; }, 'dir');
   sub(cref('tpl'), s => { Z.tpls = Object.fromEntries(s.docs.map(d => [d.id, conv(d.data())])); }, 'tpl');
   sub(cref('ann'), s => { Z.ann = docsMap(s); }, 'ann');
@@ -609,8 +612,28 @@ function viewSet() {
   else if (t === 'data') h += `
   <div class="box"><h3>باکئەپ</h3><p class="hint">هەموو داتاکانی بەشی کارمەندان (کارمەندان، هەژمارەکان، ئامادەبوون، مۆڵەت، هەڵسەنگاندن، سکاڵا و ڕێکخستنەکان) وەک یەک فایل. سکاڵاکانی بینەر بە شێوەی کۆدکراو (encrypted) دەمێنن. باکئەپی ئۆردەرەکان لە ڕێکخستنەکانی ئۆردەر دەردەچێت.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="backup">باکئەپی تەواو (JSON)</button></div>
     <details style="margin-top:12px"><summary>هێنانەوە لە باکئەپ</summary><p class="hint">تۆمارێک کە پێشتر هەبێت نوێ دەکرێتەوە. هەژماری بەڕێوەبەری کارگەی فایلەکە بە هەژماری ئێستای تۆ دەبەسترێتەوە.</p><input type="file" id="sImpF" accept=".json,application/json"><button class="btn" data-a="restore" style="margin-top:8px">هێنانەوە</button></details></div>
-  ${Z.env === 'test' && MOD.demoBox ? MOD.demoBox() : ''}`;
+  ${Z.env === 'test' ? demoBox() : ''}`;
   return h;
+}
+/* trial copy only: sample records for trying the screens (marked demo, removable in one click) */
+function demoBox() {
+  return `<div class="box"><h3>داتای نموونەیی (تەنها لە وەشانی تاقیکردنەوە)</h3><p class="hint">بۆ تاقیکردنەوەی شاشەکان و ڕاپۆرتەکان: ئامادەبوون، مۆڵەت و هەڵسەنگاندنی نموونەیی بۆ ڕۆژانی ڕابردوو دروست دەکات. هەموویان نیشانەی «نموونە»یان پێوەیە و بە یەک کرتە دەسڕێنەوە؛ داتای ڕاستەقینە دەستی لێ نادرێت.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="chk">ڕۆژی ڕابردوو <input id="dmDays" inputmode="numeric" value="12" style="width:70px;min-height:38px"></label><button class="btn" data-a="demoMake">دروستکردنی داتای نموونەیی</button><button class="btn warn" data-a="demoDel">سڕینەوەی هەموو داتای نموونەیی</button></div><p class="hint" id="dmMsg"></p></div>`;
+}
+async function demoMake() {
+  if (!guardOwner() || Z.env !== 'test') return;
+  const n = Math.min(40, Math.max(1, Math.round(num($('#dmDays').value) || 12)));
+  const ok = await ask('داتای نموونەیی', `<p>بۆ ${n} ڕۆژی ڕابردوو تۆماری نموونەیی دروست دەکرێت (ئەوانەی پێشتر هەن نوێ دەکرێنەوە).</p>`, 'دروستکردن'); if (!ok) return;
+  const msg = $('#dmMsg'); let total = 0;
+  for (const g of MOD.demoGen) { try { const docs = await g(n); for (let i = 0; i < docs.length; i += 400) { const b = batch(); docs.slice(i, i + 400).forEach(([p, v]) => b.set(p, Object.assign(v, {demo: true}))); await b.commit(); } total += docs.length; if (msg) msg.textContent = `${total} تۆمار…`; } catch (e) { console.error(e); } }
+  toast(`${total} تۆماری نموونەیی دروست کرا`); needMonth(today().slice(0, 7)); paint(true);
+}
+async function demoDel() {
+  if (!guardOwner() || Z.env !== 'test') return;
+  const ok = await ask('سڕینەوەی داتای نموونەیی؟', '<p>تەنها ئەو تۆمارانە دەسڕێنەوە کە نیشانەی «نموونە»یان پێوەیە.</p>', 'سڕینەوە', {cls: 'warn'}); if (!ok) return;
+  let n = 0;
+  for (const c of [...new Set(MOD.demoCols)]) { try { const s = await cref(c).where('demo', '==', true).get(); for (let i = 0; i < s.docs.length; i += 400) { const b = Z.K.store.batch(); s.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); } n += s.docs.length; } catch (e) { console.error(e); } }
+  toast(`${n} تۆماری نموونەیی سڕایەوە`); paint(true);
 }
 const rowsOf = sel => $$(sel + ' > .rowx, ' + sel + ' > tr');
 async function saveSettings(patch, msg) {
@@ -633,7 +656,7 @@ const ACT = {
   devNo: uid => devDecision(uid, false),
   devReset: uid => devReset(uid),
   skill: (id, d) => toggleSkill(id, d),
-  rmRow: (a, el) => { el.closest('.rowx, tr').remove(); Z.hold = true; },
+  rmRow: el => { el.closest('.rowx, tr').remove(); Z.hold = true; },
   addDept: () => { $('#stDepts').insertAdjacentHTML('beforeend', `<div class="rowx" data-id="d${rid(5)}"><input class="sdN" aria-label="ناوی بەش"><button type="button" class="xb" data-a="rmRow">×</button></div>`); Z.hold = true; },
   saveDepts: () => { const depts = rowsOf('#stDepts').map(r => ({id: r.dataset.id, n: norm($('.sdN', r).value)})).filter(d => d.n); if (!depts.length) return toast('بەلایەنی کەمەوە یەک بەش پێویستە', true); Z.hold = false; saveSettings({depts}); },
   addPos: async () => {
@@ -677,6 +700,8 @@ const ACT = {
     if (b.size) { try { await b.commit(); await syncAll(); } catch (e) { return; } }
     Z.hold = false; saveSettings({showDaily: $('#oDaily').checked, binarCounts: $('#oBin').checked});
   },
+  demoMake: () => demoMake(),
+  demoDel: () => demoDel(),
   backup: () => backup(),
   restore: () => restore(),
   mon: (key, d) => { Z.mon[key] = C.addMonths(monOf(key) + '-01', +d).slice(0, 7); needMonth(Z.mon[key]); paint(true); },
@@ -705,7 +730,7 @@ async function seedAll() {
   if (!guardOwner()) return;
   if (Z.setOK) { toast('ڕێکخستنەکان پێشتر دانراون'); return; }
   const start = today().slice(0, 8) + '01';
-  const ok = await ask('دانانی ڕێکخستنە بنەڕەتییەکان', `<p>ئەمانە دادەنرێن، هەمووی دواتر دەگۆڕدرێت:</p><ul style="line-height:1.9;padding-inline-start:20px;margin:0"><li>${Z.set.depts.length} بەش، ${Z.set.pos.length} پۆست و قاڵبی پێوەرەکانیان (وەک بەڵگەنامەی پێوەرەکان؛ «فرۆشیار» وەک ڕەشنووس)</li><li>دەوامی ئاسایی 08:00–17:00، ئێوارە 14:00–23:00، نیو دەوام 08:00–12:00</li><li>${SEED_PEOPLE.length} کارمەند بە بەش، پۆست و سەرپەرشتیارەکانیان</li><li>مۆڵەت لە ${fmtD(start)}ەوە دەژمێردرێت</li></ul><p class="hint">بەرواری دامەزراندن و کۆتایی گرێبەست بەتاڵ دەمێنن تا خۆت بیاننووسیت.</p>`, 'دانان');
+  const ok = await ask('دانانی ڕێکخستنە بنەڕەتییەکان', `<p>ئەمانە دادەنرێن، هەمووی دواتر دەگۆڕدرێت:</p><ul style="line-height:1.9;padding-inline-start:20px;margin:0"><li>${Z.set.depts.length} بەش، ${Z.set.pos.length} پۆست و قاڵبی پێوەرەکانیان (وەک بەڵگەنامەی پێوەرەکان؛ «فرۆشیار» وەک ڕەشنووس)</li><li>دەوامی ئاسایی ${LTR('08:00–17:00')}، ئێوارە ${LTR('14:00–23:00')}، نیو دەوام ${LTR('08:00–12:00')}</li><li>${SEED_PEOPLE.length} کارمەند بە بەش، پۆست و سەرپەرشتیارەکانیان</li><li>مۆڵەت لە ${fmtD(start)}ەوە دەژمێردرێت</li></ul><p class="hint">بەرواری دامەزراندن و کۆتایی گرێبەست بەتاڵ دەمێنن تا خۆت بیاننووسیت.</p>`, 'دانان');
   if (!ok) return;
   const set = C.fixSettings({leave: {start}});
   const T = C.seedTemplates(start), b = batch();
@@ -771,7 +796,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-a]');
   if (a && (e.target.closest('#staffMain') || drawerKey() || e.target.closest('#sMore'))) {
     const [name, ...args] = a.dataset.a.split(':');
-    const f = MOD.acts[name] || ACT[name];
+    const f = MOD.acts[name] || ACT[name];   // called as f(...args from data-a, element, event)
     if (f) { e.preventDefault(); try { const r = f(...args, a, e); if (r && r.catch) r.catch(err => console.error(err)); } catch (err) { console.error(err); toast('هەڵەیەک ڕوویدا', true); } }
   }
 });
@@ -834,7 +859,7 @@ MOD.alerts.push(() => {
   if (noHire || noC) out.push({c: 'new', t: 'زانیاری ناتەواو لە لیستی کارمەندان', s: [noHire ? `${noHire} کەس بەرواری دامەزراندن یان ساڵانی خزمەتی نییە` : '', noC ? `${noC} کەس کۆتایی گرێبەستی نییە` : ''].filter(Boolean).join(' · '), a: 'go:emps:list', b: 'تەواوکردن'});
   return out;
 });
-ACT.go = (v, t) => setView(v, t);
+ACT.go = (v, t) => setView(v, typeof t === 'string' ? t : undefined);
 ACT.emp = id => openEmp(id);
 ACT.alertSeen = id => upd('alerts/' + id, {seen: true, seenAt: isoNow()});
 function alertsHTML() {
@@ -843,7 +868,14 @@ function alertsHTML() {
   return `<h2>پێویستی بە سەرنجە <small>(${L.length})</small></h2><ul class="alerts">${L.map(x => `<li style="--c:var(--${x.c || 'prep'})"><div>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</div>${x.a ? `<button class="btn sm" data-a="${esc(x.a)}">${esc(x.b || 'بینین')}</button>` : ''}</li>`).join('')}</ul>`;
 }
 
-window.KZS = {watch, start, stop, show, hide, reg: m => Object.assign(MOD, m), MOD, Z, C,
+function reg(m) {
+  for (const [k, v] of Object.entries(m)) {
+    if (Array.isArray(v)) (MOD[k] = MOD[k] || []).push(...v);
+    else if (v && typeof v === 'object') MOD[k] = Object.assign(MOD[k] || {}, v);
+    else MOD[k] = v;
+  }
+}
+window.KZS = {watch, start, stop, show, hide, reg, MOD, Z, C,
   U: {$, $$, esc, rid, clone, fmtD, fmtDs, today, num, norm, conv, R, ME, isOwn, isBoss, isSup, team, leads, E, nameOf, A, deptN, posN, shN, people, byName, supOf, userOfEmp, visibleIds,
     LTR, labelStacks, P, dref, cref, TS, TSAT, isoNow, put, upd, del, batch, needMonth, attOf, evalOf, monthReady, leavesOf, ledgerOf, infoOf, balOf, live,
     paint, setView, pill, kv, empty, tabs, curTab, opt, empSelect, monthNav, dayNav, monOf, dayOf, localDevice, openForm, openView, drawerKey, closeDr, toast, ask, guardOwner, logLine, alertsHTML, syncAll, ROLE_N, DAY_S, ACT, openEmp, supervisors, lastDay}};
