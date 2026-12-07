@@ -66,6 +66,7 @@ async function punch(kind, date) {
   const dev = localDevice();
   if (!asOwner && u.dev && u.dev !== dev) {
     cref('alerts').add({k: 'dev', uid: Z.uid, emp: me, at: TS(), d: kind === 'in' ? 'هاتن' : 'ڕۆیشتن', seen: false}).catch(() => {});
+    U.notify('own', me, `${nameOf(me)} هەوڵی دا لە مۆبایلێکی ترەوە ${kind === 'in' ? 'هاتن' : 'ڕۆیشتن'} تۆمار بکات`, {t: '⚠ مۆبایلی نەناسراو', link: '#s-home'});
     return toast('ئەم مۆبایلە مۆبایلی تۆمارکراوی تۆ نییە؛ بەڕێوەبەری کارگە ئاگادار کرایەوە', true);
   }
   punching = kind; paint(true);
@@ -77,6 +78,7 @@ async function punch(kind, date) {
     w.catch(() => {});
     const t = C.bHM(Date.now());
     toast(`${kind === 'in' ? 'هاتنت' : 'ڕۆیشتنت'} تۆمار کرا · ${t}${navigator.onLine ? '' : ' · کە ئینتەرنێت گەڕایەوە دەنێردرێت'}`);
+    if ((rec.x || rec.nogps) && !asOwner) U.notify('sup', me, `${nameOf(me)} ${kind === 'in' ? 'هاتنی' : 'ڕۆیشتنی'} ${rec.x ? `لە ${rec.dist} مەتر دوور لە کارگەوە` : 'بێ شوێن (GPS)'} تۆمار کرد؛ پەسەندکردنی دەوێت`, {t: 'ئامادەبوون', link: '#s-att'});
     if (rec.x) setTimeout(() => toast(`⚠ ${rec.dist} مەتر دووریت لە کارگە؛ سەرپەرشتیار پەسەندی دەکات`, true), 2700);
     else if (rec.nogps) setTimeout(() => toast('⚠ شوێنەکەت نەدۆزرایەوە؛ سەرپەرشتیار پەسەندی دەکات', true), 2700);
   } catch (e) { /* the write function already showed the reason */ }

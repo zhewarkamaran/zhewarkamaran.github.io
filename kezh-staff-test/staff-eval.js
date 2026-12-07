@@ -189,7 +189,7 @@ async function mresSave(m, id, st) {
   if (Z.role !== 'owner') return;
   const note = $('#mrNote') ? $('#mrNote').value.trim() : undefined;
   try { await put(`mres/${m}_${id}`, Object.assign({}, Z.mres.get(`${m}_${id}`) ? {app: Z.mres.get(`${m}_${id}`).app || null, rep: Z.mres.get(`${m}_${id}`).rep || null} : {}, mresDoc(m, id, st, note))); } catch (e) { return; }
-  if (st === 'pub') cref('notify').add({to: 'emp', emp: id, txt: `ئەنجامی هەڵسەنگاندنی ${C.monthName(m)} بڵاوکرایەوە`, at: TS(), by: Z.uid, sent: false}).catch(() => {});
+  if (st === 'pub') U.notify('emp', id, `ئەنجامی هەڵسەنگاندنی ${C.monthName(m)} بڵاوکرایەوە`, {t: 'هەڵسەنگاندنی مانگانە', link: '#s-eval'});
   toast(st === 'pub' ? 'بڵاوکرایەوە' : 'پاشەکەوت کرا'); closeDr();
 }
 async function mresAll(st) {
@@ -202,17 +202,18 @@ async function mresAll(st) {
   const b = batch();
   for (const id of ids) { const s = Z.mres.get(`${m}_${id}`); b.set(`mres/${m}_${id}`, Object.assign({app: (s && s.app) || null, rep: (s && s.rep) || null}, mresDoc(m, id, st))); }
   try { await b.commit(); } catch (e) { return; }
+  if (st === 'pub') ids.filter(id => { const s = Z.mres.get(`${m}_${id}`); return !(s && s.st === 'pub'); }).forEach(id => U.notify('emp', id, `ئەنجامی هەڵسەنگاندنی ${C.monthName(m)} بڵاوکرایەوە`, {t: 'هەڵسەنگاندنی مانگانە', link: '#s-eval'}));
   toast(`${ids.length} ئەنجام ${st === 'pub' ? 'بڵاوکرانەوە' : 'پاشەکەوت کران'}`);
 }
 async function mresApp(m, id) {
   const r = await ask('ناڕەزایی لەسەر ئەنجامی مانگانە', '<p class="hint">ناڕەزاییەکەت بە ڕوونی بنووسە؛ بەڕێوەبەری کارگە بە نووسین وەڵامت دەداتەوە.</p><div class="fld"><textarea id="mA"></textarea></div>', 'ناردن', {collect: m2 => { const t = $('#mA', m2).value.trim(); if (!t) { toast('دەقەکە بنووسە', true); return false; } return t; }});
   if (!r) return;
-  try { await upd(`mres/${m}_${id}`, {app: {txt: r, at: isoNow()}}); cref('notify').add({to: 'own', emp: id, txt: `ناڕەزایی لەسەر ئەنجامی ${C.monthName(m)}: ${nameOf(id)}`, at: TS(), by: Z.uid, sent: false}).catch(() => {}); toast('ناڕەزاییەکەت نێردرا'); closeDr(); } catch (e) {}
+  try { await upd(`mres/${m}_${id}`, {app: {txt: r, at: isoNow()}}); U.notify('own', id, `ناڕەزایی لەسەر ئەنجامی ${C.monthName(m)}: ${nameOf(id)}`, {t: 'هەڵسەنگاندنی مانگانە', link: '#s-eval/res'}); toast('ناڕەزاییەکەت نێردرا'); closeDr(); } catch (e) {}
 }
 async function mresReply(m, id) {
   const r = await ask('وەڵامی ناڕەزایی', '<div class="fld"><textarea id="mR"></textarea></div>', 'ناردن', {collect: m2 => { const t = $('#mR', m2).value.trim(); if (!t) return false; return t; }});
   if (!r) return;
-  try { await upd(`mres/${m}_${id}`, {rep: {txt: r, at: isoNow(), by: Z.uid}}); toast('وەڵامەکە نێردرا'); closeDr(); } catch (e) {}
+  try { await upd(`mres/${m}_${id}`, {rep: {txt: r, at: isoNow(), by: Z.uid}}); U.notify('emp', id, `وەڵامی ناڕەزاییەکەت لەسەر ئەنجامی ${C.monthName(m)} نووسرا`, {t: 'هەڵسەنگاندنی مانگانە', link: '#s-eval'}); toast('وەڵامەکە نێردرا'); closeDr(); } catch (e) {}
 }
 function openEval(id, d) {
   needMonth(d.slice(0, 7));

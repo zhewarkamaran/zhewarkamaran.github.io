@@ -183,7 +183,7 @@ async function sendReq(kind) {
   toast('داواکارییەکەت نێردرا'); closeDr(); paint(true);
 }
 /* the push sender (when it is switched on) reads this queue; until then the badges in the app show the same */
-function queueNotify(to, emp, txt) { cref('notify').add({to, emp, txt, at: TS(), by: Z.uid, sent: false}).catch(() => {}); }
+function queueNotify(to, emp, txt) { U.notify(to, emp, txt, {t: 'مۆڵەت و داواکاری', link: '#s-leave'}); }
 
 /* ---------- decisions ---------- */
 async function decide(id, ok, opts = {}) {

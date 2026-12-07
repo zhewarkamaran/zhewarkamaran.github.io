@@ -88,6 +88,51 @@ async function copyText(t) {
   catch (e) { await modal('دەقەکە کۆپی بکە', `<textarea readonly style="min-height:260px">${esc(t)}</textarea>`, 'باشە', {noCancel: true}); }
 }
 
+/* ---------- phone notifications: Firebase Cloud Messaging (free); a small Google Apps Script sends them ---------- */
+const PUSH = {msg: null, ok: false};
+const PKEY = () => 'kzs_push_' + ENV;
+async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 40); }
+async function pushInit(app) {
+  try { PUSH.ok = !!(window.KEZH_VAPID && firebase.messaging && 'Notification' in window && await firebase.messaging.isSupported()); } catch (e) { PUSH.ok = false; }
+  if (PUSH.ok) try { PUSH.msg = app.messaging(); } catch (e) { PUSH.ok = false; }
+}
+function pushState() {
+  if (!PUSH.ok) return isIOS && !standalone ? 'ios' : 'no';
+  if (Notification.permission === 'denied') return 'denied';
+  if (Notification.permission === 'granted' && localStorage.getItem(PKEY())) return 'on';
+  return 'off';
+}
+async function pushEnable(silent) {
+  if (!PUSH.ok || !me.id || S.db !== 'live') return false;
+  try {
+    if (Notification.permission !== 'granted') {
+      if (silent) return false;
+      const p = await Notification.requestPermission();
+      if (p !== 'granted') { toast(p === 'denied' ? 'ئاگادارکردنەوە لە ڕێکخستنی وێبگەڕەکەدا داخراوە' : 'ئاگادارکردنەوە چالاک نەکرا', true); return false; }
+    }
+    const reg = await navigator.serviceWorker.ready;
+    const token = await PUSH.msg.getToken({vapidKey: window.KEZH_VAPID, serviceWorkerRegistration: reg});
+    if (!token) return false;
+    const id = await sha(token), prev = localStorage.getItem(PKEY());
+    await store.doc(`hr/${ENV}/push/${id}`).set({uid: me.id, token, at: new Date().toISOString(), ua: navigator.userAgent.slice(0, 120)});
+    if (prev && prev !== id) store.doc(`hr/${ENV}/push/${prev}`).delete().catch(() => {});
+    localStorage.setItem(PKEY(), id);
+    if (!silent) { toast('ئاگادارکردنەوە لەسەر ئەم ئامێرە چالاک کرا'); KZS.U && KZS.U.paint(true); }
+    return true;
+  } catch (e) { console.error(e); if (!silent) toast('ئاگادارکردنەوە چالاک نەکرا: ' + (e.code || e.message || ''), true); return false; }
+}
+/* the sender is told at once that something is waiting (it also looks every 10 minutes by itself) */
+function ping() {
+  const u = window.KEZH_PUSH_URL; if (!u || S.db !== 'live') return;
+  try { if (!(navigator.sendBeacon && navigator.sendBeacon(u, ENV))) fetch(u, {method: 'POST', mode: 'no-cors', body: ENV}).catch(() => {}); } catch (e) {}
+}
+async function pushTest() {
+  try { await store.collection(`hr/${ENV}/notify`).add({to: 'uid:' + me.id, emp: '', txt: 'ئەگەر ئەم نامەیە دەبینیت، ئاگادارکردنەوەکان لەسەر ئەم ئامێرە کار دەکەن.', t: 'تاقیکردنەوەی ئاگادارکردنەوە', at: new Date().toISOString(), by: me.id, sent: false}); ping(); toast('نێردرا؛ لە چەند چرکەیەکدا دەگات'); }
+  catch (e) { dbErr(e, 'نەنێردرا'); }
+}
+const PUSH_TXT = {on: 'چالاکە لەسەر ئەم ئامێرە ✓', off: 'هێشتا چالاک نییە لەسەر ئەم ئامێرە.', denied: 'ئاگادارکردنەوە بۆ ئەم ماڵپەڕە لە ڕێکخستنی وێبگەڕەکەدا داخراوە؛ لەوێ بیکەرەوە.',
+  ios: 'لە iPhone: سەرەتا لە Safari دوگمەی Share ← Add to Home Screen دابگرە، پاشان ئەپەکە لە شاشەی سەرەکییەوە بکەرەوە (iOS 16.4 یان نوێتر).', no: 'ئەم وێبگەڕە ئاگادارکردنەوە پشتگیری ناکات؛ Chrome یان Safari بەکاربهێنە.'};
+
 /* ---------- sign-in ---------- */
 function setSync(t, cls) { const s = $('#sync'); s.textContent = t; s.className = 'sync' + (cls ? ' ' + cls : ''); }
 const AUTH_ERR = {'auth/invalid-credential': 'ئیمەیڵ یان وشەی نهێنی هەڵەیە', 'auth/invalid-login-credentials': 'ئیمەیڵ یان وشەی نهێنی هەڵەیە', 'auth/wrong-password': 'ئیمەیڵ یان وشەی نهێنی هەڵەیە', 'auth/user-not-found': 'ئەم ئیمەیڵە هەژماری نییە',
@@ -120,7 +165,12 @@ $('#pSignup').addEventListener('submit', e => { e.preventDefault(); busy(e.targe
   try { await cred.user.updateProfile({displayName: name}); } catch (er) {}
 }); });
 $('#pReset').addEventListener('submit', e => { e.preventDefault(); busy(e.target, async () => { await auth.sendPasswordResetEmail($('#rEmail').value.trim()); authMsg('بەستەرێک بۆ گۆڕینی وشەی نهێنی نێردرا بۆ ئیمەیڵەکەت.'); }); });
-async function signOut() { try { await auth.signOut(); } catch (e) {} location.reload(); }
+async function signOut() {
+  const id = localStorage.getItem(PKEY());
+  if (id && store && S.db === 'live') { try { await store.doc(`hr/${ENV}/push/${id}`).delete(); } catch (e) {} }
+  try { localStorage.removeItem(PKEY()); } catch (e) {}
+  try { await auth.signOut(); } catch (e) {} location.reload();
+}
 function signedIn(u) {
   authUser = u; me.id = u.uid; S.email = (u.email || '').toLowerCase();
   S.name = norm(pendingName || u.displayName || '') || S.email.split('@')[0];
@@ -135,6 +185,7 @@ function gate() {
   if (S.owner || S.role !== 'none') {
     hideAuth(); $('#staffMain').hidden = false;
     KZS.start(ctx()); KZS.show(); meBtn();
+    if (!S.pushChecked) { S.pushChecked = true; setTimeout(() => pushEnable(true), 2500); }
     return;
   }
   KZS.stop(); $('#staffMain').hidden = true; $('#me').hidden = true;
@@ -150,16 +201,22 @@ async function askAccess() {
 }
 function ctx() {
   return {store, auth, live, uid: me.id, email: S.email, name: S.name, owner: S.owner, env: ENV, ordersOn: false, isLocal: S.db === 'local',
-    toast, modal, openDrawer, closeDrawer, download, copyText, b64, dbErr, signOut, setSync, REP_CSS: '', dr: () => S.dr};
+    toast, modal, openDrawer, closeDrawer, download, copyText, b64, dbErr, signOut, setSync, REP_CSS: '', dr: () => S.dr,
+    ping, push: {state: pushState, enable: () => pushEnable(false), test: pushTest}};
 }
 const roleTxt = () => ROLE_LBL[S.owner ? 'owner' : S.role] || '';
 function meBtn() { const m = $('#me'); m.hidden = false; m.textContent = `${S.name} · ${roleTxt()}`; m.title = 'هەژمارەکەم'; }
 $('#me').addEventListener('click', () => {
   if (S.db !== 'live') return;
-  modal('هەژمارەکەم', `<p style="margin:0 0 6px"><b>${esc(S.name)}</b> · ${esc(roleTxt())}</p><p class="hint">ئیمەیڵ: <span dir="ltr">${esc(S.email)}</span></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="mReset">ناردنی بەستەری گۆڕینی وشەی نهێنی</button><button type="button" class="btn sm warn" id="mOut">چوونەدەرەوە</button></div>`, 'داخستن', {noCancel: true});
+  const ps = pushState();
+  modal('هەژمارەکەم', `<p style="margin:0 0 6px"><b>${esc(S.name)}</b> · ${esc(roleTxt())}</p><p class="hint">ئیمەیڵ: <span dir="ltr">${esc(S.email)}</span></p>
+    <div class="infobox" style="margin:10px 0"><b style="font-weight:normal">ئاگادارکردنەوە لەسەر مۆبایل</b><p class="hint" style="margin:4px 0 8px">${esc(PUSH_TXT[ps])}</p>${ps === 'off' ? '<button type="button" class="btn sm pri" id="mPushOn">چالاککردن</button>' : ps === 'on' ? '<button type="button" class="btn sm" id="mPushTest">ناردنی تاقیکردنەوە</button>' : ''}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="mReset">ناردنی بەستەری گۆڕینی وشەی نهێنی</button><button type="button" class="btn sm warn" id="mOut">چوونەدەرەوە</button></div>`, 'داخستن', {noCancel: true});
 });
 document.addEventListener('click', e => {
   if (e.target.closest('#mOut')) return signOut();
+  if (e.target.closest('#mPushOn')) { e.target.closest('#mPushOn').disabled = true; pushEnable(false).then(ok => { if (ok) { $('#modal [data-ok]')?.click(); } else e.target.disabled = false; }); return; }
+  if (e.target.closest('#mPushTest')) return pushTest();
   if (e.target.closest('#mReset')) auth?.sendPasswordResetEmail(S.email).then(() => toast('بەستەرەکە نێردرا بۆ ئیمەیڵەکەت'), er => toast(authErr(er), true));
 });
 
@@ -175,6 +232,7 @@ async function start() {
   const fs = app.firestore();
   try { await fs.enablePersistence({synchronizeTabs: true}); } catch (e) {}
   store = fs; live = true; S.db = 'live';
+  await pushInit(app);
   auth = app.auth();
   auth.onAuthStateChanged(u => { if (u) signedIn(u); else if (authUser) location.reload(); else showPanel('pLogin'); });
 }

@@ -11,3 +11,5 @@ window.FIREBASE_CONFIG = {
 window.KEZH_OWNER_EMAIL = 'zhewarkamaran12@gmail.com';
 /* the staff app's data lives under hr/test of the same Firebase project; the orders data is never touched */
 window.KEZH_ENV = 'test';
+window.KEZH_VAPID = 'BD3gvhAkMnhOC3-NZJu6p9M9K--mdZuLFrf-T5_lq3M88Hm8bcW3hKz1PxLZMiwTqpvf-aerRGdmQtyoLq0VRTk';
+window.KEZH_PUSH_URL = 'https://script.google.com/macros/s/AKfycbznlSXEp2Z22PlhsQNZIcmhR2iS2n-E-_cIdHIUmsGqwPCBrPDea8aWG2zZKZou1FBo/exec';

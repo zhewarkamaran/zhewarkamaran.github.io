@@ -69,6 +69,14 @@ const TSAT = ms => live() ? firebase.firestore.Timestamp.fromMillis(ms) : ms;
 const isoNow = () => new Date().toISOString();
 async function put(p, v, merge) { try { await (merge ? dref(p).set(v, {merge: true}) : dref(p).set(v)); } catch (e) { Z.K.dbErr(e); throw e; } }
 async function upd(p, v) { try { await dref(p).update(v); } catch (e) { Z.K.dbErr(e); throw e; } }
+/* a phone notification: queued here, sent by the free sender (Google Apps Script) as soon as it is pinged.
+   to: 'own' (factory manager) · 'sup' (the person's supervisor) · 'emp' (the person) · 'exec' (بینەر) · 'all' · 'uid:<id>' */
+function notify(to, emp, txt, o = {}) {
+  if (!Z.K || Z.viewAs) return;
+  const d = {to, emp: emp || '', txt: String(txt || '').slice(0, 300), at: TS(), by: Z.uid, sent: false};
+  if (o.t) d.t = o.t; if (o.link) d.link = o.link;
+  cref('notify').add(d).then(() => { if (Z.K.ping) Z.K.ping(); }).catch(() => {});
+}
 async function del(p) { try { await dref(p).delete(); } catch (e) { Z.K.dbErr(e, 'نەسڕایەوە'); throw e; } }
 function batch() {
   const b = Z.K.store.batch(); let n = 0;
@@ -862,9 +870,18 @@ MOD.views.me = () => {
   return h;
 };
 function localDevice() { const k = 'kz_dev_' + Z.env; try { let d = localStorage.getItem(k); if (!d) { d = rid(16); localStorage.setItem(k, d); } return d; } catch (e) { return 'nostorage'; } }
-ACT.devAsk = async () => { if (!Z.u) return; try { await upd('users/' + Z.uid, {devReq: localDevice()}); await cref('alerts').add({k: 'devreq', uid: Z.uid, emp: ME(), at: TS(), d: 'داوای گۆڕینی مۆبایل', seen: false}); toast('داواکارییەکە نێردرا'); } catch (e) {} };
+ACT.devAsk = async () => { if (!Z.u) return; try { await upd('users/' + Z.uid, {devReq: localDevice()}); notify('own', ME(), `${nameOf(ME()) || Z.u.n || ''} داوای گۆڕینی مۆبایل دەکات`, {t: 'مۆبایلی نوێ', link: '#s-emps/acc'}); await cref('alerts').add({k: 'devreq', uid: Z.uid, emp: ME(), at: TS(), d: 'داوای گۆڕینی مۆبایل', seen: false}); toast('داواکارییەکە نێردرا'); } catch (e) {} };
 MOD.views.emps = viewEmps;
 MOD.views.set = viewSet;
+/* phone notifications: asked for on each phone until switched on (or turned down on that phone) */
+const pushAskKey = () => 'kzs_pushask_' + Z.env;
+MOD.alerts.push(() => {
+  if (!Z.K || !Z.K.push || Z.viewAs || Z.K.push.state() !== 'off') return [];
+  try { if (localStorage.getItem(pushAskKey())) return []; } catch (e) {}
+  return [{c: 'done', t: 'ئاگادارکردنەوە لەسەر ئەم مۆبایلە چالاک بکە', s: 'بۆ ئەوەی داواکاری، پەسەندکردن، ڕاگەیاندن و بیرخستنەوەکان بگەنە مۆبایلەکەت، تەنانەت کە ئەپەکە داخراوە', a: 'pushOn', b: 'چالاککردن', a2: 'pushNo', b2: 'نا، سوپاس'}];
+});
+ACT.pushOn = () => Z.K && Z.K.push && Z.K.push.enable().then(() => paint(true));
+ACT.pushNo = () => { try { localStorage.setItem(pushAskKey(), '1'); } catch (e) {} paint(true); };
 MOD.badges.emps = () => isOwn() ? pendingAccounts().length + [...Z.users.values()].filter(u => u.devReq).length : 0;
 /* owner's attention list: accounts, phones, contracts, probation, missing data */
 MOD.alerts.push(() => {
@@ -890,7 +907,7 @@ ACT.alertSeen = id => upd('alerts/' + id, {seen: true, seenAt: isoNow()});
 function alertsHTML() {
   const L = MOD.alerts.flatMap(f => { try { return f() || []; } catch (e) { console.error(e); return []; } });
   if (!L.length) return '';
-  return `<h2>پێویستی بە سەرنجە <small>(${L.length})</small></h2><ul class="alerts">${L.map(x => `<li style="--c:var(--${x.c || 'prep'})"><div>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</div>${x.a ? `<button class="btn sm" data-a="${esc(x.a)}">${esc(x.b || 'بینین')}</button>` : ''}</li>`).join('')}</ul>`;
+  return `<h2>پێویستی بە سەرنجە <small>(${L.length})</small></h2><ul class="alerts">${L.map(x => `<li style="--c:var(--${x.c || 'prep'})"><div>${esc(x.t)}${x.s ? `<small>${esc(x.s)}</small>` : ''}</div>${x.a ? `<button class="btn sm" data-a="${esc(x.a)}">${esc(x.b || 'بینین')}</button>` : ''}${x.a2 ? `<button class="btn sm" data-a="${esc(x.a2)}">${esc(x.b2)}</button>` : ''}</li>`).join('')}</ul>`;
 }
 
 function reg(m) {
@@ -903,5 +920,5 @@ function reg(m) {
 window.KZS = {watch, start, stop, show, hide, reg, MOD, Z, C,
   U: {$, $$, esc, rid, clone, fmtD, fmtDs, today, num, norm, conv, R, ME, isOwn, isBoss, isSup, team, leads, E, nameOf, A, deptN, posN, shN, people, byName, supOf, userOfEmp, visibleIds,
     LTR, labelStacks, P, dref, cref, TS, TSAT, isoNow, put, upd, del, batch, needMonth, attOf, evalOf, monthReady, leavesOf, ledgerOf, infoOf, balOf, live,
-    paint, setView, pill, kv, empty, tabs, curTab, opt, empSelect, monthNav, dayNav, monOf, dayOf, localDevice, openForm, openView, drawerKey, closeDr, toast, ask, guardOwner, logLine, alertsHTML, syncAll, ROLE_N, DAY_S, ACT, openEmp, supervisors, lastDay}};
+    paint, setView, pill, kv, empty, tabs, curTab, opt, empSelect, monthNav, dayNav, monOf, dayOf, localDevice, openForm, openView, drawerKey, closeDr, toast, ask, guardOwner, logLine, alertsHTML, syncAll, ROLE_N, DAY_S, ACT, openEmp, supervisors, lastDay, notify}};
 })();

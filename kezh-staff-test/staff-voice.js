@@ -70,7 +70,7 @@ function openSugg() {
 async function suggSend() {
   const t = $('#sgT').value.trim(); if (!t) return toast('پێشنیارەکەت بنووسە', true);
   const me = ME(), u = Z.u || {};
-  try { await put('sugg/g' + rid(10), {uid: Z.uid, emp: me || '', n: me ? nameOf(me) : (u.n || ''), txt: t, cd: today(), at: TS(), st: 'new', rew: false, rep: ''}); } catch (e) { return; }
+  try { await put('sugg/g' + rid(10), {uid: Z.uid, emp: me || '', n: me ? nameOf(me) : (u.n || ''), txt: t, cd: today(), at: TS(), st: 'new', rew: false, rep: ''}); const who = me ? nameOf(me) : (u.n || ''); U.notify('own', me, `${who}: ${t.slice(0, 120)}`, {t: 'پێشنیاری نوێ', link: '#s-voice'}); U.notify('exec', me, `${who}: ${t.slice(0, 120)}`, {t: 'پێشنیاری نوێ', link: '#s-voice'}); } catch (e) { return; }
   toast('پێشنیارەکەت نێردرا، سوپاس'); closeDr();
 }
 function openCmp() {
@@ -254,12 +254,12 @@ async function warnNew(id) {
     <div class="grid3"><div class="fld"><label for="wK">جۆر</label><select id="wK">${Object.entries(WK).map(([k, l]) => opt(k, l, k === 'written')).join('')}</select></div><div class="fld"><label for="wD">بەروار</label><input type="date" id="wD" value="${today()}"></div><div class="fld"><label for="wB">دەرکەر</label><input id="wB" value="بەڕێوەبەری کارگە"></div></div>
     <div class="fld"><label for="wW">هۆکار</label><textarea id="wW"></textarea></div>`, 'تۆمارکردن', {cls: 'warn', collect: m => { const w = $('#wW', m).value.trim(); if (!w) { toast('هۆکارەکە بنووسە', true); return false; } return {k: $('#wK', m).value, d: $('#wD', m).value || today(), byn: $('#wB', m).value.trim(), why: w}; }});
   if (!r) return;
-  try { await put('warn/w' + rid(10), Object.assign(r, {emp: id, by: Z.uid, at: isoNow()})); cref('notify').add({to: 'emp', emp: id, txt: 'ئاگادارکردنەوەیەکی نوێ لە پرۆفایلەکەتدا هەیە', at: TS(), by: Z.uid, sent: false}).catch(() => {}); toast('تۆمار کرا'); U.openEmp(id); } catch (e) {}
+  try { await put('warn/w' + rid(10), Object.assign(r, {emp: id, by: Z.uid, at: isoNow()})); U.notify('emp', id, 'ئاگادارکردنەوەیەکی نوێ لە پرۆفایلەکەتدا هەیە', {t: 'ئاگادارکردنەوە', link: '#s-me'}); toast('تۆمار کرا'); U.openEmp(id); } catch (e) {}
 }
 async function warnRep(wid) {
   const r = await ask('وەڵامی نووسراو', '<p class="hint">ئەم وەڵامە یەک جار دەنێردرێت و لە فایلەکەتدا دەمێنێت.</p><div class="fld"><textarea id="mR" style="min-height:140px"></textarea></div>', 'ناردن', {collect: m => $('#mR', m).value.trim() || false});
   if (!r) return;
-  try { await upd('warn/' + wid, {rep: {txt: r, at: isoNow()}}); toast('نێردرا'); } catch (e) {}
+  try { await upd('warn/' + wid, {rep: {txt: r, at: isoNow()}}); U.notify('own', ME(), `${nameOf(ME())} وەڵامی ئاگادارکردنەوەکەی نووسی`, {t: 'ئاگادارکردنەوە', link: '#s-emps'}); toast('نێردرا'); } catch (e) {}
 }
 async function warnDec(wid) {
   const w = Z.warn.get(wid); if (!w) return;
@@ -293,7 +293,7 @@ async function annSave(id) {
   if (!ttl || !txt) return toast('سەردێڕ و دەق بنووسە', true);
   const a = id ? Z.ann.get(id) : null;
   const doc = {ttl, txt, req: $('#anR').checked, pin: $('#anP').checked, by: Z.uid, at: a ? a.at : isoNow(), up: isoNow(), ack: a && a.txt === txt ? (a.ack || {}) : {}};
-  try { await put('ann/' + (id || 'a' + rid(10)), doc); if (!id) cref('notify').add({to: 'all', txt: 'ڕاگەیاندنی نوێ: ' + ttl, at: TS(), by: Z.uid, sent: false}).catch(() => {}); toast('بڵاوکرایەوە'); closeDr(); } catch (e) {}
+  try { await put('ann/' + (id || 'a' + rid(10)), doc); if (!id) U.notify('all', '', ttl, {t: 'ڕاگەیاندنی نوێ', link: '#s-ann'}); toast('بڵاوکرایەوە'); closeDr(); } catch (e) {}
 }
 
 /* ---------- survey (anonymous, every three months) and employee of the month ---------- */
@@ -331,7 +331,7 @@ async function svNew() {
   const f = today(), t = C.addDays(f, 14);
   const r = await ask('ڕاپرسی ڕەزامەندی', `<div class="fld"><label for="sT">ناو</label><input id="sT" value="ڕاپرسی ڕەزامەندی ${esc(C.monthName(f.slice(0, 7)))}"></div><div class="grid3"><div class="fld"><label for="sF">لە</label><input type="date" id="sF" value="${f}"></div><div class="fld"><label for="sE">تا</label><input type="date" id="sE" value="${t}"></div></div><p class="hint">پرسیارەکان: ${QS.map(q => esc(q[1])).join(' · ')} · لەگەڵ «چی باشتر بکرێت؟» (دەق).</p>`, 'دەستپێکردن', {collect: m => ({ttl: $('#sT', m).value.trim(), f: $('#sF', m).value, t: $('#sE', m).value})});
   if (!r || !r.ttl) return;
-  try { await put('survey/s' + rid(8), Object.assign(r, {q: QS.map(([id, n]) => ({id, n, type: 'scale'})).concat([{id: 'txt', n: 'چی باشتر بکرێت؟', type: 'text'}]), on: true, by: Z.uid, at: isoNow()})); cref('notify').add({to: 'all', txt: 'ڕاپرسییەکی بێ ناو کراوەتەوە', at: TS(), by: Z.uid, sent: false}).catch(() => {}); toast('ڕاپرسییەکە کرایەوە'); } catch (e) {}
+  try { await put('survey/s' + rid(8), Object.assign(r, {q: QS.map(([id, n]) => ({id, n, type: 'scale'})).concat([{id: 'txt', n: 'چی باشتر بکرێت؟', type: 'text'}]), on: true, by: Z.uid, at: isoNow()})); U.notify('all', '', 'ڕاپرسییەکی بێ ناو کراوەتەوە؛ ناوت لەگەڵ وەڵامەکانت هەڵناگیرێت', {t: 'ڕاپرسی', link: '#s-voice'}); toast('ڕاپرسییەکە کرایەوە'); } catch (e) {}
 }
 async function svAnswer(sid) {
   const s = Z.survey.get(sid); if (!s) return;
