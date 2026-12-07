@@ -1,8 +1,8 @@
 /* خۆماڵی کەژ - کارگە — service worker: keeps the app shell offline; Firestore keeps the data.
    Another app («ئۆردەرەکانی کەژ») lives on the same site, so this one only ever opens, reads and clears caches named with its own prefix. */
 const PREFIX = 'kezh-staff-test-';
-const V = PREFIX + '15';
-const SHELL = ["./", "index.html", "manifest.webmanifest", "rudaw.ttf", "logo.jpg", "firebase-config.js", "staff.css?v=15", "staff-core.js?v=15", "staff.js?v=15", "staff-att.js?v=15", "staff-leave.js?v=15", "staff-eval.js?v=15", "staff-voice.js?v=15", "staff-rep.js?v=15", "shell.js?v=15", "vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js", "vendor/firebase-firestore-compat.js", "vendor/firebase-messaging-compat.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const V = PREFIX + '16';
+const SHELL = ["./", "index.html", "manifest.webmanifest", "rudaw.ttf", "logo.jpg", "firebase-config.js", "staff.css?v=16", "staff-core.js?v=16", "staff.js?v=16", "staff-att.js?v=16", "staff-leave.js?v=16", "staff-eval.js?v=16", "staff-voice.js?v=16", "staff-rep.js?v=16", "shell.js?v=16", "vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js", "vendor/firebase-firestore-compat.js", "vendor/firebase-messaging-compat.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k.startsWith(PREFIX)).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });

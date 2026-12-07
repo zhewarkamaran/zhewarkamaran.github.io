@@ -85,7 +85,8 @@ function batch() {
 }
 const unsubs = [];
 function sub(q, fn, key) {
-  const u = q.onSnapshot(s => { try { fn(s); } catch (e) { console.error('staff', key, e); } delete Z.denied[key]; paint(); },
+  // metadata changes too, so a change shows as saved as soon as the server confirms it (not only at the next data change)
+  const u = q.onSnapshot({includeMetadataChanges: true}, s => { try { fn(s); } catch (e) { console.error('staff', key, e); } delete Z.denied[key]; paint(); },
     e => { console.warn('staff listen', key, e && e.code); Z.denied[key] = e && e.code || 'error'; paint(); });
   unsubs.push(u); return u;
 }
@@ -148,7 +149,7 @@ function needMonth(m) {
   const ids = [(Z.u && Z.u.emp) || '', ...team()].filter(Boolean).slice(0, 30);
   if (!boss && !ids.length) { Z.attM[m] = new Map(); Z.evalM[m] = new Map(); return; }
   const q = c => boss ? cref(c).where('date', '>=', f).where('date', '<=', t) : cref(c).where('emp', 'in', ids).where('date', '>=', f).where('date', '<=', t);
-  const on = (k, store) => q(k).onSnapshot(s => { store[m] = docsMap(s); delete Z.denied[k + m]; paint(); }, e => { console.warn('staff month', k, m, e && e.code); store[m] = store[m] || new Map(); Z.denied[k + m] = e && e.code; paint(); });
+  const on = (k, store) => q(k).onSnapshot({includeMetadataChanges: true}, s => { store[m] = docsMap(s); delete Z.denied[k + m]; paint(); }, e => { console.warn('staff month', k, m, e && e.code); store[m] = store[m] || new Map(); Z.denied[k + m] = e && e.code; paint(); });
   Z.monthSubs['a' + m] = on('att', Z.attM);
   Z.monthSubs['e' + m] = on('eval', Z.evalM);
 }
