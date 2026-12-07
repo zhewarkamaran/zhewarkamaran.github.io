@@ -54,6 +54,7 @@ function viewer(doc, name, extra) {
     const b = e.target.closest('[data-r]'); if (!b) return;
     const a = b.dataset.r;
     if (a === 'close') { ov.hidden = true; ov.innerHTML = ''; return; }
+    if (extra && extra.used) extra.used(a);
     if (a === 'print') { const w = $('#repFrame').contentWindow; try { w.focus(); w.print(); } catch (er) { const u = URL.createObjectURL(new Blob([doc], {type: 'text/html'})); window.open(u, '_blank'); } return; }
     if (a === 'html') return Z.K.download(`${name} ${today()}.html`, doc);
     if (a === 'xl' && extra.xl) { b.disabled = true; try { await extra.xl(); } catch (er) { console.error(er); toast('Excel دروست نەکرا', true); } b.disabled = false; return; }
@@ -301,8 +302,13 @@ async function repWeekly(ws) {
     <h2>سکاڵا و پێشنیار</h2><p class="note">تەنها ژمارە و دۆخ؛ ناوەڕۆکی سکاڵاکان لێرەدا نییە.</p><table class="t"><thead><tr><th class="l">جۆر</th><th>ئەم هەفتەیە</th><th>کراوە</th><th class="l">دۆخ</th></tr></thead><tbody><tr><td class="l">سکاڵا بۆ بەڕێوەبەری کارگە</td><td>${w.cmp.n}</td><td>${w.cmp.open}</td><td class="l">${w.cmp.by.map(([k, n]) => `${CST[k]}: ${n}`).join(' · ')}</td></tr><tr><td class="l">پێشنیار</td><td>${w.sugg.n}</td><td>${w.sugg.open}</td><td class="l">${w.sugg.rew ? `${w.sugg.rew} پاداشت` : ''}</td></tr></tbody></table>
     ${w.alerts.length ? `<h2>تێبینییە گرنگەکان</h2><ul>${w.alerts.map(a => `<li>${esc(a.t)}${a.s ? ` <span class="note">(${esc(a.s)})</span>` : ''}</li>`).join('')}</ul>` : ''}`;
   const name = 'ڕاپۆرتی هەفتانەی کارمەندان', sub = `${fmtD(w.ws)} – ${fmtD(w.we)}`;
-  viewer(await frameDoc(name, sub, body, false), `${name} ${w.ws}`, {wa: () => weekText(w), xl: () => xlBook(`Kezh Weekly Staff ${w.ws}`, [{name: 'هەفتانە', title: name, sub, head: ['ڕۆژ', 'ئامادە', 'دواکەوتوو', 'مۆڵەت', 'نەهاتوو'], rows: w.perDay.map(x => [`${C.DAYS[C.dow(x.d)]} ${fmtD(x.d)}`, x.c.P, x.c.late, x.c.L, x.c.A + x.c.W]), widths: [22, 10, 12, 10, 10], center: new Set([1, 2, 3, 4])}])});
-  if (Z.role === 'owner' && !Z.viewAs) { const s = Object.assign({}, Z.set.wsent || {}); if (!s[ws]) { s[ws] = new Date().toISOString(); put('meta/settings', Object.assign({}, Z.set, {wsent: s})).catch(() => {}); } }
+  viewer(await frameDoc(name, sub, body, false), `${name} ${w.ws}`, {used: () => markSent(w.ws), wa: () => weekText(w), xl: () => xlBook(`Kezh Weekly Staff ${w.ws}`, [{name: 'هەفتانە', title: name, sub, head: ['ڕۆژ', 'ئامادە', 'دواکەوتوو', 'مۆڵەت', 'نەهاتوو'], rows: w.perDay.map(x => [`${C.DAYS[C.dow(x.d)]} ${fmtD(x.d)}`, x.c.P, x.c.late, x.c.L, x.c.A + x.c.W]), widths: [22, 10, 12, 10, 10], center: new Set([1, 2, 3, 4])}])});
+}
+/* printed, downloaded or shared: the Thursday reminder for that week stops */
+function markSent(ws) {
+  if (Z.role !== 'owner' || Z.viewAs || (Z.set.wsent || {})[ws]) return;
+  const s = Object.assign({}, Z.set.wsent || {}, {[ws]: new Date().toISOString()});
+  put('meta/settings', Object.assign({}, Z.set, {wsent: s})).catch(() => {});
 }
 KZS.MOD.alerts.push(() => {
   if (Z.role !== 'owner' || Z.viewAs || !Z.setOK) return [];
