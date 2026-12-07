@@ -377,5 +377,5 @@ KZS.MOD.demoGen.push(async n => {
   }
   return out;
 });
-KZS.att = {statusOf, flags, countsOf, needsAction, gridHTML, waText, ltName, hm};
+KZS.att = {statusOf, flags, countsOf, needsAction, gridHTML, waText, ltName, hm, writeTimes};
 })();
