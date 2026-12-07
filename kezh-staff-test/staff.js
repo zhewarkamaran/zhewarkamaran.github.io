@@ -104,7 +104,6 @@ function subscribeAll() {
     sub(cref('users'), s => { Z.users = docsMap(s); }, 'users');
     for (const k of ['req', 'ledger', 'mres', 'warn', 'sugg', 'alerts', 'eom', 'survey']) sub(cref(k), s => { Z[k] = docsMap(s); }, k);
     if (r === 'owner') {
-      sub(Z.K.store.collection('profiles'), s => { s.docs.forEach(d => { Z.prof[d.id] = d.data(); }); }, 'profiles');
       sub(cref('cmp').where('to', '==', 'own'), s => { Z.cmp = docsMap(s); }, 'cmp');
       sub(cref('cmpstat').where('to', '==', 'own'), s => { Z.cmpstat = docsMap(s); }, 'cmpstat');
     } else {
@@ -480,14 +479,20 @@ async function reHire(id) {
 }
 
 /* ---------- accounts: approval, linking to a person, phone binding ---------- */
+/* someone who signs up in this app asks for access with a record of their own (on: false, req: true); the owner approves it here */
+const isPending = u => !!(u && u.req && !u.by);
+function acct(uid) {
+  const raw = Z.users.get(uid) || null, p = raw ? {name: raw.n || '', email: raw.em || ''} : null;
+  return isPending(raw) ? {u: null, p} : {u: raw, p};
+}
 function pendingAccounts() {
-  return Object.entries(Z.prof).filter(([uid, p]) => uid !== Z.uid && !Z.users.has(uid) && p && (p.email || p.name)).map(([uid, p]) => ({uid, ...p})).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ckb'));
+  return [...Z.users.entries()].filter(([uid, u]) => uid !== Z.uid && isPending(u)).map(([uid, u]) => ({uid, name: u.n || '', email: u.em || ''})).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ckb'));
 }
 function accountsHTML() {
-  const pend = pendingAccounts(), users = [...Z.users.entries()].sort((a, b) => (a[1].n || '').localeCompare(b[1].n || '', 'ckb'));
+  const pend = pendingAccounts(), users = [...Z.users.entries()].filter(([, u]) => !isPending(u)).sort((a, b) => (a[1].n || '').localeCompare(b[1].n || '', 'ckb'));
   const devReq = users.filter(([, u]) => u.devReq);
   let h = `<p class="hint">هەر کارمەندێک لەسەر مۆبایلی خۆی بە ئیمەیڵ و وشەی نهێنی هەژمار دروست دەکات. لێرە پەسەندی دەکەیت و بە ناوەکەی لە لیستی کارمەندان دەیبەستیتەوە. پێش پەسەندکردن هیچ داتایەک نابینێت. بینەر هەژمار دروست دەکات و تۆ دەسەڵاتی «بەڕێوەبەری جێبەجێکار»ی پێ دەدەیت.</p>`;
-  h += `<div class="box"><h3>چاوەڕێی پەسەندکردن <small style="color:var(--mut);font-size:14px">(${pend.length})</small></h3>${pend.length ? `<div class="list2">${pend.map(p => `<div class="rq"><div class="r1"><b>${esc(p.name || '—')}</b><span class="tag" dir="ltr">${esc(p.email || '')}</span></div><div class="acts"><button class="btn sm pri" data-a="accOk:${esc(p.uid)}">پەسەندکردن</button></div></div>`).join('')}</div>` : '<p class="hint">هیچ هەژمارێکی نوێ چاوەڕێ ناکات.</p>'}</div>`;
+  h += `<div class="box"><h3>چاوەڕێی پەسەندکردن <small style="color:var(--mut);font-size:14px">(${pend.length})</small></h3>${pend.length ? `<div class="list2">${pend.map(p => `<div class="rq"><div class="r1"><b>${esc(p.name || '—')}</b><span class="tag" dir="ltr">${esc(p.email || '')}</span></div><div class="acts"><button class="btn sm pri" data-a="accOk:${esc(p.uid)}">پەسەندکردن</button><button class="btn sm" data-a="accNo:${esc(p.uid)}">ڕەتکردنەوە</button></div></div>`).join('')}</div>` : '<p class="hint">هیچ هەژمارێکی نوێ چاوەڕێ ناکات.</p>'}</div>`;
   if (devReq.length) h += `<div class="box"><h3>داواکاری گۆڕینی مۆبایل</h3><div class="list2">${devReq.map(([uid, u]) => `<div class="rq"><div class="r1"><b>${esc(u.n || nameOf(u.emp))}</b><span class="tag w">مۆبایلی نوێ</span></div><p class="hint" style="margin:0">ئەگەر خۆی مۆبایلەکەی گۆڕیوە پەسەندی بکە؛ ئەگەر نا، ڕەتی بکەرەوە.</p><div class="acts"><button class="btn sm pri" data-a="devOk:${esc(uid)}">پەسەندکردنی مۆبایلی نوێ</button><button class="btn sm" data-a="devNo:${esc(uid)}">ڕەتکردنەوە</button></div></div>`).join('')}</div></div>`;
   h += `<div class="box"><h3>هەژمارە پەسەندکراوەکان <small style="color:var(--mut);font-size:14px">(${users.length})</small></h3>${users.length ? `<div class="scroll"><table class="tbl stack"><thead><tr><th>ناو</th><th>دەسەڵات</th><th>کارمەند</th><th>مۆبایل</th><th></th></tr></thead><tbody>${users.map(([uid, u]) => `<tr><td>${esc(u.n || '—')}<br><small dir="ltr" style="color:var(--mut)">${esc(u.em || '')}</small></td><td>${pill(ROLE_N[u.role] || u.role, u.on ? 'done' : 'new')}${u.on ? '' : ' <span class="tag r">داخراو</span>'}${(u.team || []).length ? `<br><small>تیم: ${u.team.length} کەس</small>` : ''}</td><td>${u.emp ? esc(nameOf(u.emp)) : '–'}</td><td>${u.dev ? '<span class="tag g">تۆمارکراو</span>' : '<span class="tag">هێشتا نا</span>'}${u.devReq ? ' <span class="tag w">داوای گۆڕین</span>' : ''}</td><td><button class="btn sm" data-a="accEdit:${esc(uid)}">گۆڕین</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">هێشتا هیچ هەژمارێک پەسەند نەکراوە.</p>'}</div>`;
   return h;
@@ -503,14 +508,14 @@ function accFormHTML(uid, u, p) {
 }
 function openAcc(uid, edit) {
   if (!guardOwner()) return;
-  const u = Z.users.get(uid) || null, p = Z.prof[uid] || null;
+  const {u, p} = acct(uid);
   openForm('acc:' + uid, edit ? 'گۆڕینی هەژمار' : 'پەسەندکردنی هەژمار', accFormHTML(uid, u, p), `<button class="btn pri" data-a="accSave:${esc(uid)}">${edit ? 'پاشەکەوتکردن' : 'پەسەندکردن'}</button><button class="btn" data-close>پاشگەزبوونەوە</button>`);
   const sync = () => { $('#aEmpW').hidden = $('#aRole').value === 'exec'; }; sync();
   $('#aRole').addEventListener('change', sync);
 }
 async function saveAcc(uid) {
   if (!guardOwner()) return;
-  const u = Z.users.get(uid) || null, p = Z.prof[uid] || {};
+  const a = acct(uid), u = a.u, p = a.p || {};
   const role = $('#aRole').value; let emp = role === 'exec' ? '' : $('#aEmp').value;
   const b = batch();
   if (role !== 'exec' && !emp) {
@@ -522,11 +527,18 @@ async function saveAcc(uid) {
     const old = u && u.emp && u.emp !== emp ? u.emp : '';
     if (old && E(old)) b.update('emp/' + old, {uid: ''});
   }
-  const doc = {emp, role, on: u ? $('#aOn').checked : true, n: (u && u.n) || p.name || '', em: (u && u.em) || (p.email || '').toLowerCase(), at: u ? u.at || isoNow() : isoNow(), by: Z.uid};
+  const doc = {emp, role, req: false, on: u ? $('#aOn').checked : true, n: (u && u.n) || p.name || '', em: (u && u.em) || (p.email || '').toLowerCase(), at: u ? u.at || isoNow() : isoNow(), by: Z.uid};
   if (!u) Object.assign(doc, {team: [], dteam: [], dev: ''});
   b.set('users/' + uid, doc, true);
   try { await b.commit(); Z.users.set(uid, Object.assign({}, u || {}, doc)); if (emp && E(emp)) { const e = E(emp); e.uid = uid; if (role === 'sup') e.role = 'sup'; } await syncAll(); } catch (er) { return; }
   toast(u ? 'پاشەکەوت کرا' : 'هەژمارەکە پەسەند کرا'); closeDr(); paint(true);
+}
+async function accNo(uid) {
+  if (!guardOwner()) return;
+  const {p} = acct(uid);
+  const ok = await ask('ڕەتکردنەوەی داواکاری؟', `<p>داواکاری <b>${esc((p && p.name) || '')}</b> لادەبرێت. ئەگەر دووبارە بچێتە ژوورەوە، داواکارییەکی نوێ دەنێرێت.</p>`, 'ڕەتکردنەوە', {cls: 'warn'});
+  if (!ok) return;
+  try { await del('users/' + uid); Z.users.delete(uid); toast('ڕەتکرایەوە'); paint(true); } catch (e) {}
 }
 async function devDecision(uid, ok) {
   if (!guardOwner()) return;
@@ -549,12 +561,11 @@ async function invite(id) {
   if (!ok) return;
   let app2 = null;
   try {
-    app2 = firebase.initializeApp(firebase.app().options, 'invite-' + Date.now());
+    app2 = firebase.initializeApp(Z.K.store.app.options, 'invite-' + Date.now());
     const a2 = app2.auth(); a2.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(() => {});
     const pw = rid(24) + 'A9!';
     const cred = await a2.createUserWithEmailAndPassword(e.em, pw);
     const nu = cred.user.uid;
-    try { await app2.firestore().doc('profiles/' + nu).set({name: e.n, email: e.em}); } catch (er) {}
     await a2.sendPasswordResetEmail(e.em);
     await a2.signOut();
     const b = batch().set('users/' + nu, {emp: id, role: e.role === 'sup' ? 'sup' : 'emp', on: true, n: e.n, em: e.em, team: [], dteam: [], dev: '', at: isoNow(), by: Z.uid}).update('emp/' + id, {uid: nu});
@@ -665,6 +676,7 @@ const ACT = {
   accOk: uid => openAcc(uid, false),
   accEdit: uid => openAcc(uid, true),
   accSave: uid => saveAcc(uid),
+  accNo: uid => accNo(uid),
   devOk: uid => devDecision(uid, true),
   devNo: uid => devDecision(uid, false),
   devReset: uid => devReset(uid),

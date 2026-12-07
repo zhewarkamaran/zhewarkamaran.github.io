@@ -9,6 +9,5 @@ window.FIREBASE_CONFIG = {
 };
 /* the factory manager's email: the first sign-in with this verified email becomes the owner */
 window.KEZH_OWNER_EMAIL = 'zhewarkamaran12@gmail.com';
-/* trial copy of the staff section: its data lives under hr/test, and the orders section is switched off here */
+/* the staff app's data lives under hr/test of the same Firebase project; the orders data is never touched */
 window.KEZH_ENV = 'test';
-window.KEZH_ORDERS = false;
