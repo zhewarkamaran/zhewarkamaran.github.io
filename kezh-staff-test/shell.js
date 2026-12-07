@@ -95,7 +95,16 @@ const AUTH_ERR = {'auth/invalid-credential': 'ئیمەیڵ یان وشەی نه�
   'auth/network-request-failed': 'پەیوەندی ئینتەرنێت نییە', 'auth/too-many-requests': 'هەوڵدان زۆر بوو، کەمێک چاوەڕێ بکە و دووبارە هەوڵ بدەرەوە', 'auth/user-disabled': 'ئەم هەژمارە ڕاگیراوە'};
 const authErr = e => AUTH_ERR[e?.code] || 'هەڵەیەک ڕوویدا، دووبارە هەوڵ بدەرەوە';
 function authMsg(t, err) { const m = $('#authMsg'); m.textContent = t || ''; m.className = 'auth-msg' + (err ? ' err' : ''); }
-function showPanel(id) { $('#boot').hidden = true; $('#auth').hidden = false; $$('#auth .ap').forEach(p => p.hidden = p.id !== id); authMsg(''); }
+/* only the panel in use stays in the page, so the sign-in page holds a single plain sign-in form (password managers and secure sign-in recognise it) */
+const PANELS = Object.fromEntries($$('#auth .ap').map(p => [p.id, p]));
+function showPanel(id) {
+  $('#boot').hidden = true; $('#auth').hidden = false;
+  for (const [k, p] of Object.entries(PANELS)) {
+    if (k === id) { p.hidden = false; if (!p.isConnected) $('#auth .auth-card').insertBefore(p, $('#authMsg')); }
+    else if (p.isConnected) p.remove();
+  }
+  authMsg('');
+}
 function hideAuth() { $('#auth').hidden = true; $('#boot').hidden = true; }
 async function busy(form, fn) { const b = $('.go', form); if (b) b.disabled = true; authMsg(''); try { await fn(); } catch (e) { authMsg(authErr(e), true); } if (b) b.disabled = false; }
 $('#auth').addEventListener('click', e => {

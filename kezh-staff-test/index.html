@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="کارگە · تاقی">
-<link rel="stylesheet" href="staff.css?v=13">
+<link rel="stylesheet" href="staff.css?v=14">
 <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1290x2796.png">
 <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1179x2556.png">
 <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1284x2778.png">
@@ -194,9 +194,9 @@ h4{font-weight:normal;font-size:16px;margin:16px 0 8px}
 <body>
 <div class="auth" id="boot"><div class="auth-card"><img src="logo.jpg" alt=""><h1>خۆماڵی کەژ - کارگە</h1><p class="auth-sub">بەڕێوەبردنی کارمەندان</p><span class="boot-dot"></span><span class="boot-dot"></span><span class="boot-dot"></span></div></div>
 <div class="auth" id="auth" hidden><div class="auth-card"><img src="logo.jpg" alt="لۆگۆی خۆماڵی کەژ"><h1>خۆماڵی کەژ - کارگە</h1><p class="auth-sub">بەڕێوەبردنی کارمەندان</p>
-  <form class="ap" id="pLogin" novalidate><h2>چوونەژوورەوە</h2>
-    <label for="lEmail">ئیمەیڵ</label><input id="lEmail" type="email" autocomplete="username" inputmode="email" required>
-    <label for="lPass">وشەی نهێنی</label><input id="lPass" type="password" autocomplete="current-password" required>
+  <form class="ap" id="pLogin" method="post" action="#" novalidate><h2>چوونەژوورەوە</h2>
+    <label for="lEmail">ئیمەیڵ</label><input id="lEmail" name="email" type="email" autocomplete="username" inputmode="email" required>
+    <label for="lPass">وشەی نهێنی</label><input id="lPass" name="password" type="password" autocomplete="current-password" required>
     <button class="go" type="submit">چوونەژوورەوە</button>
     <div class="links"><button type="button" data-ap="pSignup">هەژمارێکی نوێ دروست بکە</button><button type="button" data-ap="pReset">وشەی نهێنیت لەبیر چووە؟</button></div></form>
   <form class="ap" id="pSignup" novalidate hidden><h2>هەژماری نوێ</h2>
@@ -243,13 +243,13 @@ h4{font-weight:normal;font-size:16px;margin:16px 0 8px}
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
-<script src="staff-core.js?v=13"></script>
-<script src="staff.js?v=13"></script>
-<script src="staff-att.js?v=13"></script>
-<script src="staff-leave.js?v=13"></script>
-<script src="staff-eval.js?v=13"></script>
-<script src="staff-voice.js?v=13"></script>
-<script src="staff-rep.js?v=13"></script>
-<script src="shell.js?v=13"></script>
+<script src="staff-core.js?v=14"></script>
+<script src="staff.js?v=14"></script>
+<script src="staff-att.js?v=14"></script>
+<script src="staff-leave.js?v=14"></script>
+<script src="staff-eval.js?v=14"></script>
+<script src="staff-voice.js?v=14"></script>
+<script src="staff-rep.js?v=14"></script>
+<script src="shell.js?v=14"></script>
 </body>
 </html>
