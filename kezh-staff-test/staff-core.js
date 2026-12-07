@@ -24,7 +24,7 @@ const bHM = ts => new Date(ts + OFF * 6e4).toISOString().slice(11, 16);
 const dayStart = s => Date.parse(s + 'T00:00:00Z') - OFF * 6e4;
 const bNowMin = (date, ts = Date.now()) => (ts - dayStart(date)) / 6e4;
 const toMin = hm => { if (hm == null || hm === '') return null; const [h, m] = String(hm).split(':').map(Number); return h * 60 + (m || 0); };
-const minHM = m => { const r = Math.round(m); return `${pad(Math.floor(r / 60) % 24)}:${pad(((r % 60) + 60) % 60)}`; };
+const minHM = m => { const r = Math.floor(m + 1e-6); return `${pad(Math.floor(r / 60) % 24)}:${pad(((r % 60) + 60) % 60)}`; };   // like a clock: 08:02:54 shows 08:02
 const sum = (a, f = x => x) => a.reduce((t, x) => t + f(x), 0);
 const mean = a => a.length ? sum(a) / a.length : null;
 
