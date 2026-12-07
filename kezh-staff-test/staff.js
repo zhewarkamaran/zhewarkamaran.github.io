@@ -125,6 +125,8 @@ function subscribeAll() {
     }
     if (me) sub(cref('warn').where('emp', '==', me), s => { Z.warn = docsMap(s); }, 'warn');
     sub(cref('sugg').where('uid', '==', Z.uid), s => { Z.sugg = docsMap(s); }, 'sugg');
+    sub(cref('survey'), s => { Z.survey = docsMap(s); }, 'survey');
+    sub(cref('eom'), s => { Z.eom = docsMap(s); }, 'eom');
     sub(cref('cmp').where('uid', '==', Z.uid), s => { Z.cmp = docsMap(s); }, 'cmp');
     sub(dref('meta/keys'), s => { Z.keys = s.exists ? conv(s.data()) : null; }, 'keys');
   }
@@ -375,9 +377,10 @@ function openEmp(id) {
   const info = kv([['بەش', esc(deptN((cur || {}).d))], ['پۆست', esc(posN((cur || {}).p))], ['سەرپەرشتیار', esc(cur && cur.sup ? nameOf(cur.sup) : 'بەڕێوەبەری کارگە')], ['دەوام', esc(shN((cur || {}).sh))],
     ['دامەزراندن', e.hire ? fmtD(e.hire) : e.svc ? `${esc(e.svc)} ساڵ خزمەت` : '–'], ['کۆتایی گرێبەست', e.cend ? fmtD(e.cend) : '–'], ['هەژمار', u ? `${ROLE_N[u[1].role] || ''}${u[1].on ? '' : ' (داخراو)'}` : 'نییە'],
     bal ? ['باڵانسی مۆڵەت', `<span class="${bal.total < 0 ? 'short-txt' : ''}">${esc(C.durTxt(bal.total, (cur || {}).dh || 8))}</span>`] : null]);
-  if (!isOwn()) { openView('emp:' + id, e.n, info + '<h4>مێژووی پۆست</h4>' + empHistHTML(e)); return; }
+  const extra = (MOD.empParts || []).map(f => { try { return f(id); } catch (er) { return ''; } }).join('');
+  if (!isOwn()) { openView('emp:' + id, e.n, info + '<h4>مێژووی پۆست</h4>' + empHistHTML(e) + extra); return; }
   const foot = `<button class="btn pri" data-a="empSave:${esc(id)}">پاشەکەوتکردن</button>${cur ? `<button class="btn warn" data-a="empEnd:${esc(id)}">کۆتایی خزمەت</button>` : `<button class="btn" data-a="empBack:${esc(id)}">دامەزراندنەوە</button>`}${!u && e.em ? `<button class="btn" data-a="invite:${esc(id)}">ناردنی بەستەری چوونەژوورەوە</button>` : ''}<button class="btn" data-a="empFile:${esc(id)}">فایلی تەواو</button><button class="btn" data-close>داخستن</button>`;
-  openForm('emp:' + id, e.n, info + empFormHTML(e, false) + '<h4>مێژووی پۆست</h4>' + empHistHTML(e), foot);
+  openForm('emp:' + id, e.n, info + empFormHTML(e, false) + '<h4>مێژووی پۆست</h4>' + empHistHTML(e) + extra, foot);
   const f = $('#sEmpF'); const watchA = () => { const a2 = C.asg(e, today()) || {}; const ch = ['eD', 'eP', 'eSup', 'eSh', 'eLd', 'eDh'].some(k => String($('#' + k).value) !== String({eD: a2.d, eP: a2.p, eSup: a2.sup || '', eSh: a2.sh, eLd: a2.ld, eDh: a2.dh}[k])) || $('#eOc').checked !== !!a2.oc; $('#eFromW').hidden = !ch; };
   f.addEventListener('input', watchA); f.addEventListener('change', watchA);
 }

@@ -117,7 +117,7 @@
 .list2{display:grid;gap:10px}
 .bal{font-size:28px;line-height:1.2}
 .bal.neg{color:var(--cancel)}
-.code-box{direction:ltr;text-align:center;font-size:22px;letter-spacing:1px;background:var(--soft);border-radius:12px;padding:10px;font-variant-numeric:tabular-nums;user-select:all}
+.code-box{direction:ltr;text-align:center;font-size:clamp(15px,4.4vw,22px);letter-spacing:.5px;white-space:nowrap;overflow-x:auto;background:var(--soft);border-radius:12px;padding:10px;font-variant-numeric:tabular-nums;user-select:all}
 .cmsg{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px}
 @media(max-width:900px){.sgrid{grid-template-columns:minmax(0,1fr)}.snav{display:none}
   .sbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;background:var(--g2);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:3px;box-shadow:0 -4px 18px rgb(0 0 0/.2)}
@@ -135,3 +135,7 @@
 .more .msheet button{background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;position:relative}
 .more .msheet button i{font-style:normal;font-size:22px}
 .more .msheet button b{position:absolute;top:6px;left:8px;font-weight:normal;font-size:12px;background:var(--partial);color:#fff;border-radius:99px;padding:0 7px}
+
+.rvbar .btn{background:rgb(0 0 0/.18);color:var(--cr);border-color:rgb(231 225 177/.35)}
+.rvbar .btn:hover{border-color:var(--cr)}
+#repView[hidden]{display:none!important}
