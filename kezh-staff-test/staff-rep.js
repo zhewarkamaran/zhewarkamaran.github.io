@@ -198,6 +198,7 @@ async function repKpi(m) {
   const ids = scope().filter(id => KZS.ev.monthRes(id, m).score != null);
   const P = ids.map(id => Object.assign({id}, kpiPerson(id, m))).sort((a, b) => (b.res.score ?? 0) - (a.res.score ?? 0));
   const gr = s => { const g = C.grade(s); return g ? `${g.g} ${g.n}` : ''; };
+  if (!P.length) { viewer(await frameDoc('هەڵسەنگاندنی مانگانە', C.monthName(m), '<p>بۆ ئەم مانگە هێشتا هیچ هەڵسەنگاندنێکی ڕۆژانە تۆمار نەکراوە.</p>', true), `هەڵسەنگاندنی مانگانە ${m}`); return; }
   let body = `<h2>پوختە</h2><table class="t"><thead><tr><th>#</th><th class="l">ناوی کارمەند</th><th>نمرەی کۆتایی (٥)</th><th>ڕێژەی سەدی</th><th>پلە</th><th class="l">تێبینی</th></tr></thead><tbody>${P.map((p, k) => `<tr><td>${k + 1}</td><td class="l">${esc(nameOf(p.id))}</td><td>${KZS.ev.fmt1(p.res.score)}</td><td>${Math.round(p.res.pct)}%</td><td>${esc(gr(p.res.score))}</td><td class="l">${esc((p.saved && p.saved.note) || '')}</td></tr>`).join('')}</tbody></table>`;
   body += `<div class="legend"><span>A+ نایاب (≥4.5)</span><span>A زۆرباش (≥4)</span><span>B باش (≥3)</span><span>C پێویستی بە پێشخستن (≥2)</span><span>D پلانی چاکسازی (≥1)</span><span>E ڕاهێنان (&lt;1)</span></div><div class="pb"></div>`;
   for (const p of P) {
@@ -322,7 +323,8 @@ function viewRep() {
   h += card('ئامادەبوونی ڕۆژانە', 'وەک کاغەزی ڕۆژانەی ئامادەبوون، لەگەڵ کورتەی واتسئاپ.', `${dIn('rpD', today())}<button class="btn pri" data-a="rep:daily">کردنەوە</button>`);
   h += card('ئامادەبوونی مانگانە', 'خشتەی کارمەندان × ڕۆژەکانی مانگ بە کۆدەکانی √ ز پ X و کۆی کاتژمێر.', `${mIn('rpM', m)}<button class="btn pri" data-a="rep:month">کردنەوە</button>`);
   h += card('داشبۆردی ئامادەبوون و مۆڵەت', 'ڕۆژانی ئامادە، مۆڵەت، پشوو، نەهاتوو، کاتژمێر و مۆڵەتی ماوە.', `${mIn('rpM2', m)}<button class="btn pri" data-a="rep:dash">کردنەوە</button>`);
-  h += card('هەڵسەنگاندنی مانگانە', 'پوختە و پەڕەیەک بۆ هەر کارمەندێک، وەک فۆرمی KPI.', `${mIn('rpM3', pm)}<button class="btn pri" data-a="rep:kpi">کردنەوە</button>`);
+  const kpiM = [...Z.mres.values()].some(x => x.m === pm) ? pm : m;
+  h += card('هەڵسەنگاندنی مانگانە', 'پوختە و پەڕەیەک بۆ هەر کارمەندێک، وەک فۆرمی KPI.', `${mIn('rpM3', kpiM)}<button class="btn pri" data-a="rep:kpi">کردنەوە</button>`);
   if (owner) {
     h += card('باڵانسی مۆڵەت', 'باڵانسی ئێستای هەموو کارمەندان.', '<button class="btn pri" data-a="rep:bal">کردنەوە</button>');
     h += card('تۆماری مۆڵەت', 'هەموو مۆڵەتە پەسەندکراوەکانی مانگێک.', `${mIn('rpM4', m)}<button class="btn pri" data-a="rep:leavelog">کردنەوە</button>`);
