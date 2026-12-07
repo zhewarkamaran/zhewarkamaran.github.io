@@ -374,7 +374,14 @@ KZS.MOD.alerts.push(() => {
 KZS.MOD.demoGen.push(async n => {
   const out = [], t = today(), ps = people().filter(e => !(C.asg(e, t) || {}).oc);
   const pick = () => ps[Math.floor(Math.random() * ps.length)];
-  const mk = (e, x) => { const id = 'rdemo' + rid(6); const r = Object.assign({type: 'leave', emp: e.id, unit: 'day', why: Z.set.reasons[0], note: '', sub: '', route: (A(e.id) || {}).sup ? 'sup' : 'own', cd: C.addDays(x.f, -3), up: isoNow(), at: Date.now()}, x); if (r.unit === 'day') { r.days = C.workDays(r.f, r.t, Z.set).length; r.min = LT(r.lt).ded ? C.reqMinutes(e, Z.set, r) : 0; } r.steps = [{w: 'emp', by: Z.uid, at: isoNow(), ok: true}]; if (r.st === 'ok') { if (r.route === 'sup') r.steps.push({w: 'sup', by: Z.uid, at: isoNow(), ok: true}); r.steps.push({w: 'own', by: Z.uid, at: isoNow(), ok: true}); } out.push(['req/' + id, r]); if (r.st === 'ok' && LT(r.lt).ded) C.useEntries(e, Z.set, r).forEach((u, k) => out.push([`ledger/${id}_${k}`, {emp: e.id, k: 'use', min: u.min, d: u.d, ref: id, lt: r.lt, by: Z.uid, at: isoNow()}])); };
+  const mk = (e, x) => { const id = 'rdemo' + rid(6); const r = Object.assign({type: 'leave', emp: e.id, unit: 'day', why: Z.set.reasons[0], note: '', sub: '', route: (A(e.id) || {}).sup ? 'sup' : 'own', cd: C.addDays(x.f, -3), up: isoNow(), at: Date.now()}, x); if (r.unit === 'day') { r.days = C.workDays(r.f, r.t, Z.set).length; r.min = LT(r.lt).ded ? C.reqMinutes(e, Z.set, r) : 0; } r.steps = [{w: 'emp', by: Z.uid, at: isoNow(), ok: true}];
+    if (r.st !== 'ok') { out.push(['req/' + id, r]); return; }
+    // approved ones are saved as waiting for the owner, then approved, like the real flow (the rules allow nothing else)
+    const steps = [...r.steps, ...(r.route === 'sup' ? [{w: 'sup', by: Z.uid, at: isoNow(), ok: true}] : []), {w: 'own', by: Z.uid, at: isoNow(), ok: true}];
+    out.push(['req/' + id, Object.assign({}, r, {st: 'own'})]);
+    out.push(['req/' + id, {st: 'ok', steps, up: isoNow()}, 1]);
+    if (LT(r.lt).ded) C.useEntries(e, Z.set, r).forEach((u, k) => out.push([`ledger/${id}_${k}`, {emp: e.id, k: 'use', min: u.min, d: u.d, ref: id, lt: r.lt, by: Z.uid, at: isoNow()}, 1]));
+  };
   for (let k = 0; k < 3 && ps.length; k++) { const d = C.addDays(t, -Math.floor(Math.random() * n) - 1); if (C.isRest(Z.set, d)) continue; mk(pick(), {lt: 'annual', f: d, t: d, st: 'ok'}); }
   if (ps.length) mk(pick(), {lt: 'hourly', unit: 'hour', f: C.addDays(t, -2), t: C.addDays(t, -2), min: 120, st: 'ok', why: 'کاری پێویست'});
   if (ps.length) mk(pick(), {lt: 'annual', f: C.addDays(t, 3), t: C.addDays(t, 4), st: 'sup', cd: t});

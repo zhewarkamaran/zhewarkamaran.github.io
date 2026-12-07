@@ -628,7 +628,17 @@ async function demoMake() {
   const n = Math.min(40, Math.max(1, Math.round(num($('#dmDays').value) || 12)));
   const ok = await ask('داتای نموونەیی', `<p>بۆ ${n} ڕۆژی ڕابردوو تۆماری نموونەیی دروست دەکرێت (ئەوانەی پێشتر هەن نوێ دەکرێنەوە).</p>`, 'دروستکردن'); if (!ok) return;
   const msg = $('#dmMsg'); let total = 0;
-  for (const g of MOD.demoGen) { try { const docs = await g(n); for (let i = 0; i < docs.length; i += 400) { const b = batch(); docs.slice(i, i + 400).forEach(([p, v]) => b.set(p, Object.assign(v, {demo: true}))); await b.commit(); } total += docs.length; if (msg) msg.textContent = `${total} تۆمار…`; } catch (e) { console.error(e); } }
+  // a generator returns [path, value, phase]: phase 1 entries are merged after phase 0 is saved (an approval after its request, as the rules require)
+  for (const g of MOD.demoGen) {
+    try {
+      const docs = await g(n);
+      for (const ph of [0, 1]) {
+        const part = docs.filter(x => (x[2] || 0) === ph);
+        for (let i = 0; i < part.length; i += 400) { const b = batch(); part.slice(i, i + 400).forEach(([p, v]) => b.set(p, Object.assign(v, {demo: true}), ph === 1)); await b.commit(); }
+        total += part.length; if (msg) msg.textContent = `${total} تۆمار…`;
+      }
+    } catch (e) { console.error(e); }
+  }
   toast(`${total} تۆماری نموونەیی دروست کرا`); needMonth(today().slice(0, 7)); paint(true);
 }
 async function demoDel() {
