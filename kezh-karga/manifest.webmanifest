@@ -1,0 +1,38 @@
+{
+  "id": "/kezh-karga/",
+  "name": "خۆماڵی کەژ - کارگە",
+  "short_name": "کەژ - کارگە",
+  "description": "بەڕێوەبردنی کارمەندانی خۆماڵی کەژ: ئامادەبوون، مۆڵەت، هەڵسەنگاندن، سکاڵا و ڕاپۆرت",
+  "lang": "ckb",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e7e1b1",
+  "theme_color": "#414f3e",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
