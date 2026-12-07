@@ -359,7 +359,8 @@ KZS.reg({
 /* sample attendance for the trial copy: mostly on time, some late, an absence, a forgotten check-out */
 KZS.MOD.demoGen.push(async n => {
   const out = [], t = today(), R2 = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-  for (let k = n; k >= 1; k--) {
+  const now = C.bNowMin(t);
+  for (let k = n; k >= 0; k--) {                                          // k = 0: today, only what has already happened
     const d = C.addDays(t, -k); if (C.isRest(Z.set, d)) continue;
     for (const e of people()) {
       const a = C.asg(e, d); if (!a) continue;
@@ -370,8 +371,9 @@ KZS.MOD.demoGen.push(async n => {
       const tout = Math.random() < 0.04 ? en - R2(15, 45) : en + R2(-2, 18);
       const ms = m => C.dayStart(d) + m * 6e4 + R2(0, 50) * 1000;
       const rec = m => ({t: U.TSAT(ms(m)), c: ms(m), dev: 'demo', by: Z.uid, x: false});
+      if (k === 0 && tin > now) continue;
       const doc = {emp: e.id, date: d, ci: rec(tin)};
-      if (Math.random() > 0.03) doc.co = rec(tout);
+      if (Math.random() > 0.03 && (k > 0 || tout <= now)) doc.co = rec(tout);
       out.push([`att/${e.id}_${d}`, doc]);
     }
   }

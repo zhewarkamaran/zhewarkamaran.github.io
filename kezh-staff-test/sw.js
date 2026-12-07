@@ -1,6 +1,6 @@
 /* Kezh service worker (trial copy of the staff section): keeps the app shell offline; data sync is handled by Firestore itself. */
-const V = 'kezh-staff-test-9';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'rudaw.ttf', 'logo.jpg', 'firebase-config.js', 'staff.css?v=9', 'staff-core.js?v=9', 'staff.js?v=9', 'staff-att.js?v=9', 'staff-leave.js?v=9', 'staff-eval.js?v=9', 'staff-voice.js?v=9', 'staff-rep.js?v=9',
+const V = 'kezh-staff-test-10';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'rudaw.ttf', 'logo.jpg', 'firebase-config.js', 'staff.css?v=10', 'staff-core.js?v=10', 'staff.js?v=10', 'staff-att.js?v=10', 'staff-leave.js?v=10', 'staff-eval.js?v=10', 'staff-voice.js?v=10', 'staff-rep.js?v=10',
   'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'vendor/firebase-firestore-compat.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))));

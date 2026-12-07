@@ -384,7 +384,8 @@ KZS.MOD.demoGen.push(async n => {
   };
   for (let k = 0; k < 3 && ps.length; k++) { const d = C.addDays(t, -Math.floor(Math.random() * n) - 1); if (C.isRest(Z.set, d)) continue; mk(pick(), {lt: 'annual', f: d, t: d, st: 'ok'}); }
   if (ps.length) mk(pick(), {lt: 'hourly', unit: 'hour', f: C.addDays(t, -2), t: C.addDays(t, -2), min: 120, st: 'ok', why: 'کاری پێویست'});
-  if (ps.length) mk(pick(), {lt: 'annual', f: C.addDays(t, 3), t: C.addDays(t, 4), st: 'sup', cd: t});
+  const led = ps.filter(e => (A(e.id) || {}).sup);
+  if (led.length) mk(led[Math.floor(Math.random() * led.length)], {lt: 'annual', f: C.addDays(t, 3), t: C.addDays(t, 4), st: 'sup', cd: t});
   if (ps.length) mk(pick(), {lt: 'sick', f: C.addDays(t, 1), t: C.addDays(t, 1), st: 'own', why: 'نەخۆشی', cd: t});
   return out;
 });

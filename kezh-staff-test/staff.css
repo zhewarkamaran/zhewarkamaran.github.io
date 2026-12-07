@@ -139,3 +139,4 @@
 .rvbar .btn{background:rgb(0 0 0/.18);color:var(--cr);border-color:rgb(231 225 177/.35)}
 .rvbar .btn:hover{border-color:var(--cr)}
 #repView[hidden]{display:none!important}
+.datenav .daylbl.mlbl{font-size:18px;width:auto;margin-inline:4px;white-space:nowrap}

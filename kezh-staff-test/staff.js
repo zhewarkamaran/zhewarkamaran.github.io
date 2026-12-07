@@ -283,7 +283,7 @@ const opt = (v, l, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>$
 const empSelect = (cls, sel, list, none) => `<select class="${cls}">${none ? opt('', none, !sel) : ''}${list.map(e => opt(e.id, e.n, e.id === sel)).join('')}</select>`;
 const monOf = key => Z.mon[key] || today().slice(0, 7);
 const dayOf = key => Z.dayv[key] || today();
-const monthNav = (key, m) => `<div class="datenav"><button class="ib" data-a="mon:${key}:-1" aria-label="مانگی پێشوو">›</button><span class="daylbl" style="font-size:18px">${esc(C.monthName(m))}</span><button class="ib" data-a="mon:${key}:1" aria-label="مانگی دواتر">‹</button></div>`;
+const monthNav = (key, m) => `<div class="datenav"><button class="ib" data-a="mon:${key}:-1" aria-label="مانگی پێشوو">›</button><span class="daylbl mlbl">${esc(C.monthName(m))}</span><button class="ib" data-a="mon:${key}:1" aria-label="مانگی دواتر">‹</button></div>`;
 const dayNav = (key, d) => `<div class="datenav"><span class="daylbl" style="font-size:18px">${d === today() ? 'ئەمڕۆ، ' : ''}${C.DAYS[C.dow(d)]}</span><button class="ib" data-a="day:${key}:-1" aria-label="ڕۆژی پێشوو">›</button><input type="date" data-day="${key}" value="${d}" aria-label="بەروار"><button class="ib" data-a="day:${key}:1" aria-label="ڕۆژی دواتر">‹</button>${d !== today() ? `<button class="btn" data-a="day:${key}:0">ئەمڕۆ</button>` : ''}</div>`;
 function openForm(key, title, body, foot) { Z.K.openDrawer(title, body, foot, 'form', 'staff:' + key); labelStacks($('#drBody')); }
 function openView(key, title, body, foot) { Z.K.openDrawer(title, body, foot || '<button class="btn" data-close>داخستن</button>', 'staffv', 'staff:' + key); labelStacks($('#drBody')); }
