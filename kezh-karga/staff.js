@@ -340,7 +340,9 @@ async function toggleSkill(id, d) {
   const s = new Set(e.skills || []); s.has(d) ? s.delete(d) : s.add(d);
   await upd('emp/' + id, {skills: [...s]});
 }
-const supervisors = () => people().filter(e => e.role === 'sup' || (A(e.id) || {}).p === 'super');
+/* a supervisor: the switch on the person, or the supervisor position */
+const supE = id => { const x = E(id); return !!x && (x.role === 'sup' || (A(id) || {}).p === 'super'); };
+const supervisors = () => people().filter(e => supE(e.id));
 function empFormHTML(e, isNew) {
   const a = isNew ? {d: Z.set.depts[0]?.id, p: Z.set.pos[0]?.id, sup: '', sh: Z.set.shifts[0]?.id, ld: Z.set.leave.defDays, dh: Z.set.leave.defHours, oc: false} : (A(e.id) || C.asg(e, lastDay(e)) || {});
   const sups = supervisors().filter(s => s.id !== e.id);
@@ -358,6 +360,7 @@ function empFormHTML(e, isNew) {
     <div class="fld"><label for="eDh">درێژی ڕۆژی کار (کاتژمێر)</label><input id="eDh" inputmode="decimal" value="${esc(a.dh ?? 8)}"></div></div>
     <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="eOc"${a.oc ? ' checked' : ''}> بەپێی پێویست دێت (ڕۆژانی نەهاتن بە غیاب دانانرێن)</label>
     <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="eRole"${e.role === 'sup' ? ' checked' : ''}> سەرپەرشتیارە (داواکاری و هەڵسەنگاندنی تیمەکەی دەبینێت)</label>
+    <p class="hint" id="eRoleH" style="margin:-6px 0 10px" hidden>پۆستی «${esc(posN('super'))}» هەڵبژێردراوە، بۆیە ئەم کەسە سەرپەرشتیارە.</p>
     ${isNew ? '' : `<div class="fld" id="eFromW" hidden><label for="eFrom">ئەم گۆڕانکارییەی پۆست/دەوام لە بەرواری</label><input type="date" id="eFrom" value="${today()}"><span class="hint" style="margin:0">لەم بەروارەوە بە پێوەرەکانی پۆستی نوێ هەڵدەسەنگێندرێت و لە مێژوودا تۆمار دەکرێت.</span></div>`}
     <h4>خزمەت و گرێبەست</h4>
     <div class="grid3"><div class="fld"><label for="eHire">بەرواری دامەزراندن</label><input type="date" id="eHire" value="${esc(e.hire || '')}"></div>
@@ -368,13 +371,22 @@ function empFormHTML(e, isNew) {
     <div class="fld"><label>شارەزایی لە بەشەکانی تر (بۆ جێگرتنەوە)</label><div class="chk2">${Z.set.depts.map(d => `<label><input type="checkbox" class="eSk" value="${esc(d.id)}"${(e.skills || []).includes(d.id) ? ' checked' : ''}> ${esc(d.n)}</label>`).join('')}</div></div>
   </form>`;
 }
+/* what changed between two assignments, in words */
+function asgDiff(p, x) {
+  const ch = [], sn = id => id ? nameOf(id) : 'بەڕێوەبەری کارگە';
+  if (p.p !== x.p) ch.push(`${posN(p.p)} ← ${posN(x.p)}`);
+  if (p.d !== x.d) ch.push(`بەش: ${deptN(p.d)} ← ${deptN(x.d)}`);
+  if ((p.sup || '') !== (x.sup || '')) ch.push(`سەرپەرشتیار: ${sn(p.sup)} ← ${sn(x.sup)}`);
+  if (p.sh !== x.sh) ch.push(`دەوام: ${C.shiftOf(Z.set, p.sh).n} ← ${C.shiftOf(Z.set, x.sh).n}`);
+  if (+p.ld !== +x.ld || +p.dh !== +x.dh) ch.push(`مۆڵەت ${p.ld}/${p.dh}ک ← ${x.ld}/${x.dh}ک`);
+  if (!!p.oc !== !!x.oc) ch.push(x.oc ? 'بەپێی پێویست' : 'دەوامی ڕێک');
+  return ch;
+}
 function empHistHTML(e) {
   const h = (e.hist || []).slice().sort((x, y) => x.f < y.f ? -1 : 1);
   return `<ul class="hist">${h.map((x, i) => {
     if (x.off) return `<li><b>کۆتایی خزمەت</b> · دوایین ڕۆژ ${fmtD(C.addDays(x.f, -1))}${x.why ? `<br><small>${esc(x.why)}</small>` : ''}</li>`;
-    const p = h[i - 1] && !h[i - 1].off ? h[i - 1] : null, ch = [];
-    if (!p) ch.push(`دەستپێکردن: ${posN(x.p)} · ${deptN(x.d)}`);
-    else { if (p.p !== x.p) ch.push(`${posN(p.p)} ← ${posN(x.p)}`); if (p.d !== x.d) ch.push(`بەش: ${deptN(p.d)} ← ${deptN(x.d)}`); if ((p.sup || '') !== (x.sup || '')) ch.push(`سەرپەرشتیار: ${nameOf(p.sup)} ← ${nameOf(x.sup)}`); if (p.sh !== x.sh) ch.push(`دەوام: ${C.shiftOf(Z.set, p.sh).n} ← ${C.shiftOf(Z.set, x.sh).n}`); if (+p.ld !== +x.ld || +p.dh !== +x.dh) ch.push(`مۆڵەت ${p.ld}/${p.dh}ک ← ${x.ld}/${x.dh}ک`); if (!!p.oc !== !!x.oc) ch.push(x.oc ? 'بەپێی پێویست' : 'دەوامی ڕێک'); }
+    const p = h[i - 1] && !h[i - 1].off ? h[i - 1] : null, ch = p ? asgDiff(p, x) : [`دەستپێکردن: ${posN(x.p)} · ${deptN(x.d)}`];
     return `<li>${esc(ch.join(' · ') || 'گەڕانەوە بۆ کار')}<br><small>لە ${fmtD(x.f)}${x.by ? '' : ''}</small></li>`;
   }).reverse().join('')}</ul>`;
 }
@@ -389,8 +401,15 @@ function openEmp(id) {
   if (!isOwn()) { openView('emp:' + id, e.n, info + '<h4>مێژووی پۆست</h4>' + empHistHTML(e) + extra); return; }
   const foot = `<button class="btn pri" data-a="empSave:${esc(id)}">پاشەکەوتکردن</button>${cur ? `<button class="btn warn" data-a="empEnd:${esc(id)}">کۆتایی خزمەت</button>` : `<button class="btn" data-a="empBack:${esc(id)}">دامەزراندنەوە</button>`}${!u && e.em ? `<button class="btn" data-a="invite:${esc(id)}">ناردنی بەستەری چوونەژوورەوە</button>` : ''}<button class="btn" data-a="empFile:${esc(id)}">فایلی تەواو</button><button class="btn" data-close>داخستن</button>`;
   openForm('emp:' + id, e.n, info + empFormHTML(e, false) + '<h4>مێژووی پۆست</h4>' + empHistHTML(e) + extra, foot);
+  wireEmpForm();
   const f = $('#sEmpF'); const watchA = () => { const a2 = C.asg(e, today()) || {}; const ch = ['eD', 'eP', 'eSup', 'eSh', 'eLd', 'eDh'].some(k => String($('#' + k).value) !== String({eD: a2.d, eP: a2.p, eSup: a2.sup || '', eSh: a2.sh, eLd: a2.ld, eDh: a2.dh}[k])) || $('#eOc').checked !== !!a2.oc; $('#eFromW').hidden = !ch; };
   f.addEventListener('input', watchA); f.addEventListener('change', watchA);
+}
+function wireEmpForm() {
+  const p = $('#eP'), cb = $('#eRole'), h = $('#eRoleH'); if (!p || !cb) return;
+  const was = cb.checked;
+  const fix = () => { const s = p.value === 'super'; cb.checked = s || (cb.disabled ? was : cb.checked); cb.disabled = s; if (h) h.hidden = !s; };
+  p.addEventListener('change', fix); fix();
 }
 function readEmpForm() {
   const v = id => $('#' + id).value.trim();
@@ -406,7 +425,9 @@ async function saveEmp(id) {
   if (!e) return;
   const nid = id || 'e' + rid(8);
   if (f.a.sup === nid) f.a.sup = '';
-  const out = Object.assign(e, {n: f.n, nl: f.nl, ph: f.ph, em: f.em, hire: f.hire, svc: f.svc, cend: f.cend, skills: f.skills, role: f.role});
+  /* the supervisor position makes the person a supervisor; the account (what the rules check) follows the same switch */
+  const role = f.role === 'sup' || f.a.p === 'super' ? 'sup' : 'emp', wasSup = !isNew && E(id).role === 'sup';
+  const out = Object.assign(e, {n: f.n, nl: f.nl, ph: f.ph, em: f.em, hire: f.hire, svc: f.svc, cend: f.cend, skills: f.skills, role});
   e.hist = e.hist || [];
   if (isNew) { const st = $('#eStart').value || today(); e.hist = [Object.assign({f: st}, f.a)]; e.on = true; e.log = [logLine('زیادکرا', posN(f.a.p))]; e.at = isoNow(); }
   else {
@@ -418,15 +439,22 @@ async function saveEmp(id) {
       if (last && last.f === from && !last.off) Object.assign(last, f.a);
       else if (last && from < last.f) { toast('بەرواری گۆڕانکاری دەبێت دوای دوایین گۆڕانکاری بێت (' + fmtD(last.f) + ')', true); return; }
       else e.hist.push(Object.assign({f: from}, f.a));
-      e.log = [...(e.log || []), logLine('پۆست گۆڕدرا', `${posN(cur.p)} ← ${posN(f.a.p)} لە ${fmtD(from)}`)].slice(-80);
+      e.log = [...(e.log || []), logLine(cur.p !== f.a.p ? 'پۆست گۆڕدرا' : 'گۆڕانکاری لە کار', `${asgDiff(cur, f.a).join(' · ')} لە ${fmtD(from)}`)].slice(-80);
     }
+    if (wasSup !== (role === 'sup')) e.log = [...(e.log || []), logLine(role === 'sup' ? 'کرا بە سەرپەرشتیار' : 'لە سەرپەرشتیاری لابرا', '')].slice(-80);
   }
+  const ua = isNew ? null : userOfEmp(nid), acc = ua && ua[1].role !== 'exec' && ua[1].role !== role ? ua : null;
   try {
-    await put('emp/' + nid, out);
+    const b = batch().set('emp/' + nid, out);
+    if (acc) b.update('users/' + acc[0], {role});
+    await b.commit();
     Z.emps.set(nid, Object.assign(clone(out), {id: nid}));
+    if (acc) Z.users.set(acc[0], Object.assign({}, acc[1], {role}));
     await syncAll();
   } catch (er) { return; }
-  toast(isNew ? `${f.n} زیادکرا` : 'پاشەکەوت کرا');
+  const left = wasSup && role === 'emp' ? people().filter(x => (A(x.id) || {}).sup === nid).length : 0;
+  if (left) toast(`پاشەکەوت کرا. ئاگاداربە: ${f.n} هێشتا سەرپەرشتیاری ${left} کەسە؛ سەرپەرشتیاری نوێیان بۆ دیاری بکە.`, true);
+  else toast(isNew ? `${f.n} زیادکرا` : role === 'sup' && !wasSup ? `${f.n} کرا بە سەرپەرشتیار` : 'پاشەکەوت کرا');
   closeDr(); paint(true);
 }
 /* the directory of names everyone can read, the team lists the rules check, and the deputies */
@@ -439,11 +467,13 @@ async function syncAll() {
   for (const [uid, u] of Z.users) {
     if (!u.emp) { if ((u.team || []).length || (u.dteam || []).length) b.update('users/' + uid, {team: [], dteam: []}); continue; }
     const e = E(u.emp), on = !!(e && C.asg(e, t)) && u.on !== false;
-    const tm = u.role === 'sup' ? people().filter(x => (A(x.id) || {}).sup === u.emp).map(x => x.id).sort() : [];
+    const want = u.role === 'exec' || !e ? u.role : e.role === 'sup' ? 'sup' : 'emp';
+    const tm = want === 'sup' ? people().filter(x => (A(x.id) || {}).sup === u.emp).map(x => x.id).sort() : [];
     let dteam = [], df = null, dt = null;
     for (const s of people()) { if (s.dep === u.emp && s.away && s.away.f && s.away.t && C.dayStart(C.addDays(s.away.t, 1)) > now) { dteam.push(...people().filter(x => (A(x.id) || {}).sup === s.id && x.id !== u.emp).map(x => x.id)); df = C.dayStart(s.away.f); dt = C.dayStart(C.addDays(s.away.t, 1)); } }
     dteam = [...new Set(dteam)].sort();
     const ch = {};
+    if (u.role !== want) ch.role = want;
     if (JSON.stringify(u.team || []) !== JSON.stringify(tm)) ch.team = tm;
     if (JSON.stringify(u.dteam || []) !== JSON.stringify(dteam)) ch.dteam = dteam;
     if ((u.df || null) !== df) ch.df = df == null ? null : TSAT(df);
@@ -456,6 +486,7 @@ async function syncAll() {
 function openNewEmp() {
   if (!guardOwner()) return;
   openForm('empnew', 'کارمەندی نوێ', empFormHTML({}, true), '<button class="btn pri" data-a="empSave:">زیادکردن</button><button class="btn" data-close>پاشگەزبوونەوە</button>');
+  wireEmpForm();
 }
 async function endService(id) {
   if (!guardOwner()) return;
@@ -510,8 +541,9 @@ function accFormHTML(uid, u, p) {
   const free = people().filter(e => !userOfEmp(e.id) || (u && u.emp === e.id));
   const guess = !u && p ? free.find(e => norm(e.n) && norm(p.name || '').includes(norm(e.n))) : null;
   const sel = u ? u.emp || '' : guess ? guess.id : '';
+  const r0 = u ? u.role : sel && supE(sel) ? 'sup' : 'emp';
   return `<div class="infobox">${esc((u && u.n) || (p && p.name) || '')} · <span dir="ltr">${esc((u && u.em) || (p && p.email) || '')}</span></div>
-    <div class="fld"><label for="aRole">دەسەڵات لە بەشی کارمەندان</label><select id="aRole">${opt('emp', 'کارمەند', !u || u.role === 'emp')}${opt('sup', 'سەرپەرشتیار', u && u.role === 'sup')}${opt('exec', 'بەڕێوەبەری جێبەجێکار (بینەر) — هەموو شتێک دەبینێت، هیچ ناگۆڕێت', u && u.role === 'exec')}</select></div>
+    <div class="fld"><label for="aRole">دەسەڵات لە بەشی کارمەندان</label><select id="aRole">${opt('emp', 'کارمەند', r0 === 'emp')}${opt('sup', 'سەرپەرشتیار', r0 === 'sup')}${opt('exec', 'بەڕێوەبەری جێبەجێکار (بینەر) — هەموو شتێک دەبینێت، هیچ ناگۆڕێت', r0 === 'exec')}</select></div>
     <div class="fld" id="aEmpW"><label for="aEmp">ئەم هەژمارە هی کام کارمەندە؟</label><select id="aEmp">${opt('', '— کارمەندێکی نوێ زیاد بکە —', !sel)}${free.map(e => opt(e.id, `${e.n} · ${posN((A(e.id) || {}).p)}`, e.id === sel)).join('')}</select><span class="hint" style="margin:0">ئەگەر ناوەکەی لە لیستدا نییە، «کارمەندێکی نوێ» هەڵبژێرە؛ دواتر زانیارییەکانی لە لیستی کارمەندان تەواو دەکەیت.</span></div>
     ${u ? `<label class="chk" style="margin:10px 0"><input type="checkbox" id="aOn"${u.on ? ' checked' : ''}> هەژمارەکە چالاکە</label>${u.dev ? '<button type="button" class="btn sm" data-a="devReset:' + esc(uid) + '">سڕینەوەی مۆبایلی تۆمارکراو</button><p class="hint">دوای سڕینەوە، یەکەم «هاتن» لە هەر مۆبایلێک ئەو مۆبایلە تۆمار دەکات.</p>' : ''}` : ''}`;
 }
@@ -521,6 +553,7 @@ function openAcc(uid, edit) {
   openForm('acc:' + uid, edit ? 'گۆڕینی هەژمار' : 'پەسەندکردنی هەژمار', accFormHTML(uid, u, p), `<button class="btn pri" data-a="accSave:${esc(uid)}">${edit ? 'پاشەکەوتکردن' : 'پەسەندکردن'}</button><button class="btn" data-close>پاشگەزبوونەوە</button>`);
   const sync = () => { $('#aEmpW').hidden = $('#aRole').value === 'exec'; }; sync();
   $('#aRole').addEventListener('change', sync);
+  $('#aEmp').addEventListener('change', () => { const r = $('#aRole'), id = $('#aEmp').value; if (r.value !== 'exec' && id) r.value = supE(id) ? 'sup' : 'emp'; });
 }
 async function saveAcc(uid) {
   if (!guardOwner()) return;
@@ -539,7 +572,7 @@ async function saveAcc(uid) {
   const doc = {emp, role, req: false, on: u ? $('#aOn').checked : true, n: (u && u.n) || p.name || '', em: (u && u.em) || (p.email || '').toLowerCase(), at: u ? u.at || isoNow() : isoNow(), by: Z.uid};
   if (!u) Object.assign(doc, {team: [], dteam: [], dev: ''});
   b.set('users/' + uid, doc, true);
-  try { await b.commit(); Z.users.set(uid, Object.assign({}, u || {}, doc)); if (emp && E(emp)) { const e = E(emp); e.uid = uid; if (role === 'sup') e.role = 'sup'; } await syncAll(); } catch (er) { return; }
+  try { await b.commit(); Z.users.set(uid, Object.assign({}, u || {}, doc)); if (emp && E(emp)) { const e = E(emp); e.uid = uid; e.role = role === 'sup' ? 'sup' : 'emp'; } await syncAll(); } catch (er) { return; }
   toast(u ? 'پاشەکەوت کرا' : 'هەژمارەکە پەسەند کرا'); closeDr(); paint(true);
 }
 async function accNo(uid) {
