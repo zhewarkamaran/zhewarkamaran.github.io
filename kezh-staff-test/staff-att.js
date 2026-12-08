@@ -25,10 +25,12 @@ function statusOf(i) {
 function flags(i) {
   const f = [];
   if (!i || i.code !== 'P') return f;
-  if (i.xIn) f.push(['⚠ هاتن لە دەرەوەی شوێن', 'w']);
-  if (i.xInNo) f.push(['هاتنی دەرەوە ڕەتکرایەوە', 'r']);
-  if (i.xOut) f.push(['⚠ ڕۆیشتن لە دەرەوەی شوێن', 'w']);
-  if (i.xOutNo) f.push(['ڕۆیشتنی دەرەوە ڕەتکرایەوە', 'r']);
+  if (i.xIn && i.locIn) f.push(['⚠ هاتن لە دەرەوەی شوێن', 'w']);
+  if (i.offIn && !i.xInNo) f.push(['هاتن بێ ئینتەرنێت تۆمارکرا · کاتی مۆبایل', i.xIn ? 'w' : '']);
+  if (i.xInNo) f.push([i.locIn ? 'هاتنی دەرەوە ڕەتکرایەوە' : 'کاتی مۆبایلی هاتن ڕەتکرایەوە · کاتی گەیشتن دەژمێردرێت', 'r']);
+  if (i.xOut && i.locOut) f.push(['⚠ ڕۆیشتن لە دەرەوەی شوێن', 'w']);
+  if (i.offOut && !i.xOutNo) f.push(['ڕۆیشتن بێ ئینتەرنێت تۆمارکرا · کاتی مۆبایل', i.xOut ? 'w' : '']);
+  if (i.xOutNo) f.push([i.locOut ? 'ڕۆیشتنی دەرەوە ڕەتکرایەوە' : 'کاتی مۆبایلی ڕۆیشتن ڕەتکرایەوە · کاتی گەیشتن دەژمێردرێت', 'r']);
   if (i.forgot) f.push(['ڕۆیشتن تۆمار نەکراوە', 'r']);
   if (i.clock) f.push(['کاتی مۆبایل جیاوازە', 'w']);
   if (i.earlyU > 0) f.push([`${i.earlyU} خولەک زوو ڕۆیشت`, 'w']);
@@ -78,6 +80,7 @@ async function punch(kind, date) {
     w.catch(() => {});
     const t = C.bHM(Date.now());
     toast(`${kind === 'in' ? 'هاتنت' : 'ڕۆیشتنت'} تۆمار کرا · ${t}${navigator.onLine ? '' : ' · کە ئینتەرنێت گەڕایەوە دەنێردرێت'}`);
+    if (navigator.onLine === false && !asOwner && !rec.x && !rec.nogps) U.notify('sup', me, `${nameOf(me)} ${kind === 'in' ? 'هاتنی' : 'ڕۆیشتنی'} بێ ئینتەرنێت تۆمار کرد (کاتی مۆبایل ${t})؛ سەیری بکە`, {t: 'ئامادەبوون', link: '#s-att'});
     if ((rec.x || rec.nogps) && !asOwner) U.notify('sup', me, `${nameOf(me)} ${kind === 'in' ? 'هاتنی' : 'ڕۆیشتنی'} ${rec.x ? `لە ${rec.dist} مەتر دوور لە کارگەوە` : 'بێ شوێن (GPS)'} تۆمار کرد؛ پەسەندکردنی دەوێت`, {t: 'ئامادەبوون', link: '#s-att'});
     if (rec.x) setTimeout(() => toast(`⚠ ${rec.dist} مەتر دووریت لە کارگە؛ سەرپەرشتیار پەسەندی دەکات`, true), 2700);
     else if (rec.nogps) setTimeout(() => toast('⚠ شوێنەکەت نەدۆزرایەوە؛ سەرپەرشتیار پەسەندی دەکات', true), 2700);
@@ -120,8 +123,8 @@ function cardHTML(id, d) {
   const can = Z.viewAs ? Z.role === 'owner' : leads(id);
   const act = [];
   if (can && i) {
-    if (i.xIn) act.push(`<button class="btn sm pri" data-a="okx:ci:${id}:${d}:1">قبووڵکردنی هاتن</button><button class="btn sm" data-a="okx:ci:${id}:${d}:0">ڕەتکردنەوە</button>`);
-    if (i.xOut) act.push(`<button class="btn sm pri" data-a="okx:co:${id}:${d}:1">قبووڵکردنی ڕۆیشتن</button><button class="btn sm" data-a="okx:co:${id}:${d}:0">ڕەتکردنەوە</button>`);
+    if (i.xIn) act.push(`<button class="btn sm pri" data-a="okx:ci:${id}:${d}:1">${i.locIn ? 'قبووڵکردنی هاتن' : 'قبووڵکردنی کاتی مۆبایل'}</button><button class="btn sm" data-a="okx:ci:${id}:${d}:0">ڕەتکردنەوە</button>`);
+    if (i.xOut) act.push(`<button class="btn sm pri" data-a="okx:co:${id}:${d}:1">${i.locOut ? 'قبووڵکردنی ڕۆیشتن' : 'قبووڵکردنی کاتی مۆبایل'}</button><button class="btn sm" data-a="okx:co:${id}:${d}:0">ڕەتکردنەوە</button>`);
     if (i.forgot) act.push(`<button class="btn sm pri" data-a="setTime:co:${id}:${d}">نووسینی کاتی ڕۆیشتن</button>`);
     if ((i.code === 'A' || i.code === 'W' || (i.code === '' && d <= today() && i.a)) && d <= today()) act.push(`<button class="btn sm" data-a="setTime:ci:${id}:${d}">تۆمارکردنی هاتن</button>`);
     if (i.code === 'P' && i.tout == null && !i.forgot && d === today()) act.push(`<button class="btn sm" data-a="setTime:co:${id}:${d}">تۆمارکردنی ڕۆیشتن</button>`);
@@ -184,7 +187,7 @@ function viewAtt() {
   if (r === 'emp') return myAttHTML();
   const ids = isBoss() ? people().map(e => e.id) : team();
   const t = curTab('att', 'day');
-  let h = `<div class="shead"><h2>${isSup() ? 'تیمەکەم' : 'ئامادەبوون'}</h2>${t === 'day' ? `<div class="tools"><button class="btn" data-a="repGo:daily">چاپ / PDF</button><button class="btn" data-a="attWa">کۆپی بۆ واتسئاپ</button></div>` : t === 'month' ? '<div class="tools"><button class="btn" data-a="repGo:month">چاپ / Excel</button></div>' : ''}</div>`;
+  let h = `<div class="shead"><h2>${isSup() ? 'تیمەکەم' : 'ئامادەبوون'}</h2>${t === 'day' ? `<div class="tools"><button class="btn" data-a="repGo:daily">چاپ / PDF</button><button class="btn" data-a="attWa">کۆپی بۆ واتسئاپ</button></div>` : t === 'month' ? `<div class="tools">${isOwn() && (!Z.viewAs || Z.env === 'test') ? '<button class="btn pri" data-a="bulkAtt">پڕکردنەوەی ڕۆژانی پێشوو</button>' : ''}<button class="btn" data-a="repGo:month">چاپ / Excel</button></div>` : ''}</div>`;
   h += tabs('att', [['day', 'ڕۆژانە'], ['month', 'مانگانە'], ...(isBoss() ? [['fixes', 'گۆڕانکارییەکان']] : []), ...(ME() ? [['mine', 'ئامادەبوونی خۆم']] : [])]);
   if (t === 'day') {
     const d = dayOf('att'); needMonth(d.slice(0, 7));
@@ -232,8 +235,9 @@ function openDay(id, d) {
   if (!i) return;
   const can = Z.viewAs ? Z.role === 'owner' : leads(id);
   const src = x => !x ? '' : x.sv ? 'سەرپەرشتیار تۆماری کرد' : x.nogps ? 'بێ شوێن (GPS نەدۆزرایەوە)' : x.dist != null ? `${x.dist} مەتر لە کارگە (±${x.acc || '?'})${x.x ? ' · دەرەوەی بازنە' : ''}` : 'مۆبایل';
+  const late = x => C.delayed(x) ? ` · بێ ئینتەرنێت: کاتی مۆبایل ${C.bHM(x.c)}، گەیشتە سێرڤەر ${C.bHM(x.t)}` : '';
   let body = kv([['ڕۆژ', `${C.DAYS[C.dow(d)]} ${fmtD(d)}`], ['دەوام', esc(shN((i.a || {}).sh))], ['دۆخ', pill(s.t, s.c)],
-    ['هاتن', i.code === 'P' ? `${hm(i.tin)}<br><small>${esc(src(att && att.ci))}</small>` : '–'], ['ڕۆیشتن', i.code === 'P' && i.tout != null ? `${hm(i.tout)}<br><small>${esc(src(att && att.co))}</small>` : '–'],
+    ['هاتن', i.code === 'P' ? `${hm(i.tin)}<br><small>${esc(src(att && att.ci) + late(att && att.ci))}</small>` : '–'], ['ڕۆیشتن', i.code === 'P' && i.tout != null ? `${hm(i.tout)}<br><small>${esc(src(att && att.co) + late(att && att.co))}</small>` : '–'],
     ['کۆی کار', i.worked != null ? LTR(C.hmTxt(i.worked)) : '–'], ['زیادە/کەم', i.diff != null ? `${LTR(C.hmTxt(i.diff, true))}${i.diff > 0 ? `<br><small>${i.otOk ? 'ئۆڤەرتایمی پەسەندکراو: ' + C.hmTxt(i.otOk) : 'وەک ئۆڤەرتایم پەسەند نەکراوە'}</small>` : ''}` : '–'],
     i.hourly ? ['مۆڵەتی کاتژمێری', LTR(C.hmTxt(i.hourly))] : null]);
   const fl = flags(i); if (fl.length) body += `<div class="chk2" style="margin:8px 0">${fl.map(([t, c]) => `<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>`;
@@ -281,6 +285,78 @@ async function editAttSave(id, d) {
   if (!Object.keys(ch).length) return toast('هیچ گۆڕانکارییەک نییە');
   if (!vi && !(i.tin != null)) return toast('کاتی هاتن بنووسە', true);
   try { await writeTimes(id, d, ch, why); toast('پاشەکەوت کرا'); closeDr(); } catch (e) {}
+}
+/* ---------- the owner fills past days at once: the days before the app, or days kept on the paper sheet.
+   Only days with no record are filled; rest days, official holidays and approved leaves are skipped. Every day can be
+   changed afterwards with «گۆڕینی کاتەکان» or removed with «سڕینەوەی تۆمار»; each one carries the reason in its log. */
+function bulkRange() {
+  const f = ($('#bfF') || {}).value, t = ($('#bfT') || {}).value, y = C.addDays(today(), -1);
+  if (!f || !t) return {err: 'بەرواری دەستپێک و کۆتایی بنووسە'};
+  if (f > t) return {err: 'بەرواری دەستپێک دەبێت پێش کۆتایی بێت'};
+  if (t > y) return {err: 'تەنها ڕۆژانی ڕابردوو پڕ دەکرێنەوە'};
+  const days = []; for (let d = f; d <= t && days.length < 62; d = C.addDays(d, 1)) days.push(d);
+  return {days, months: [...new Set(days.map(d => d.slice(0, 7)))]};
+}
+function bulkPlan() {
+  const r = bulkRange(); if (r.err) return r;
+  r.months.forEach(m => needMonth(m));
+  if (!r.months.every(m => monthReady(m))) return {wait: true};
+  const fixed = ($('#bfM') || {}).value === 'fx';
+  const fi = ($('#bfI') || {}).value, fo = ($('#bfO') || {}).value;
+  if (fixed && (!fi || !fo)) return {err: 'کاتی هاتن و ڕۆیشتن بنووسە'};
+  const ids = [...document.querySelectorAll('#bfBox .bfE:checked')].map(x => x.value);
+  const list = [], who = new Set();
+  for (const d of r.days) for (const id of ids) {
+    const i = infoOf(id, d); if (!i || !i.a || attOf(id, d)) continue;   // not in service yet, or a record exists
+    if (i.rest || i.code === 'L' || i.code === 'P') continue;             // rest day, holiday, approved leave
+    const sh = i.sh || C.shiftOf(Z.set, i.a.sh);
+    list.push([id, d, fixed ? fi : sh.s, fixed ? fo : sh.e]); who.add(id);
+  }
+  return {list, people: who.size, days: r.days.length};
+}
+function bfSum() {
+  const box = $('#bfSum'); if (!box) return;
+  const p = bulkPlan();
+  box.innerHTML = p.err ? `<span class="short-txt">${esc(p.err)}</span>` : p.wait ? 'تۆمارەکانی ئەو مانگە دەهێنرێن…'
+    : `${num(p.list.length)} ڕۆژی کار بۆ ${num(p.people)} کارمەند پڕ دەکرێتەوە.`;
+  return p;
+}
+function bulkForm() {
+  if (!isOwn()) return;
+  const y = C.addDays(today(), -1), st = (Z.set.leave && Z.set.leave.start) || today().slice(0, 8) + '01';
+  const from = st < y ? (st > C.addDays(y, -45) ? st : C.addDays(y, -30)) : y;
+  const ids = people().map(e => e.id);
+  openForm('attbulk', 'پڕکردنەوەی ڕۆژانی پێشوو', `<div id="bfBox">
+    <p class="hint">بۆ ئەو ڕۆژانەی پێش دەستپێکردنی ئەپەکە، یان ئەو ڕۆژانەی بە کاغەز تۆمار کراون. تەنها ڕۆژانی بێ تۆمار پڕ دەکرێنەوە؛ پشوو، پشووی فەرمی و مۆڵەتی پەسەندکراو تێپەڕ دەکرێن. دواتر هەر ڕۆژێک لە «وردەکاری» دەگۆڕدرێت یان دەسڕدرێتەوە.</p>
+    <div class="grid3"><div class="fld"><label for="bfF">لە بەروار</label><input type="date" id="bfF" value="${from}" max="${y}"></div><div class="fld"><label for="bfT">تا بەروار</label><input type="date" id="bfT" value="${y}" max="${y}"></div></div>
+    <div class="fld"><label for="bfM">کاتی هاتن و ڕۆیشتن</label><select id="bfM"><option value="sh">بەپێی دەوامی هەر کارمەندێک</option><option value="fx">هەمان کات بۆ هەمووان</option></select></div>
+    <div class="grid3" id="bfTimes" hidden><div class="fld"><label for="bfI">هاتن</label><input type="time" id="bfI" value="08:00"></div><div class="fld"><label for="bfO">ڕۆیشتن</label><input type="time" id="bfO" value="17:00"></div></div>
+    <div class="fld"><label>کارمەندان · <button type="button" class="btn sm" data-a="bfAll:1">هەمووی</button> <button type="button" class="btn sm" data-a="bfAll:0">هیچ</button></label>
+      <div class="bfgrid">${ids.map(id => `<label class="chk"><input type="checkbox" class="bfE" value="${id}" ${(A(id) || {}).oc ? '' : 'checked'}> ${esc(nameOf(id))}</label>`).join('')}</div></div>
+    <div class="fld"><label for="bfW">هۆکار (پێویستە)</label><input id="bfW" value="پێش دەستپێکردنی ئەپەکە · لە کاغەزی ئامادەبوون"></div>
+    <div class="infobox" id="bfSum">…</div></div>`,
+    '<button class="btn pri" data-a="bulkAttSave">پڕکردنەوە</button><button class="btn" data-close>داخستن</button>');
+  const box = $('#bfBox'); if (box) box.oninput = box.onchange = () => { const t = $('#bfTimes'); if (t) t.hidden = $('#bfM').value !== 'fx'; bfSum(); };
+  const tick = n => { const p = bfSum(); if (p && p.wait && n < 40 && $('#bfBox')) setTimeout(() => tick(n + 1), 500); };
+  tick(0);
+}
+async function bulkSave() {
+  const p = bulkPlan();
+  if (p.err) return toast(p.err, true);
+  if (p.wait) return toast('تۆمارەکانی ئەو مانگە هێشتا دەهێنرێن؛ کەمێکی تر', true);
+  if (!p.list.length) return toast('هیچ ڕۆژێکی بێ تۆمار نییە بۆ پڕکردنەوە');
+  const why = ($('#bfW').value || '').trim(); if (!why) return toast('هۆکارەکە بنووسە', true);
+  const ok = await ask('پڕکردنەوەی ڕۆژانی پێشوو', `<p>${num(p.list.length)} ڕۆژی کار بۆ ${num(p.people)} کارمەند دادەنرێت، بە کاتی هاتن و ڕۆیشتنەوە.</p><p class="hint">هۆکار: ${esc(why)}. دواتر هەر ڕۆژێک دەگۆڕدرێت یان دەسڕدرێتەوە.</p>`, 'پڕکردنەوە');
+  if (!ok) return;
+  const now = isoNow(); let n = 0;
+  try {
+    for (let k = 0; k < p.list.length; k += 25) {
+      await Promise.all(p.list.slice(k, k + 25).map(([id, d, s, e]) => put(`att/${id}_${d}`, {emp: id, date: d,
+        ci: {m: s, sv: true, by: Z.uid}, co: {m: e, sv: true, by: Z.uid},
+        fix: [{by: Z.uid, at: now, f: 'ci', o: null, v: s, why}, {by: Z.uid, at: now, f: 'co', o: null, v: e, why}]}).then(() => { n++; })));
+    }
+    toast(`${num(n)} ڕۆژ پڕ کرایەوە`); closeDr();
+  } catch (e) { toast(`${num(n)} ڕۆژ پڕ کرایەوە؛ ئەوانی تر نەکران`, true); }
 }
 async function okx(f, id, d, ok) {
   const k = f === 'ci' ? 'okCi' : 'okCo';
@@ -355,7 +431,10 @@ KZS.reg({
     okx: (f, id, d, ok) => okx(f, id, d, ok),
     otOk: (id, d) => otOk(id, d),
     attDel: (id, d) => attDel(id, d),
-    attWa: () => Z.K.copyText(waText())
+    attWa: () => Z.K.copyText(waText()),
+    bulkAtt: () => bulkForm(),
+    bulkAttSave: () => bulkSave(),
+    bfAll: v => { document.querySelectorAll('#bfBox .bfE').forEach(x => { x.checked = v === '1'; }); bfSum(); }
   }
 });
 /* sample attendance for the trial copy: mostly on time, some late, an absence, a forgotten check-out */

@@ -125,11 +125,21 @@ const isRest = (set, d) => (set.weekOff || []).includes(dow(d)) || isHol(set, d)
 const workDays = (f, t, set) => range(f, t).filter(d => !isRest(set, d));
 
 /* ---------- attendance of one person on one day ---------- */
+/* A punch made without internet reaches the server later. It keeps the time on the phone at the moment of the press
+   (c) instead of the time it arrived (t), and waits for a supervisor's look; refused, the arrival time counts.
+   Three minutes of delay or more marks it; past 18 hours the phone's time is not trusted. */
+const LATE_MS = 3 * 6e4, LATE_MAX = 18 * 3600e3;
+const delayed = x => !!(x && x.c != null && x.t != null && (x.m == null || x.m === '') && x.t - x.c > LATE_MS && x.t - x.c < LATE_MAX);
 function attTimes(a, date) {
   if (!a) return {tin: null, tout: null};
-  const t = (x, base) => { if (!x) return null; if (x.m != null && x.m !== '') { let m = toMin(x.m); if (base != null && m < base - 60) m += 1440; return m; } if (x.t != null) return (x.t - dayStart(date)) / 6e4; return null; };
-  const tin = t(a.ci, null);
-  return {tin, tout: t(a.co, tin)};
+  const t = (x, ok, base) => {
+    if (!x) return null;
+    if (x.m != null && x.m !== '') { let m = toMin(x.m); if (base != null && m < base - 60) m += 1440; return m; }
+    if (x.t != null) { const ms = delayed(x) && !(ok && ok.ok === false) ? x.c : x.t; return (ms - dayStart(date)) / 6e4; }
+    return null;
+  };
+  const tin = t(a.ci, a.okCi, null);
+  return {tin, tout: t(a.co, a.okCo, tin)};
 }
 /* leaves = approved requests of this person; returns the day-unit leave covering the date and hourly minutes */
 function leaveOn(leaves, date, set) {
@@ -152,10 +162,12 @@ function dayInfo({e, date, att, leaves, set, today, nowTs}) {
   if (hasIn) {
     const {tin, tout} = attTimes(att, date);
     out.code = 'P'; out.tin = tin; out.tout = tout;
-    out.xIn = !!((att.ci.x || att.ci.nogps) && !(att.okCi && att.okCi.ok != null)); out.xInNo = !!(att.okCi && att.okCi.ok === false);
-    out.xOut = !!(att.co && (att.co.x || att.co.nogps) && !(att.okCo && att.okCo.ok != null)); out.xOutNo = !!(att.okCo && att.okCo.ok === false);
+    out.locIn = !!(att.ci.x || att.ci.nogps); out.locOut = !!(att.co && (att.co.x || att.co.nogps));
+    out.offIn = delayed(att.ci); out.offOut = delayed(att.co);              // made without internet: the phone's time counts
+    out.xIn = !!((out.locIn || out.offIn) && !(att.okCi && att.okCi.ok != null)); out.xInNo = !!(att.okCi && att.okCi.ok === false);
+    out.xOut = !!((out.locOut || out.offOut) && !(att.okCo && att.okCo.ok != null)); out.xOutNo = !!(att.okCo && att.okCo.ok === false);
     out.sv = !!(att.ci.sv || (att.co && att.co.sv));
-    out.clock = !!(att.ci.c && att.ci.t && Math.abs(att.ci.c - att.ci.t) > 5 * 6e4 && (att.ci.m == null || att.ci.m === ''));
+    out.clock = !!(att.ci.c && att.ci.t && Math.abs(att.ci.c - att.ci.t) > 5 * 6e4 && !out.offIn && (att.ci.m == null || att.ci.m === ''));
     out.fixed = !!(att.fix && att.fix.length);
     const nowM = date === today ? bNowMin(date, nowTs) : Infinity;
     if (tout == null) out.forgot = nowM > en + (+set.forgotAfter || 0);
@@ -368,7 +380,7 @@ function distM(a, b) {
 
 const api = {OFF, pad, addDays, addMonths, dow, dayDiff, monthOf, nextMonth, monthDays, range, bDate, bHM, dayStart, bNowMin, toMin, minHM, sum, mean,
   MONTHS, DAYS, monthName, GRADES, grade, durTxt, hmTxt, DEF, fixSettings, asg, firstDay, shiftOf, shiftWork, isHol, isRest, workDays,
-  attTimes, leaveOn, dayInfo, dayTotals, punct, CODE, periodOf, accrualStart, monthlyCredit, accruals, balance, useEntries, reqMinutes, noticeWarn,
+  attTimes, delayed, leaveOn, dayInfo, dayTotals, punct, CODE, periodOf, accrualStart, monthlyCredit, accruals, balance, useEntries, reqMinutes, noticeWarn,
   verAt, critsAt, wsum, dayScore, monthEval, distM, TPL_SEED, SCALE, seedTemplates};
 root.KZC = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

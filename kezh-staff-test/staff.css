@@ -141,3 +141,5 @@
 .rvbar .btn:hover{border-color:var(--cr)}
 #repView[hidden]{display:none!important}
 .datenav .daylbl.mlbl{font-size:18px;width:auto;margin-inline:4px;white-space:nowrap}
+
+.bfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;max-height:280px;overflow:auto;padding:4px 0}
