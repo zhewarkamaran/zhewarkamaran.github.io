@@ -17,6 +17,7 @@
 .sbody h2:first-child{margin-top:0}
 .shead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .shead h2{margin:0}
+.shead>.tools,.row-bar>.tools{flex:0 0 auto;max-width:100%}   /* on a phone the buttons go under the title instead of being squeezed */
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
 .kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}

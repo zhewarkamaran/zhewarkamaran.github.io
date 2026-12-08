@@ -29,12 +29,12 @@ function localDb() {
     set: async (v, o) => { data[p] = o && o.merge ? merge(data[p], clone(v)) : clone(v); persist(); },
     update: async v => { const o = clone(data[p] || {}); for (const [k, x] of Object.entries(clone(v))) { const ks = k.split('.'); let t = o; while (ks.length > 1) { const kk = ks.shift(); t[kk] = t[kk] && typeof t[kk] === 'object' ? t[kk] : {}; t = t[kk]; } t[ks[0]] = x; } data[p] = o; persist(); },
     delete: async () => { delete data[p]; persist(); },
-    onSnapshot: next => { const f = () => next(snap(p)); subs.add(f); setTimeout(f); return () => subs.delete(f); }});
+    onSnapshot: (o, n) => { const next = typeof o === 'function' ? o : n; const f = () => next(snap(p)); subs.add(f); setTimeout(f); return () => subs.delete(f); }});
   const cmp = {'==': (a, b) => a === b, '!=': (a, b) => a !== b, '>=': (a, b) => a >= b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '<': (a, b) => a < b, 'in': (a, b) => b.includes(a), 'array-contains': (a, b) => (a || []).includes(b)};
   const query = (col, fl = []) => {
     const run = () => { const n = col.split('/').length + 1; const docs = Object.keys(data).filter(p => p.startsWith(col + '/') && p.split('/').length === n).map(snap).filter(d => fl.every(([f, op, v]) => cmp[op](d.data()[f], v))); return {docs, size: docs.length, empty: !docs.length, metadata: {fromCache: false}, docChanges: () => []}; };
     return {where: (f, op, v) => query(col, [...fl, [f, op, v]]), orderBy() { return this; }, limit() { return this; }, get: async () => run(),
-      onSnapshot: next => { const f = () => next(run()); subs.add(f); setTimeout(f); return () => subs.delete(f); }};
+      onSnapshot: (o, n) => { const next = typeof o === 'function' ? o : n; const f = () => next(run()); subs.add(f); setTimeout(f); return () => subs.delete(f); }};   // like Firestore: (options, next) or (next)
   };
   const batch = () => { const ops = []; return {set: (r, v, o) => ops.push(() => r.set(v, o)), update: (r, v) => ops.push(() => r.update(v)), delete: r => ops.push(() => r.delete()), commit: async () => { for (const f of ops) await f(); }}; };
   const runTransaction = async fn => fn({get: r => r.get(), set: (r, v, o) => r.set(v, o), update: (r, v) => r.update(v), delete: r => r.delete()});
