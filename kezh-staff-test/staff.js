@@ -43,11 +43,13 @@ function team() {
   if ((u.dteam || []).length && deputyNow(u)) t.push(...u.dteam);
   return [...new Set(t)].filter(x => x && x !== ME());
 }
-const leads = id => isOwn() || team().includes(id);
+/* بینەر (exec) can have people under him only to evaluate them: their attendance and requests stay with the factory manager */
+const leads = id => isOwn() || (R() !== 'exec' && team().includes(id));
+const rates = id => leads(id) || (R() === 'exec' && team().includes(id));
 
 /* ---------- people helpers ---------- */
 const E = id => Z.emps.get(id) || null;
-const nameOf = id => { if (!id) return '—'; const e = E(id); if (e) return e.n; const d = Z.dir[id]; return d ? d.n : '—'; };
+const nameOf = id => { if (!id) return '—'; if (id === 'exec') return 'بینەر'; const e = E(id); if (e) return e.n; const d = Z.dir[id]; return d ? d.n : '—'; };
 const A = (id, date = today()) => C.asg(E(id), date);
 const deptN = id => (Z.set.depts.find(d => d.id === id) || {}).n || '—';
 const posN = id => (Z.set.pos.find(p => p.id === id) || {}).n || (Z.tpls[id] && Z.tpls[id].n) || '—';
@@ -73,6 +75,7 @@ async function upd(p, v) { try { await dref(p).update(v); } catch (e) { Z.K.dbEr
    to: 'own' (factory manager) · 'sup' (the person's supervisor) · 'emp' (the person) · 'exec' (بینەر) · 'all' · 'uid:<id>' */
 function notify(to, emp, txt, o = {}) {
   if (!Z.K || Z.viewAs) return;
+  if (to === 'sup' && emp && (A(emp) || {}).sup === 'exec') to = 'own';
   const d = {to, emp: emp || '', txt: String(txt || '').slice(0, 300), at: TS(), by: Z.uid, sent: false};
   if (o.t) d.t = o.t; if (o.link) d.link = o.link;
   cref('notify').add(d).then(() => { if (Z.K.ping) Z.K.ping(); }).catch(() => {});
@@ -354,7 +357,7 @@ function empFormHTML(e, isNew) {
     <h4>پۆست و دەوام</h4>
     <div class="grid3"><div class="fld"><label for="eD">بەش</label><select id="eD">${Z.set.depts.map(d => opt(d.id, d.n, d.id === a.d)).join('')}</select></div>
     <div class="fld"><label for="eP">پۆست</label><select id="eP">${Z.set.pos.map(p => opt(p.id, p.n, p.id === a.p)).join('')}</select></div>
-    <div class="fld"><label for="eSup">سەرپەرشتیار</label><select id="eSup">${opt('', 'هیچ (بەڕێوەبەری کارگە)', !a.sup)}${sups.map(s => opt(s.id, s.n, s.id === a.sup)).join('')}</select></div>
+    <div class="fld"><label for="eSup">سەرپەرشتیار</label><select id="eSup">${opt('', 'هیچ (بەڕێوەبەری کارگە)', !a.sup)}${opt('exec', 'بینەر (بەڕێوەبەری جێبەجێکار)', a.sup === 'exec')}${sups.map(s => opt(s.id, s.n, s.id === a.sup)).join('')}</select></div>
     <div class="fld"><label for="eSh">دەوام</label><select id="eSh">${Z.set.shifts.map(s => opt(s.id, `${s.n} ${LTR(s.s + '–' + s.e)}`, s.id === a.sh)).join('')}</select></div>
     <div class="fld"><label for="eLd">ڕۆژی مۆڵەت لە ساڵێکدا</label><input id="eLd" inputmode="decimal" value="${esc(a.ld ?? 20)}"><span class="hint" style="margin:0">دەوامی تەواو 20، نیو دەوام 10</span></div>
     <div class="fld"><label for="eDh">درێژی ڕۆژی کار (کاتژمێر)</label><input id="eDh" inputmode="decimal" value="${esc(a.dh ?? 8)}"></div></div>
@@ -465,7 +468,13 @@ async function syncAll() {
   for (const e of Z.emps.values()) { const a = C.asg(e, t) || C.asg(e, lastDay(e)) || {}; dir[e.id] = {n: e.n, nl: e.nl || '', d: a.d || '', p: a.p || '', sup: a.sup || '', on: !!C.asg(e, t), oc: !!a.oc}; }
   if (JSON.stringify(dir) !== JSON.stringify(Z.dir)) b.set('meta/dir', {e: dir});
   for (const [uid, u] of Z.users) {
-    if (!u.emp) { if ((u.team || []).length || (u.dteam || []).length) b.update('users/' + uid, {team: [], dteam: []}); continue; }
+    if (!u.emp) {
+      const tm = u.role === 'exec' ? people().filter(x => (A(x.id) || {}).sup === 'exec').map(x => x.id).sort() : [], ch = {};
+      if (JSON.stringify(u.team || []) !== JSON.stringify(tm)) ch.team = tm;
+      if ((u.dteam || []).length) ch.dteam = [];
+      if (Object.keys(ch).length) b.update('users/' + uid, ch);
+      continue;
+    }
     const e = E(u.emp), on = !!(e && C.asg(e, t)) && u.on !== false;
     const want = u.role === 'exec' || !e ? u.role : e.role === 'sup' ? 'sup' : 'emp';
     const tm = want === 'sup' ? people().filter(x => (A(x.id) || {}).sup === u.emp).map(x => x.id).sort() : [];
@@ -873,7 +882,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'sViewAs') {
     const [r, id] = e.target.value.split(':');
     if (r === 'owner') Z.viewAs = null;
-    else Z.viewAs = {role: r, emp: id || '', team: r === 'sup' ? people().filter(x => (A(x.id) || {}).sup === id).map(x => x.id) : []};
+    else Z.viewAs = {role: r, emp: id || '', team: r === 'sup' ? people().filter(x => (A(x.id) || {}).sup === id).map(x => x.id) : r === 'exec' ? people().filter(x => (A(x.id) || {}).sup === 'exec').map(x => x.id) : []};
     Z.view = 'home'; return paint(true);
   }
   const dy = e.target.closest('[data-day]'); if (dy && e.target.value) { Z.dayv[dy.dataset.day] = e.target.value; needMonth(e.target.value.slice(0, 7)); return paint(true); }
@@ -953,7 +962,7 @@ function reg(m) {
   }
 }
 window.KZS = {watch, start, stop, show, hide, reg, MOD, Z, C,
-  U: {$, $$, esc, rid, clone, fmtD, fmtDs, today, num, norm, conv, R, ME, isOwn, isBoss, isSup, team, leads, E, nameOf, A, deptN, posN, shN, people, byName, supOf, userOfEmp, visibleIds,
+  U: {$, $$, esc, rid, clone, fmtD, fmtDs, today, num, norm, conv, R, ME, isOwn, isBoss, isSup, team, leads, rates, E, nameOf, A, deptN, posN, shN, people, byName, supOf, userOfEmp, visibleIds,
     LTR, labelStacks, P, dref, cref, TS, TSAT, isoNow, put, upd, del, batch, needMonth, attOf, evalOf, monthReady, leavesOf, ledgerOf, infoOf, balOf, live,
     paint, setView, pill, kv, empty, tabs, curTab, opt, empSelect, monthNav, dayNav, monOf, dayOf, localDevice, openForm, openView, drawerKey, closeDr, toast, ask, guardOwner, logLine, alertsHTML, syncAll, ROLE_N, DAY_S, ACT, openEmp, supervisors, lastDay, notify}};
 })();

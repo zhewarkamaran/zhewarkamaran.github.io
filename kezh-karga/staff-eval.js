@@ -5,7 +5,7 @@
 (function () {
 'use strict';
 const {Z, C, U} = window.KZS;
-const {$, $$, esc, rid, clone, fmtD, today, num, norm, E, nameOf, A, deptN, posN, people, isOwn, isBoss, isSup, R, ME, team, leads,
+const {$, $$, esc, rid, clone, fmtD, today, num, norm, E, nameOf, A, deptN, posN, people, isOwn, isBoss, isSup, R, ME, team, leads, rates,
   put, upd, batch, TS, TSAT, isoNow, attOf, evalOf, infoOf, needMonth, monthReady, pill, kv, empty, tabs, curTab, opt, monthNav, dayNav, monOf, dayOf,
   openForm, openView, closeDr, toast, ask, LTR, cref, dref, paint, logLine, supervisors} = U;
 
@@ -19,7 +19,7 @@ const isLocked = d => Date.now() >= lockAt(d);
 const evaluees = () => {
   if (isOwn() && !Z.viewAs) return people().filter(e => !(A(e.id) || {}).sup).map(e => e.id);
   if (Z.viewAs && Z.viewAs.role === 'sup') return team();
-  if (isSup()) return team();
+  if (isSup() || R() === 'exec') return team();
   return [];
 };
 const critsFor = (id, d) => { const a = A(id, d) || {}; return Object.assign(C.critsAt(Z.tpls, a.p, d), {p: a.p}); };
@@ -116,8 +116,8 @@ function todayHTML() {
 function statusHTML() {
   const d = dayOf('evs'); needMonth(d.slice(0, 7));
   let h = `<div class="row-bar">${dayNav('evs', d)}</div><p class="hint">کێ هەڵسەنگاندنی ڕۆژانەی تیمەکەی تەواو کردووە. هەر کارتێک بکەرەوە بۆ بینین یان گۆڕینی نمرەکان.</p>`;
-  const groups = [...supervisors().map(s => ({who: s.id, n: s.n, ids: people(d).filter(x => (C.asg(x, d) || {}).sup === s.id).map(x => x.id)})), {who: '', n: 'بەڕێوەبەری کارگە (خۆت)', ids: people(d).filter(x => !(C.asg(x, d) || {}).sup).map(x => x.id)}];
-  for (const g of groups) {
+  const groups = [...supervisors().map(s => ({who: s.id, n: s.n, ids: people(d).filter(x => (C.asg(x, d) || {}).sup === s.id).map(x => x.id)})), {who: 'exec', n: 'بینەر (بەڕێوەبەری جێبەجێکار)', ids: people(d).filter(x => (C.asg(x, d) || {}).sup === 'exec').map(x => x.id)}, {who: '', n: 'بەڕێوەبەری کارگە (خۆت)', ids: people(d).filter(x => !(C.asg(x, d) || {}).sup).map(x => x.id)}];
+  for (const g of groups.filter(g => g.who !== 'exec' || g.ids.length)) {
     const pres = g.ids.filter(id => (infoOf(id, d) || {}).code === 'P'), done = pres.filter(id => evalOf(id, d)), miss = pres.filter(id => !evalOf(id, d));
     h += `<div class="box"><div class="row-bar"><h3 style="margin:0">${esc(g.n)}</h3>${pres.length ? (miss.length ? `<span class="tag w">${done.length} لە ${pres.length}</span>` : '<span class="tag g">✓ تەواو</span>') : '<span class="tag">کەس ئامادە نەبوو</span>'}</div>${pres.length ? `<div class="chk2" style="margin-top:8px">${pres.map(id => { const s = evalScore(id, d); return `<button class="cf" data-a="evOpen:${id}:${d}">${esc(nameOf(id))} ${evalOf(id, d) ? `<b class="score" style="font-size:14px">${fmt1(s)}</b>` : '<span class="short-txt">✗</span>'}</button>`; }).join('')}</div>` : ''}</div>`;
   }
@@ -218,7 +218,7 @@ async function mresReply(m, id) {
 function openEval(id, d) {
   needMonth(d.slice(0, 7));
   const owner = Z.role === 'owner' && !Z.viewAs;
-  const canEdit = owner || (!Z.viewAs && leads(id) && !isLocked(d));
+  const canEdit = owner || (!Z.viewAs && rates(id) && !isLocked(d));
   const ev = evalOf(id, d);
   let body = cardHTML(id, d, !canEdit);
   if (ev) body += `<p class="hint">هەڵسەنگێنەر: ${esc(whoName(ev.by))}${ev.up ? ' · ' + fmtD(ev.up.slice(0, 10)) + ' ' + LTR(new Date(ev.up).toLocaleTimeString('en-GB', {timeZone: 'Asia/Baghdad', hour: '2-digit', minute: '2-digit'})) : ''}</p>`;
@@ -247,9 +247,10 @@ function viewEval() {
   if (r === 'emp') return myEvalHTML(false);
   const owner = Z.role === 'owner';
   const ids = isBoss() ? people().map(e => e.id) : team();
-  const t = curTab('eval', r === 'exec' ? 'status' : 'today');
+  const rater = r !== 'exec' || team().length > 0;   // بینەر evaluates only when someone is under him
+  const t = curTab('eval', rater ? 'today' : 'status');
   let h = `<div class="shead"><h2>هەڵسەنگاندن</h2>${owner && !Z.viewAs ? '<div class="tools"><button class="btn" data-a="go:set:tpl">پێوەرەکان</button></div>' : ''}</div>`;
-  h += tabs('eval', [...(r !== 'exec' ? [['today', 'هەڵسەنگاندنی ئەمڕۆ', evalBadge() || '']] : []), ...(isBoss() ? [['status', 'دۆخی ئەمڕۆ']] : []), ['grid', 'خشتەی مانگ'], ['res', 'ئەنجامی مانگانە'], ...(ME() ? [['mine', 'هی خۆم']] : [])]);
+  h += tabs('eval', [...(rater ? [['today', 'هەڵسەنگاندنی ئەمڕۆ', evalBadge() || '']] : []), ...(isBoss() ? [['status', 'دۆخی ئەمڕۆ']] : []), ['grid', 'خشتەی مانگ'], ['res', 'ئەنجامی مانگانە'], ...(ME() ? [['mine', 'هی خۆم']] : [])]);
   if (t === 'today') h += todayHTML();
   else if (t === 'status') h += statusHTML();
   else if (t === 'grid') { const m = monOf('evg'); h += `<div class="row-bar">${monthNav('evg', m)}</div>` + gridHTML(ids, m); }
@@ -263,14 +264,14 @@ function teamResultsHTML(ids) {
   return `<div class="row-bar">${monthNav('evr', m)}</div><p class="hint">پێشبینی بەپێی هەڵسەنگاندنەکانی ئێستا. ئەنجامی فەرمی دوای پەسەندکردنی بەڕێوەبەری کارگە بڵاو دەکرێتەوە.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>کارمەند</th><th>نمرە (پێشبینی)</th><th>پلە</th><th>فەرمی</th></tr></thead><tbody>${L.map(x => `<tr><td>${esc(nameOf(x.id))}</td><td class="n">${fmt1(x.live.score)}</td><td>${grTag(x.live.score)}</td><td>${x.s ? `${fmt1(x.s.score)} ${grTag(x.s.score)}` : '–'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function evalBadge() {
-  if (R() === 'emp' || Z.role === 'exec') return 0;
+  if (R() === 'emp' || (R() === 'exec' && !team().length)) return 0;
   const d = today(); if (!monthReady(d.slice(0, 7))) return 0;
   return evaluees().filter(id => (infoOf(id, d) || {}).code === 'P' && !evalOf(id, d)).length;
 }
 
 /* ---------- reminders on the home screen ---------- */
 function homeRemind() {
-  if (R() === 'emp' || Z.role === 'exec') return '';
+  if (R() === 'emp' || (R() === 'exec' && !team().length)) return '';
   const d = today(); if (!monthReady(d.slice(0, 7))) return '';
   const ids = evaluees().filter(id => (infoOf(id, d) || {}).code === 'P' && !evalOf(id, d));
   if (!ids.length) return '';

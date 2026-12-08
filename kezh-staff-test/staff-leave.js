@@ -147,7 +147,7 @@ async function uploadFile(emp, reqId, file) {
 }
 function routeOf(me) {
   const a = A(me) || {}; const s = a.sup ? E(a.sup) || null : null;
-  if (!a.sup || (E(me) || {}).role === 'sup') return 'own';
+  if (!a.sup || a.sup === 'exec' || (E(me) || {}).role === 'sup') return 'own';   // under بینەر: requests go to the factory manager
   const sd = s || {};
   const away = sd.away && sd.away.f && sd.away.t && today() >= sd.away.f && today() <= sd.away.t;
   if (away && !sd.dep) return 'own';
