@@ -291,7 +291,7 @@ function balanceCard(id) {
 function openLedger(id) {
   const b = balOf(id); if (!b) return;
   const dh = dhOf(id);
-  const L = [...b.acc.map(x => ({d: x.d, t: 'بەشی مانگ', min: x.min})), ...b.L.map(x => ({d: x.d, t: x.k === 'use' ? `${LT(x.lt).n || 'مۆڵەت'}` : `گۆڕینی دەستی${x.why ? ': ' + x.why : ''}`, min: x.min}))].sort((a, c) => a.d < c.d ? -1 : 1);
+  const L = [...b.acc.map(x => ({d: x.d, t: x.per ? 'مۆڵەتی ئەم ماوەیە' : 'بەشی مانگ', min: x.min})), ...b.L.map(x => ({d: x.d, t: x.k === 'use' ? `${LT(x.lt).n || 'مۆڵەت'}` : `گۆڕینی دەستی${x.why ? ': ' + x.why : ''}`, min: x.min}))].sort((a, c) => a.d < c.d ? -1 : 1);
   let run = 0;
   const rows = L.map(x => { run += x.min; return `<tr><td>${fmtD(x.d)}</td><td>${esc(x.t)}</td><td class="n${x.min < 0 ? ' short-txt' : ''}">${x.min > 0 ? '+' : ''}${esc(C.durTxt(x.min, dh))}</td><td class="n">${esc(C.durTxt(run, dh))}</td></tr>`; }).join('');
   const prev = C.addDays(b.p.s, -1), pb = balOf(id, prev);
@@ -338,8 +338,8 @@ function balancesHTML(ids) {
   const list = (ids || people().map(e => e.id)).filter(id => E(id) && A(id));
   if (!list.length) return empty('هیچ کەسێک نییە.');
   const rows = list.map(id => { const b = balOf(id), dh = dhOf(id); return {id, b, dh}; }).sort((x, y) => (x.b ? x.b.total : 0) - (y.b ? y.b.total : 0));
-  return `<div class="scroll"><table class="tbl stack"><thead><tr><th>کارمەند</th><th>کۆبووەوە</th><th>بەکارهات</th><th>گۆڕینی دەستی</th><th>ماوە</th><th>دۆخ</th><th></th></tr></thead><tbody>${rows.map(({id, b, dh}) => b ? `<tr><td>${esc(nameOf(id))}${+dh !== 8 ? `<br><small style="color:var(--mut)">ڕۆژ = ${dh} کاتژمێر</small>` : ''}</td><td>${esc(C.durTxt(b.accSum, dh))}</td><td>${esc(C.durTxt(-b.use, dh))}</td><td>${b.adj ? esc(C.durTxt(b.adj, dh)) : '–'}</td><td><b class="${b.total < 0 ? 'short-txt' : ''}" style="font-weight:normal">${esc(C.durTxt(b.total, dh))}</b></td><td>${b.total < 0 ? '<span class="tag r">⚠ زیادەڕۆیی</span>' : '<span class="tag g">ماوە هەیە</span>'}</td><td><button class="btn sm" data-a="ledger:${id}">وردەکاری</button>${Z.role === 'owner' && !Z.viewAs ? ` <button class="btn sm" data-a="adj:${id}">گۆڕین</button>` : ''}</td></tr>` : '').join('')}</tbody></table></div>
-    <p class="hint">ماوەی ئێستا: ${fmtD(C.periodOf(today(), Z.set.leave.resets).s)} – ${fmtD(C.periodOf(today(), Z.set.leave.resets).e)}. بەشی هەر مانگێک لە یەکەمی مانگ زیاد دەکرێت.</p>`;
+  return `<div class="scroll"><table class="tbl stack"><thead><tr><th>کارمەند</th><th>کۆبووەوە</th><th>بەکارهات</th><th>گۆڕینی دەستی</th><th>ماوە</th><th>دۆخ</th><th></th></tr></thead><tbody>${rows.map(({id, b, dh}) => b ? `<tr><td>${esc(nameOf(id))}${+dh !== 8 ? `<br><small style="color:var(--mut)">ڕۆژ = ${dh} کاتژمێر</small>` : ''}</td><td>${esc(C.durTxt(b.accSum, dh))}</td><td>${esc(C.durTxt(-b.use, dh))}</td><td>${b.adj ? esc(C.durTxt(b.adj, dh)) : '–'}</td><td><b class="${b.total < 0 ? 'short-txt' : ''}" style="font-weight:normal">${esc(C.durTxt(b.total, dh))}</b></td><td>${b.total < 0 ? '<span class="tag r">⚠ زیادەڕۆیی</span>' : b.total === 0 ? '<span class="tag">هیچ نەماوە</span>' : '<span class="tag g">ماوە هەیە</span>'}</td><td><button class="btn sm" data-a="ledger:${id}">وردەکاری</button>${Z.role === 'owner' && !Z.viewAs ? ` <button class="btn sm" data-a="adj:${id}">گۆڕین</button>` : ''}</td></tr>` : '').join('')}</tbody></table></div>
+    <p class="hint">ماوەی ئێستا: ${fmtD(C.periodOf(today(), Z.set.leave.resets).s)} – ${fmtD(C.periodOf(today(), Z.set.leave.resets).e)}. ${C.accrualNote(Z.set)}</p>`;
 }
 function logRows(m) {
   return reqs().filter(r => r.type === 'leave' && r.st === 'ok' && (r.f || '').slice(0, 7) === m).sort((a, b) => a.f < b.f ? -1 : 1);

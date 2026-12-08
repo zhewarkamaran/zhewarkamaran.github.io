@@ -615,8 +615,9 @@ function viewSet() {
     <div class="fld"><label for="lHours">درێژی ڕۆژی کار (کاتژمێر)</label><input id="lHours" inputmode="decimal" value="${esc(L.defHours)}"></div>
     <div class="fld"><label for="lProb">چەند مانگ دوای دامەزراندن مۆڵەت دەست پێدەکات</label><input id="lProb" inputmode="numeric" value="${esc(L.probM)}"></div>
     <div class="fld"><label for="lStart">ئەپەکە لەم بەروارەوە مۆڵەت دەژمێرێت</label><input type="date" id="lStart" value="${esc(L.start || '')}"></div>
-    <div class="fld"><label for="lRes">کۆتایی ماوەکان (سفرکردنەوە)، مانگ-ڕۆژ</label><input id="lRes" dir="ltr" value="${esc((L.resets || []).join(', '))}"></div></div>
-    <p class="hint">هەر مانگێک، لە یەکەمی مانگدا، بەشی ئەو مانگە زیاد دەکرێت (ڕۆژی ساڵانە × کاتژمێری ڕۆژ ÷ 12؛ بۆ دەوامی تەواو = 1 ڕۆژ و 5 کاتژمێر و 20 خولەک). لە کۆتایی هەر ماوەیەک باڵانس دەبێتەوە سفر، چ ماوە بێت چ زیادەڕۆیی. باڵانسی پێش دەستپێکی ئەپ وەک «گۆڕینی دەستی» لە پەڕەی مۆڵەت دابنێ.</p></div>
+    <div class="fld"><label for="lRes">کۆتایی ماوەکان (سفرکردنەوە)، مانگ-ڕۆژ</label><input id="lRes" dir="ltr" value="${esc((L.resets || []).join(', '))}"></div>
+    <div class="fld"><label for="lMode">مۆڵەت کەی زیاد دەکرێت</label><select id="lMode"><option value="period"${(L.mode || 'period') === 'period' ? ' selected' : ''}>هەمووی لە یەکەم ڕۆژی ماوەکەدا</option><option value="month"${L.mode === 'month' ? ' selected' : ''}>بەشی هەر مانگێک لە یەکەمی مانگدا</option></select></div></div>
+    <p class="hint">«هەمووی لە یەکەم ڕۆژی ماوەکەدا»: لە 1ی کانوونی دووەم و 1ی تەممووز هەموو مۆڵەتی ئەو شەش مانگە دادەنرێت (ڕۆژی ساڵانە ÷ 2؛ بۆ 20 ڕۆژ = 10 ڕۆژ)، و کارمەندێک کە دواتر دەست پێدەکات بەشی مانگە ماوەکانی وەردەگرێت. «بەشی هەر مانگێک»: ڕۆژی ساڵانە × کاتژمێری ڕۆژ ÷ 12 لە یەکەمی هەر مانگێکدا. لە کۆتایی هەر ماوەیەک باڵانس دەبێتەوە سفر. ئەگەر ئەپەکە لە ناوەڕاستی ماوەیەکدا دەستی پێکرد، باڵانسی ئەو ماوەیە بە «گۆڕینی دەستی» دادەنرێت.</p></div>
   <div class="box"><h3>ماوەی داواکردنی پێشوەختە (تەنها ئاگادارکردنەوە، ڕێگری نییە)</h3><div class="grid3">
     <div class="fld"><label for="nH">مۆڵەتی کاتژمێری: چەند ڕۆژ پێشتر</label><input id="nH" inputmode="numeric" value="${esc(L.noticeHour)}"></div>
     <div class="fld"><label for="nS">مۆڵەتی کورت: چەند ڕۆژ پێشتر</label><input id="nS" inputmode="numeric" value="${esc(L.noticeShort)}"></div>
@@ -720,7 +721,7 @@ const ACT = {
     Z.hold = false; saveSettings({weekOff, hol, geo, punct, forgotAfter: Math.max(0, Math.round(num($('#fA').value)))});
   },
   saveLeave: () => {
-    const L = Object.assign({}, Z.set.leave, {defDays: num($('#lDays').value) || 20, defHours: num($('#lHours').value) || 8, probM: Math.max(0, Math.round(num($('#lProb').value))), start: $('#lStart').value,
+    const L = Object.assign({}, Z.set.leave, {mode: $('#lMode').value === 'month' ? 'month' : 'period', defDays: num($('#lDays').value) || 20, defHours: num($('#lHours').value) || 8, probM: Math.max(0, Math.round(num($('#lProb').value))), start: $('#lStart').value,
       resets: $('#lRes').value.split(/[,،\s]+/).map(x => DIG(x).trim()).filter(x => /^\d\d-\d\d$/.test(x)), noticeHour: num($('#nH').value), noticeShort: num($('#nS').value), shortMax: num($('#nSm').value) || 2, noticeLong: num($('#nL').value)});
     if (!L.resets.length) return toast('بەلایەنی کەمەوە یەک بەرواری سفرکردنەوە بنووسە، وەک 06-30', true);
     const lt = clone(Z.set.ltypes).map(x => { const r = $(`#stLt tr[data-id="${x.id}"]`); if (r) { x.n = norm($('.ltN', r).value) || x.n; x.ded = $('.ltD', r).checked; x.doc = $('.ltF', r).checked; x.owner = $('.ltO', r).checked; } if (x.id === 'sick') x.maxYear = num($('#ltSick').value) || 30; if (x.id === 'maternity') x.fixed = num($('#ltMat').value) || 72; return x; });

@@ -154,7 +154,7 @@ async function repMonth(m) {
 async function repDash(m) {
   m = m || U.monOf('att'); await ensureMonth(m);
   const rows = monthData(m, scope());
-  const st = r => r.bal == null ? '' : r.bal < 0 ? '⚠ زیادەڕۆیی' : 'ماوە هەیە';
+  const st = r => r.bal == null ? '' : r.bal < 0 ? '⚠ زیادەڕۆیی' : r.bal === 0 ? 'هیچ نەماوە' : 'ماوە هەیە';
   const body = `<table class="t"><thead><tr><th class="l">ناوی کارمەند</th><th>ڕۆژانی ئامادە</th><th>ڕۆژانی مۆڵەت</th><th>ڕۆژانی پشوو</th><th>ڕۆژانی نەهاتوو</th><th>کۆی کاتژمێری کار</th><th>کاتی زیادە/کەم</th><th>مۆڵەتی ماوە</th><th>دۆخی مۆڵەت</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l">${esc(r.n)}</td><td>${r.tot.P}</td><td>${r.tot.L}</td><td>${r.tot.R}</td><td class="${r.tot.A ? 'A' : ''}">${r.tot.A}</td><td>${C.hmTxt(r.tot.work)}</td><td class="${r.net < 0 ? 'neg' : ''}">${T(C.hmTxt(r.net, true))}</td><td class="${r.bal < 0 ? 'neg' : ''}">${r.bal == null ? '' : esc(C.durTxt(r.bal, r.dh))}</td><td class="${r.bal < 0 ? 'neg' : 'P'}">${st(r)}</td></tr>`).join('')}</tbody></table>`;
   const name = 'داشبۆردی ئامادەبوون و مۆڵەت', sub = C.monthName(m);
   viewer(await frameDoc(name, sub, body, true), `${name} ${m}`, {xl: () => xlBook(`Kezh Attendance Dashboard ${m}`, [{name: 'داشبۆرد', title: name, sub, land: true,
@@ -168,10 +168,10 @@ async function repBal() {
   const ids = scope().filter(id => A(id)), d = today();
   const rows = ids.map(id => { const b = balOf(id), dh = (A(id) || {}).dh || 8; return {n: nameOf(id), b, dh}; }).filter(x => x.b);
   const p = C.periodOf(d, Z.set.leave.resets);
-  const body = `<p class="note">ماوەی ${fmtD(p.s)} – ${fmtD(p.e)} · لە ${fmtD(p.e)} باڵانس دەبێتەوە سفر. بەشی هەر مانگێک لە یەکەمی مانگ زیاد دەکرێت.</p><table class="t"><thead><tr><th class="l">ناوی کارمەند</th><th>کۆبووەوە</th><th>بەکارهات</th><th>گۆڕینی دەستی</th><th>ماوە</th><th>دۆخ</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l">${esc(r.n)}</td><td>${esc(C.durTxt(r.b.accSum, r.dh))}</td><td>${esc(C.durTxt(-r.b.use, r.dh))}</td><td>${r.b.adj ? esc(C.durTxt(r.b.adj, r.dh)) : '–'}</td><td class="${r.b.total < 0 ? 'neg' : ''}">${esc(C.durTxt(r.b.total, r.dh))}</td><td class="${r.b.total < 0 ? 'neg' : 'P'}">${r.b.total < 0 ? '⚠ زیادەڕۆیی' : 'ماوە هەیە'}</td></tr>`).join('')}</tbody></table>`;
+  const body = `<p class="note">ماوەی ${fmtD(p.s)} – ${fmtD(p.e)} · لە ${fmtD(p.e)} باڵانس دەبێتەوە سفر. ${C.accrualNote(Z.set)}</p><table class="t"><thead><tr><th class="l">ناوی کارمەند</th><th>کۆبووەوە</th><th>بەکارهات</th><th>گۆڕینی دەستی</th><th>ماوە</th><th>دۆخ</th></tr></thead><tbody>${rows.map(r => `<tr><td class="l">${esc(r.n)}</td><td>${esc(C.durTxt(r.b.accSum, r.dh))}</td><td>${esc(C.durTxt(-r.b.use, r.dh))}</td><td>${r.b.adj ? esc(C.durTxt(r.b.adj, r.dh)) : '–'}</td><td class="${r.b.total < 0 ? 'neg' : ''}">${esc(C.durTxt(r.b.total, r.dh))}</td><td class="${r.b.total < 0 ? 'neg' : 'P'}">${r.b.total < 0 ? '⚠ زیادەڕۆیی' : 'ماوە هەیە'}</td></tr>`).join('')}</tbody></table>`;
   const name = 'باڵانسی مۆڵەت', sub = `تا ${fmtD(d)}`;
   viewer(await frameDoc(name, sub, body, false), `${name} ${d}`, {xl: () => xlBook(`Kezh Leave Balance ${d}`, [{name: 'باڵانسی مۆڵەت', title: name, sub, head: ['ناوی کارمەند', 'کۆبووەوە', 'بەکارهات', 'گۆڕینی دەستی', 'ماوە', 'دۆخ'],
-    rows: rows.map(r => [r.n, C.durTxt(r.b.accSum, r.dh), C.durTxt(-r.b.use, r.dh), r.b.adj ? C.durTxt(r.b.adj, r.dh) : '', C.durTxt(r.b.total, r.dh).replace('−', '-'), r.b.total < 0 ? '⚠ زیادەڕۆیی' : 'ماوە هەیە']), widths: [20, 24, 22, 20, 24, 14]}])});
+    rows: rows.map(r => [r.n, C.durTxt(r.b.accSum, r.dh), C.durTxt(-r.b.use, r.dh), r.b.adj ? C.durTxt(r.b.adj, r.dh) : '', C.durTxt(r.b.total, r.dh).replace('−', '-'), r.b.total < 0 ? '⚠ زیادەڕۆیی' : r.b.total === 0 ? 'هیچ نەماوە' : 'ماوە هەیە']), widths: [20, 24, 22, 20, 24, 14]}])});
 }
 async function repLeaveLog(m) {
   m = m || U.monOf('llog');

@@ -80,7 +80,7 @@ const DEF = {
   ],
   weekOff: [5],
   hol: [],
-  leave: {start: '', probM: 3, resets: ['06-30', '12-31'], defDays: 20, defHours: 8, noticeHour: 1, noticeShort: 2, shortMax: 2, noticeLong: 7},
+  leave: {start: '', probM: 3, resets: ['06-30', '12-31'], mode: 'period', defDays: 20, defHours: 8, noticeHour: 1, noticeShort: 2, shortMax: 2, noticeLong: 7},
   ltypes: [
     {id: 'annual', n: 'مۆڵەتی ئاسایی (ساڵانە)', ded: true, unit: 'day', notice: true},
     {id: 'hourly', n: 'مۆڵەتی کاتژمێری', ded: true, unit: 'hour', notice: true},
@@ -231,16 +231,33 @@ function accrualStart(e, set) {
   return addMonths(e.hire, +set.leave.probM || 0);
 }
 const monthlyCredit = a => (+a.ld || 0) * (+a.dh || 0) * 60 / 12;
+/* How leave is earned (set.leave.mode):
+   'period' (the factory's rule): the whole period's leave on its first day — 10 days for full time on 1 January and on 1 July,
+            5 of her 4-hour days for half time. Someone who may only earn leave later in the period (a new assignment, or the
+            end of probation) gets the rest of the period by whole months, on the first of the next month. When the app itself
+            starts in the middle of a period, nothing is added for that period: the opening balances are typed in by hand.
+   'month': each month's share on the 1st (annual days × day hours ÷ 12). */
+const monthsTo = (c, e) => (+e.slice(0, 4) * 12 + +e.slice(5, 7)) - (+c.slice(0, 4) * 12 + +c.slice(5, 7)) + 1;
 function accruals(e, set, from, to) {
   const out = [], st = accrualStart(e, set), sys = set.leave.start || '1900-01-01';
+  const mode = (set.leave && set.leave.mode) || 'period';
+  const may = d => d >= st && d >= sys && !!asg(e, d);
   for (let m = monthOf(from); m <= monthOf(to); m = nextMonth(m)) {
     const c = m + '-01';
-    if (c < from || c > to || c < st || c < sys) continue;
-    const a = asg(e, c); if (!a) continue;
-    out.push({d: c, k: 'acc', min: monthlyCredit(a)});
+    if (c < from || c > to || !may(c)) continue;
+    const a = asg(e, c);
+    if (mode === 'month') { out.push({d: c, k: 'acc', min: monthlyCredit(a)}); continue; }
+    const p = periodOf(c, set.leave.resets);
+    const prev = addMonths(c, -1);
+    if (c !== p.s && !(prev >= p.s && prev >= sys && !may(prev))) continue;   // once a period: at its start, or when one starts earning
+    out.push({d: c, k: 'acc', per: true, min: Math.round(monthlyCredit(a) * monthsTo(c, p.e))});
   }
   return out;
 }
+/* one sentence on the rule, for the leave pages and the reports */
+const accrualNote = set => ((set.leave && set.leave.mode) || 'period') === 'month'
+  ? 'بەشی هەر مانگێک لە یەکەمی مانگ زیاد دەکرێت.'
+  : `مۆڵەتی هەموو ماوەکە لە یەکەم ڕۆژی ماوەکەدا دادەنرێت (دەوامی تەواو ${+((+set.leave.defDays || 20) / ((set.leave.resets || []).length || 2)).toFixed(1)} ڕۆژ)؛ ئەوەی بەکارنەهێنرێت لە کۆتایی ماوەکە دەسوتێت.`;
 function balance(e, set, ledger, asOf) {
   const p = periodOf(asOf, set.leave.resets);
   const acc = accruals(e, set, p.s, asOf);
@@ -380,7 +397,7 @@ function distM(a, b) {
 
 const api = {OFF, pad, addDays, addMonths, dow, dayDiff, monthOf, nextMonth, monthDays, range, bDate, bHM, dayStart, bNowMin, toMin, minHM, sum, mean,
   MONTHS, DAYS, monthName, GRADES, grade, durTxt, hmTxt, DEF, fixSettings, asg, firstDay, shiftOf, shiftWork, isHol, isRest, workDays,
-  attTimes, delayed, leaveOn, dayInfo, dayTotals, punct, CODE, periodOf, accrualStart, monthlyCredit, accruals, balance, useEntries, reqMinutes, noticeWarn,
+  attTimes, delayed, accrualNote, leaveOn, dayInfo, dayTotals, punct, CODE, periodOf, accrualStart, monthlyCredit, accruals, balance, useEntries, reqMinutes, noticeWarn,
   verAt, critsAt, wsum, dayScore, monthEval, distM, TPL_SEED, SCALE, seedTemplates};
 root.KZC = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
