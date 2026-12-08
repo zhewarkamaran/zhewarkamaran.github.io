@@ -284,7 +284,7 @@ const pendingForMe = () => reqs().filter(r => Z.role === 'owner' ? ['sup', 'own'
 function balanceCard(id) {
   const b = balOf(id); if (!b) return '';
   const dh = dhOf(id), next = C.addMonths(today().slice(0, 7) + '-01', 1);
-  return `<div class="box"><h3>باڵانسی مۆڵەت</h3><div class="bal ${b.total < 0 ? 'neg' : ''}">${esc(C.durTxt(b.total, dh))}${b.total < 0 ? ' <span class="tag r">⚠ زیادەڕۆیی</span>' : ''}</div>
+  return `<div class="box"><h3>باڵانسی مۆڵەت</h3><div class="bal ${b.total < 0 ? 'neg' : ''}">${esc(C.durTxt(b.total, dh, {hrs: true}))}${b.total < 0 ? ' <span class="tag r">⚠ زیادەڕۆیی</span>' : ''}</div>
     <p class="hint">ماوەی ${fmtD(b.p.s)} – ${fmtD(b.p.e)} · کۆبووەوە ${esc(C.durTxt(b.accSum, dh))} · بەکارهات ${esc(C.durTxt(-b.use, dh))}${b.adj ? ` · گۆڕینی دەستی ${esc(C.durTxt(b.adj, dh))}` : ''}. بەشی مانگی داهاتوو لە ${fmtD(next)} زیاد دەکرێت؛ لە ${fmtD(b.p.e)} باڵانس دەبێتەوە سفر.</p>
     <button class="btn sm" data-a="ledger:${id}">وردەکاری جووڵەکان</button></div>`;
 }
@@ -295,7 +295,7 @@ function openLedger(id) {
   let run = 0;
   const rows = L.map(x => { run += x.min; return `<tr><td>${fmtD(x.d)}</td><td>${esc(x.t)}</td><td class="n${x.min < 0 ? ' short-txt' : ''}">${x.min > 0 ? '+' : ''}${esc(C.durTxt(x.min, dh))}</td><td class="n">${esc(C.durTxt(run, dh))}</td></tr>`; }).join('');
   const prev = C.addDays(b.p.s, -1), pb = balOf(id, prev);
-  openView('ledger:' + id, `جووڵەکانی مۆڵەتی ${nameOf(id)}`, `<p class="hint">ماوەی ${fmtD(b.p.s)} – ${fmtD(b.p.e)}، لە سفرەوە دەست پێدەکات. هەر ژمارەیەک لێرە سەرچاوەکەی دیارە.</p><div class="scroll"><table class="tbl"><thead><tr><th>بەروار</th><th>جووڵە</th><th>بڕ</th><th>باڵانس</th></tr></thead><tbody>${rows || '<tr><td colspan="4">هیچ جووڵەیەک نییە</td></tr>'}</tbody></table></div>${pb && (pb.acc.length || pb.L.length) ? `<p class="hint">ماوەی پێشوو بە ${esc(C.durTxt(pb.total, dh))} کۆتایی هات و سفر کرایەوە.</p>` : ''}${Z.role === 'owner' && !Z.viewAs ? `<button class="btn" data-a="adj:${id}">گۆڕینی دەستی</button>` : ''}`);
+  openView('ledger:' + id, `جووڵەکانی مۆڵەتی ${nameOf(id)}`, `<p class="hint">ماوەی ${fmtD(b.p.s)} – ${fmtD(b.p.e)}، لە سفرەوە دەست پێدەکات. هەر ژمارەیەک لێرە سەرچاوەکەی دیارە.${+dh !== 8 ? ` ڕۆژێکی ${esc(nameOf(id))} ${dh} کاتژمێرە.` : ''}</p><div class="scroll"><table class="tbl"><thead><tr><th>بەروار</th><th>جووڵە</th><th>بڕ</th><th>باڵانس</th></tr></thead><tbody>${rows || '<tr><td colspan="4">هیچ جووڵەیەک نییە</td></tr>'}</tbody></table></div>${pb && (pb.acc.length || pb.L.length) ? `<p class="hint">ماوەی پێشوو بە ${esc(C.durTxt(pb.total, dh))} کۆتایی هات و سفر کرایەوە.</p>` : ''}${Z.role === 'owner' && !Z.viewAs ? `<button class="btn" data-a="adj:${id}">گۆڕینی دەستی</button>` : ''}`);
 }
 async function adjust(id) {
   if (Z.role !== 'owner') return;
@@ -338,7 +338,7 @@ function balancesHTML(ids) {
   const list = (ids || people().map(e => e.id)).filter(id => E(id) && A(id));
   if (!list.length) return empty('هیچ کەسێک نییە.');
   const rows = list.map(id => { const b = balOf(id), dh = dhOf(id); return {id, b, dh}; }).sort((x, y) => (x.b ? x.b.total : 0) - (y.b ? y.b.total : 0));
-  return `<div class="scroll"><table class="tbl stack"><thead><tr><th>کارمەند</th><th>کۆبووەوە</th><th>بەکارهات</th><th>گۆڕینی دەستی</th><th>ماوە</th><th>دۆخ</th><th></th></tr></thead><tbody>${rows.map(({id, b, dh}) => b ? `<tr><td>${esc(nameOf(id))}${+dh !== 8 ? `<br><small style="color:var(--mut)">ڕۆژ = ${dh} کاتژمێر</small>` : ''}</td><td>${esc(C.durTxt(b.accSum, dh))}</td><td>${esc(C.durTxt(-b.use, dh))}</td><td>${b.adj ? esc(C.durTxt(b.adj, dh)) : '–'}</td><td><b class="${b.total < 0 ? 'short-txt' : ''}" style="font-weight:normal">${esc(C.durTxt(b.total, dh))}</b></td><td>${b.total < 0 ? '<span class="tag r">⚠ زیادەڕۆیی</span>' : b.total === 0 ? '<span class="tag">هیچ نەماوە</span>' : '<span class="tag g">ماوە هەیە</span>'}</td><td><button class="btn sm" data-a="ledger:${id}">وردەکاری</button>${Z.role === 'owner' && !Z.viewAs ? ` <button class="btn sm" data-a="adj:${id}">گۆڕین</button>` : ''}</td></tr>` : '').join('')}</tbody></table></div>
+  return `<div class="scroll"><table class="tbl stack"><thead><tr><th>کارمەند</th><th>کۆبووەوە</th><th>بەکارهات</th><th>گۆڕینی دەستی</th><th>ماوە</th><th>دۆخ</th><th></th></tr></thead><tbody>${rows.map(({id, b, dh}) => b ? `<tr><td>${esc(nameOf(id))}${+dh !== 8 ? `<br><small style="color:var(--mut)">ڕۆژ = ${dh} کاتژمێر</small>` : ''}</td><td>${esc(C.durTxt(b.accSum, dh))}</td><td>${esc(C.durTxt(-b.use, dh))}</td><td>${b.adj ? esc(C.durTxt(b.adj, dh)) : '–'}</td><td><b class="${b.total < 0 ? 'short-txt' : ''}" style="font-weight:normal">${esc(C.durTxt(b.total, dh, {hrs: true}))}</b></td><td>${b.total < 0 ? '<span class="tag r">⚠ زیادەڕۆیی</span>' : b.total === 0 ? '<span class="tag">هیچ نەماوە</span>' : '<span class="tag g">ماوە هەیە</span>'}</td><td><button class="btn sm" data-a="ledger:${id}">وردەکاری</button>${Z.role === 'owner' && !Z.viewAs ? ` <button class="btn sm" data-a="adj:${id}">گۆڕین</button>` : ''}</td></tr>` : '').join('')}</tbody></table></div>
     <p class="hint">ماوەی ئێستا: ${fmtD(C.periodOf(today(), Z.set.leave.resets).s)} – ${fmtD(C.periodOf(today(), Z.set.leave.resets).e)}. ${C.accrualNote(Z.set)}</p>`;
 }
 function logRows(m) {
@@ -356,7 +356,7 @@ function homeEmp() {
   const b = balOf(me), dh = dhOf(me);
   const L = reqs().filter(r => r.emp === me && (['sup', 'own'].includes(r.st) || (r.up && Date.now() - Date.parse(r.up) < 7 * 864e5))).sort(byNew).slice(0, 4);
   return `<div class="box" style="margin-top:16px"><div class="row-bar"><h3 style="margin:0">مۆڵەت</h3><button class="btn sm pri" data-a="reqNew:leave">+ داواکردن</button></div>
-    ${b ? `<div class="bal ${b.total < 0 ? 'neg' : ''}" style="margin-top:6px">${esc(C.durTxt(b.total, dh))}${b.total < 0 ? ' <span class="tag r">⚠ زیادەڕۆیی</span>' : ''}</div><p class="hint" style="margin:0">باڵانسی ماوە تا ${fmtD(b.p.e)}</p>` : ''}
+    ${b ? `<div class="bal ${b.total < 0 ? 'neg' : ''}" style="margin-top:6px">${esc(C.durTxt(b.total, dh, {hrs: true}))}${b.total < 0 ? ' <span class="tag r">⚠ زیادەڕۆیی</span>' : ''}</div><p class="hint" style="margin:0">باڵانسی ماوە تا ${fmtD(b.p.e)}</p>` : ''}
     ${L.length ? `<div class="list2" style="margin-top:10px">${L.map(r => `<div class="rq"><div class="r1"><b style="font-size:15px">${esc(whatTxt(r))}</b>${stPill(r)}</div></div>`).join('')}</div>` : ''}</div>`;
 }
 function homeBoss() {

@@ -396,7 +396,7 @@ function openEmp(id) {
   const bal = balOf(id);
   const info = kv([['بەش', esc(deptN((cur || {}).d))], ['پۆست', esc(posN((cur || {}).p))], ['سەرپەرشتیار', esc(cur && cur.sup ? nameOf(cur.sup) : 'بەڕێوەبەری کارگە')], ['دەوام', esc(shN((cur || {}).sh))],
     ['دامەزراندن', e.hire ? fmtD(e.hire) : e.svc ? `${esc(e.svc)} ساڵ خزمەت` : '–'], ['کۆتایی گرێبەست', e.cend ? fmtD(e.cend) : '–'], ['هەژمار', u ? `${ROLE_N[u[1].role] || ''}${u[1].on ? '' : ' (داخراو)'}` : 'نییە'],
-    bal ? ['باڵانسی مۆڵەت', `<span class="${bal.total < 0 ? 'short-txt' : ''}">${esc(C.durTxt(bal.total, (cur || {}).dh || 8))}</span>`] : null]);
+    bal ? ['باڵانسی مۆڵەت', `<span class="${bal.total < 0 ? 'short-txt' : ''}">${esc(C.durTxt(bal.total, (cur || {}).dh || 8, {hrs: true}))}</span>`] : null]);
   const extra = (MOD.empParts || []).map(f => { try { return f(id); } catch (er) { return ''; } }).join('');
   if (!isOwn()) { openView('emp:' + id, e.n, info + '<h4>مێژووی پۆست</h4>' + empHistHTML(e) + extra); return; }
   const foot = `<button class="btn pri" data-a="empSave:${esc(id)}">پاشەکەوتکردن</button>${cur ? `<button class="btn warn" data-a="empEnd:${esc(id)}">کۆتایی خزمەت</button>` : `<button class="btn" data-a="empBack:${esc(id)}">دامەزراندنەوە</button>`}${!u && e.em ? `<button class="btn" data-a="invite:${esc(id)}">ناردنی بەستەری چوونەژوورەوە</button>` : ''}<button class="btn" data-a="empFile:${esc(id)}">فایلی تەواو</button><button class="btn" data-close>داخستن</button>`;

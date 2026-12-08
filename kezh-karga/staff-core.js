@@ -34,18 +34,17 @@ const monthName = m => `${MONTHS[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
 const GRADES = [[4.5, 'A+', 'نایاب'], [4, 'A', 'زۆرباش'], [3, 'B', 'باش'], [2, 'C', 'پێویستی بە پێشخستن'], [1, 'D', 'پلانی چاکسازی'], [-Infinity, 'E', 'ڕاهێنان']];
 const grade = s => { if (s == null || !isFinite(s)) return null; const g = GRADES.find(x => s >= x[0]); return {g: g[1], n: g[2]}; };
 
-/* ---------- duration text: «3 ڕۆژ و 5 کاتژمێر» in the employee's own working-day length ---------- */
+/* ---------- duration text: «3 ڕۆژ و 5 کاتژمێر» in the employee's own working-day length;
+   with {hrs: true} and a working day other than 8 hours the clock hours follow, «2 ڕۆژ (8 کاتژمێر)», so a part-time day is not taken for a full one ---------- */
 function durTxt(min, dh = 8, opt = {}) {
   if (min == null || !isFinite(min)) return '–';
   const neg = min < 0; let a = Math.round(Math.abs(min));
-  const dm = Math.round(dh * 60);
+  const all = a, dm = Math.round(dh * 60);
   const d = opt.noDays ? 0 : Math.floor(a / dm); a -= d * dm;
-  const h = Math.floor(a / 60), m = a - h * 60;
-  const parts = [];
-  if (d) parts.push(`${d} ڕۆژ`);
-  if (h) parts.push(`${h} کاتژمێر`);
-  if (m) parts.push(`${m} خولەک`);
-  const s = parts.length ? parts.join(' و ') : '0';
+  const hm = x => { const h = Math.floor(x / 60), m = x - h * 60, p = []; if (h) p.push(`${h} کاتژمێر`); if (m) p.push(`${m} خولەک`); return p; };
+  const parts = d ? [`${d} ڕۆژ`, ...hm(a)] : hm(a);
+  let s = parts.length ? parts.join(' و ') : '0';
+  if (opt.hrs && d && dm !== 480) s += ` (${hm(all).join(' و ')})`;
   return neg ? '−' + s : s;
 }
 const hmTxt = (min, sign) => { if (min == null) return '–'; const neg = min < 0, a = Math.round(Math.abs(min)); return `${neg ? '−' : (sign && a ? '+' : '')}${Math.floor(a / 60)}:${pad(a % 60)}`; };
