@@ -292,9 +292,35 @@ function verAt(tpl, date) {
   return cur;
 }
 function critsAt(tpls, posId, date) {
-  const c = verAt(tpls._common, date), p = verAt(tpls[posId], date);
-  return {cv: c ? c.f : '', pv: p ? p.f : '', list: [...(c ? c.c : []).map(x => Object.assign({g: 'c'}, x)), ...(p ? p.c : []).map(x => Object.assign({g: 'p'}, x))]};
+  const c = verAt(tpls._common, date), p = verAt(tpls[posId], date), rep = (p && p.rep) || '';
+  const cl = (c ? c.c : []).filter(x => !rep || x.auto);   // a report-based position keeps only the automatic shared criteria (punctuality)
+  return {cv: c ? c.f : '', pv: p ? p.f : '', rep, list: [...cl.map(x => Object.assign({g: 'c'}, x)), ...(p ? p.c : []).map(x => Object.assign({g: 'p'}, x))]};
 }
+
+/* ---------- the salesperson's daily report «فۆرمی هەڵسەنگاندنی ڕۆژانەی فرۆشیار» ----------
+   From SREP.from the daily evaluation of the position SREP.pos is the report the person fills in: each of the six tasks
+   is a criterion (yes = 5, no = 1, a day closed without a report = 1 for each), punctuality stays automatic. */
+const SREP = {pos: 'seller', from: '2026-12-13'};
+const SREP_TASKS = [
+  ['t1', 'پەیوەندی و بەدواداچوون بۆ کڕیارە کۆن و نوێیەکان'],
+  ['t2', 'پێشنیارکردنی بەرهەمەکانی تری کەژ بە کڕیار'],
+  ['t3', 'تۆمارکردنی ژمارەی سەردانکەران و کڕیارەکان'],
+  ['t4', 'پاکوخاوێنی شوێنی کار و ڕێکخستنی ڕەفەکان'],
+  ['t5', 'فێربوونی دوو بەرهەمی کەژ'],
+  ['t6', 'ناردنی زانیاریی دوو بەرهەم بۆ سەرپەرشتیار']];
+const repVersion = () => ({f: SREP.from, rep: 'sales', c: SREP_TASKS.map(([id, n]) => ({id, n, w: 15, rep: id, d: 'لە ڕاپۆرتی ڕۆژانەی خۆیەوە: بەڵێ = 5، نەخێر = 1'}))});
+function withSalesRep(tpls) {
+  const t = Object.assign({n: 'فرۆشیار'}, tpls[SREP.pos] || {});
+  t.v = [...(t.v || []).filter(x => x.f < SREP.from), repVersion()];
+  return Object.assign({}, tpls, {[SREP.pos]: t});
+}
+const repTaker = (e, d) => { const a = asg(e, d); return !!a && a.p === SREP.pos && d >= SREP.from; };
+function repEval(r, closed) {
+  if (!r && !closed) return null;
+  return {rep: true, s: Object.fromEntries(SREP_TASKS.map(([id]) => [id, r && r.t && r.t[id] === true ? 5 : 1]))};
+}
+const repConv = r => r && +r.vis > 0 ? Math.round(+r.buy / +r.vis * 1000) / 10 : null;
+const repDone = r => r && r.t ? SREP_TASKS.filter(([id]) => r.t[id] === true).length : 0;
 const wsum = list => sum(list, c => +c.w || 0);
 function dayScore(crits, scores, punctScore) {
   let t = 0, w = 0;
@@ -397,7 +423,8 @@ function distM(a, b) {
 const api = {OFF, pad, addDays, addMonths, dow, dayDiff, monthOf, nextMonth, monthDays, range, bDate, bHM, dayStart, bNowMin, toMin, minHM, sum, mean,
   MONTHS, DAYS, monthName, GRADES, grade, durTxt, hmTxt, DEF, fixSettings, asg, firstDay, shiftOf, shiftWork, isHol, isRest, workDays,
   attTimes, delayed, accrualNote, leaveOn, dayInfo, dayTotals, punct, CODE, periodOf, accrualStart, monthlyCredit, accruals, balance, useEntries, reqMinutes, noticeWarn,
-  verAt, critsAt, wsum, dayScore, monthEval, distM, TPL_SEED, SCALE, seedTemplates};
+  verAt, critsAt, wsum, dayScore, monthEval, distM, TPL_SEED, SCALE, seedTemplates,
+  SREP, SREP_TASKS, withSalesRep, repTaker, repEval, repConv, repDone};
 root.KZC = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

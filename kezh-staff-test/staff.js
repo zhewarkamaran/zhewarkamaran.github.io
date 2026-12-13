@@ -23,7 +23,7 @@ const DAY_S = ['یەک', 'دوو', 'سێ', 'چوار', 'پێنج', 'هەینی',
 const Z = {
   K: null, env: 'live', started: false, sig: '', role: 'none', uid: '', u: null, owner: false, shown: false,
   set: C.fixSettings(), setOK: null, tpls: {}, emps: new Map(), users: new Map(), dir: {}, prof: {},
-  attM: {}, evalM: {}, req: new Map(), ledger: new Map(), mres: new Map(),
+  attM: {}, evalM: {}, srepM: {}, req: new Map(), ledger: new Map(), mres: new Map(),
   sugg: new Map(), cmp: new Map(), cmpstat: new Map(), warn: new Map(), ann: new Map(), alerts: new Map(), eom: new Map(), survey: new Map(),
   keys: null, vault: null, monthSubs: {}, denied: {},
   view: 'home', tab: {}, mon: {}, dayv: {}, hold: false, viewAs: null
@@ -102,14 +102,14 @@ function stopAll() {
   Object.values(Z.monthSubs).forEach(u => { try { u(); } catch (e) {} }); Z.monthSubs = {};
 }
 function resetData() {
-  Object.assign(Z, {set: C.fixSettings(), setOK: null, tpls: {}, emps: new Map(), users: new Map(), dir: {}, prof: {}, attM: {}, evalM: {}, req: new Map(), ledger: new Map(), mres: new Map(),
+  Object.assign(Z, {set: C.fixSettings(), setOK: null, tpls: {}, emps: new Map(), users: new Map(), dir: {}, prof: {}, attM: {}, evalM: {}, srepM: {}, req: new Map(), ledger: new Map(), mres: new Map(),
     sugg: new Map(), cmp: new Map(), cmpstat: new Map(), warn: new Map(), ann: new Map(), alerts: new Map(), eom: new Map(), survey: new Map(), keys: null, vault: null, denied: {}});
 }
 function subscribeAll() {
   const r = Z.role, me = (Z.u && Z.u.emp) || '';
   sub(dref('meta/settings'), s => { Z.set = C.fixSettings(s.exists ? conv(s.data()) : null); Z.setOK = !!s.exists; syncPill(s); }, 'settings');
   sub(dref('meta/dir'), s => { Z.dir = s.exists ? (conv(s.data()).e || {}) : {}; }, 'dir');
-  sub(cref('tpl'), s => { Z.tpls = Object.fromEntries(s.docs.map(d => [d.id, conv(d.data())])); }, 'tpl');
+  sub(cref('tpl'), s => { Z.tpls = C.withSalesRep(Object.fromEntries(s.docs.map(d => [d.id, conv(d.data())]))); }, 'tpl');
   sub(cref('ann'), s => { Z.ann = docsMap(s); }, 'ann');
   if (r === 'owner' || r === 'exec') {
     sub(cref('emp'), s => { Z.emps = docsMap(s); }, 'emp');
@@ -150,14 +150,16 @@ function needMonth(m) {
   const f = m + '-01', t = m + '-31';
   const boss = Z.role === 'owner' || Z.role === 'exec';
   const ids = [(Z.u && Z.u.emp) || '', ...team()].filter(Boolean).slice(0, 30);
-  if (!boss && !ids.length) { Z.attM[m] = new Map(); Z.evalM[m] = new Map(); return; }
+  if (!boss && !ids.length) { Z.attM[m] = new Map(); Z.evalM[m] = new Map(); Z.srepM[m] = new Map(); return; }
   const q = c => boss ? cref(c).where('date', '>=', f).where('date', '<=', t) : cref(c).where('emp', 'in', ids).where('date', '>=', f).where('date', '<=', t);
   const on = (k, store) => q(k).onSnapshot({includeMetadataChanges: true}, s => { store[m] = docsMap(s); delete Z.denied[k + m]; paint(); }, e => { console.warn('staff month', k, m, e && e.code); store[m] = store[m] || new Map(); Z.denied[k + m] = e && e.code; paint(); });
   Z.monthSubs['a' + m] = on('att', Z.attM);
   Z.monthSubs['e' + m] = on('eval', Z.evalM);
+  Z.monthSubs['r' + m] = on('srep', Z.srepM);   // the salesperson's daily reports
 }
 const attOf = (id, date) => { const M = Z.attM[date.slice(0, 7)]; return M ? M.get(`${id}_${date}`) || null : null; };
 const evalOf = (id, date) => { const M = Z.evalM[date.slice(0, 7)]; return M ? M.get(`${id}_${date}`) || null : null; };
+const srepOf = (id, date) => { const M = Z.srepM[date.slice(0, 7)]; return M ? M.get(`${id}_${date}`) || null : null; };
 const monthReady = m => !!Z.attM[m];
 const leavesOf = id => [...Z.req.values()].filter(r => r.emp === id && r.type === 'leave');
 const ledgerOf = id => [...Z.ledger.values()].filter(x => x.emp === id);
@@ -824,7 +826,7 @@ async function seedAll() {
 }
 
 /* ---------- backup ---------- */
-const COLS = ['emp', 'users', 'att', 'req', 'ledger', 'eval', 'mres', 'sugg', 'cmp', 'cmpstat', 'warn', 'ann', 'alerts', 'eom', 'survey', 'tpl', 'files'];
+const COLS = ['emp', 'users', 'att', 'req', 'ledger', 'eval', 'srep', 'mres', 'sugg', 'cmp', 'cmpstat', 'warn', 'ann', 'alerts', 'eom', 'survey', 'tpl', 'files'];
 async function backup() {
   if (!guardOwner()) return;
   try {
@@ -963,6 +965,6 @@ function reg(m) {
 }
 window.KZS = {watch, start, stop, show, hide, reg, MOD, Z, C,
   U: {$, $$, esc, rid, clone, fmtD, fmtDs, today, num, norm, conv, R, ME, isOwn, isBoss, isSup, team, leads, rates, E, nameOf, A, deptN, posN, shN, people, byName, supOf, userOfEmp, visibleIds,
-    LTR, labelStacks, P, dref, cref, TS, TSAT, isoNow, put, upd, del, batch, needMonth, attOf, evalOf, monthReady, leavesOf, ledgerOf, infoOf, balOf, live,
+    LTR, labelStacks, P, dref, cref, TS, TSAT, isoNow, put, upd, del, batch, needMonth, attOf, evalOf, srepOf, monthReady, leavesOf, ledgerOf, infoOf, balOf, live,
     paint, setView, pill, kv, empty, tabs, curTab, opt, empSelect, monthNav, dayNav, monOf, dayOf, localDevice, openForm, openView, drawerKey, closeDr, toast, ask, guardOwner, logLine, alertsHTML, syncAll, ROLE_N, DAY_S, ACT, openEmp, supervisors, lastDay, notify}};
 })();
