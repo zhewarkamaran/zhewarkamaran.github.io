@@ -309,6 +309,28 @@ function homeKpi() {
   return `<div class="banner"><h3>فۆرمی هەڵسەنگاندنی مانگانە</h3><p class="hint" style="margin:0 0 8px">${w.map(([id, m]) => `${esc(nameOf(id))} · ${esc(mName(m))}`).join('، ')} — تا 10ی ${esc(mName(C.nextMonth(w[0][1])))}.</p>${w.map(([id, m]) => `<button class="btn sm pri" data-a="kpiOpen:${id}:${m}">${esc(nameOf(id))}</button>`).join(' ')}</div>`;
 }
 
+/* sample reports for the trial copy and the demo: the past days of each salesperson, the older ones already seen */
+KZS.MOD.demoGen.push(async n => {
+  const out = [], t = today(), R2 = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const PR = ['هەنگوینی سروشتی', 'بنێشتی کەژ', 'زەیتی کونجی', 'سابوونی زەیتی زەیتوون', 'چای گیایی', 'دۆشاوی هەنار'];
+  const prod = x => ({n: x, b: [1, 2, 3, 4, 5].map(j => `نموونە: سوودی ${j}`), w: [1, 2, 3, 4, 5].map(j => `نموونە: ئاگاداری ${j}`)});
+  for (let k = n; k >= 1; k--) {
+    const d = C.addDays(t, -k);
+    for (const e of people(d)) {
+      if (!taker(e.id, d) || (infoOf(e.id, d) || {}).code !== 'P' || Math.random() < 0.1) continue;
+      const vis = R2(20, 60), buy = Math.round(vis * (0.18 + Math.random() * 0.25)), tt = {};
+      T.forEach(([id], j) => { tt[id] = Math.random() > (j >= 4 ? 0.35 : 0.12); });
+      const doc = {emp: e.id, date: d, vis, buy, amt: R2(120, 650) * 1000, t: tt, p1: tt.t5 ? prod(PR[(2 * k) % PR.length]) : blankP(), p2: tt.t5 ? prod(PR[(2 * k + 1) % PR.length]) : blankP(),
+        prob: k % 3 ? '' : 'کڕیارێک پرسیاری داشکاندنی کرد', sugg: k % 4 ? '' : 'نموونەی بچووک بۆ تامکردن دابنرێت', ask: '', by: E(e.id).uid || Z.uid,
+        at: U.TSAT(C.dayStart(d) + (22 * 60 + R2(20, 50)) * 6e4), up: new Date(C.dayStart(d) + (22 * 60 + 40) * 6e4).toISOString()};
+      if (k > 2) doc.rv = {by: 'demo', n: reviewerN(e.id, d), at: new Date(C.dayStart(C.addDays(d, 1)) + 10 * 3600e3).toISOString(), note: k % 3 === 0 ? 'باشە، بەردەوام بە' : ''};
+      out.push([`srep/${e.id}_${d}`, doc]);
+    }
+  }
+  return out;
+});
+KZS.MOD.demoCols.push('srep', 'mkpi');
+
 KZS.reg({
   homes: [{o: 11, f: homeTaker}, {o: 13, f: homeReviewer}, {o: 14, f: homeKpi}],
   acts: {

@@ -254,7 +254,8 @@ function myEvalHTML(inner) {
   if (Z.set.showDaily) {
     const m = monOf('mye'); needMonth(m);
     const days = C.monthDays(m).filter(d => d <= today() && evalFor(me, d));
-    h += `<h2>نمرەی ڕۆژانە</h2><div class="row-bar">${monthNav('mye', m)}</div>${days.length ? `<div class="scroll"><table class="tbl stack"><thead><tr><th>ڕۆژ</th><th>نمرە</th><th>تێبینی</th></tr></thead><tbody>${days.reverse().map(d => { const s = evalScore(me, d), ev = evalFor(me, d); return `<tr><td>${C.DAYS[C.dow(d)]} ${fmtD(d)}</td><td class="n"><button class="lnk" data-a="evOpen:${me}:${d}">${fmt1(s)}</button> ${grTag(s)}</td><td>${esc(ev.note || '')}</td></tr>`; }).join('')}</tbody></table></div>` : empty('لەم مانگەدا هیچ هەڵسەنگاندنێکی ڕۆژانە نییە.')}`;
+    if (C.kpiTaker(E(me), m)) h += `<h2>هەڵسەنگاندنی ${esc(C.monthName(m))}</h2><div class="row-bar">${monthNav('mye', m)}</div><div class="infobox">هەڵسەنگاندنی تۆ مانگانەیە: سەرپەرشتیارەکەت لە کۆتایی مانگ فۆرمێک پڕ دەکاتەوە (تارگێتی فرۆش، هەنگوین و هەمەچەشنی، گەڕانەوە و ڕازیبوونی کڕیار، ڕێکخستنی دوکان). ئەنجامەکەی دوای بڵاوکردنەوە لێرە دەردەکەوێت.</div>`;
+    else h += `<h2>نمرەی ڕۆژانە</h2><div class="row-bar">${monthNav('mye', m)}</div>${days.length ? `<div class="scroll"><table class="tbl stack"><thead><tr><th>ڕۆژ</th><th>نمرە</th><th>تێبینی</th></tr></thead><tbody>${days.reverse().map(d => { const s = evalScore(me, d), ev = evalFor(me, d); return `<tr><td>${C.DAYS[C.dow(d)]} ${fmtD(d)}</td><td class="n"><button class="lnk" data-a="evOpen:${me}:${d}">${fmt1(s)}</button> ${grTag(s)}</td><td>${esc(ev.note || '')}</td></tr>`; }).join('')}</tbody></table></div>` : empty('لەم مانگەدا هیچ هەڵسەنگاندنێکی ڕۆژانە نییە.')}`;
   }
   return h;
 }
@@ -390,6 +391,7 @@ KZS.MOD.demoGen.push(async n => {
       const i = infoOf(e.id, d); if (!i || i.code !== 'P') continue;
       if (Math.random() < 0.08) continue;
       const cr = critsFor(e.id, d), base = 3 + (e.id.charCodeAt(e.id.length - 1) % 3 === 0 ? 1 : 0), s = {}, r = {};
+      if (cr.rep) continue;   // a salesperson's day is his report, a branch salesperson has only the monthly form
       for (const c of cr.list) { if (c.auto) continue; let v = Math.max(1, Math.min(5, base + (Math.random() < 0.2 ? 1 : 0) - (Math.random() < 0.12 ? 1 : 0))); s[c.id] = v; if (needWhy(v)) r[c.id] = v === 5 ? 'کاری زۆر باش و ڕێکوپێک' : 'پێویستی بە سەرنجی زیاترە'; }
       out.push([`eval/${e.id}_${d}`, {emp: e.id, date: d, p: cr.p, pv: cr.pv, cv: cr.cv, s, r, note: '', by: Z.uid, up: isoNow(), ed: []}]);
     }

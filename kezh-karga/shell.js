@@ -19,7 +19,7 @@ let store = null, auth = null, authUser = null, live = false, pendingName = '';
 
 /* ---------- a local store, for trying the app with no Firebase settings ---------- */
 function localDb() {
-  const KEY = 'kezh-staff-local'; let data = {};
+  const KEY = window.KEZH_DEMO ? 'kezh-staff-demo' : 'kezh-staff-local'; let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
   const subs = new Set();
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} subs.forEach(f => f()); };
@@ -223,7 +223,9 @@ document.addEventListener('click', e => {
 async function start() {
   const cfg = window.FIREBASE_CONFIG;
   if (!cfg || !cfg.apiKey || typeof firebase === 'undefined') {
-    store = localDb(); live = false; S.db = 'local'; me.id = 'local'; S.owner = true; S.name = 'تاقیکردنەوە';
+    store = localDb(); live = false; S.db = 'local';
+    if (window.KEZH_DEMO) return demoStart();
+    me.id = 'local'; S.owner = true; S.name = 'تاقیکردنەوە';
     S.ownerReady = S.roleReady = true; gate(); setSync('دۆخی تاقیکردنەوە'); return;
   }
   if (ENV === 'test') $('#hTitle').insertAdjacentHTML('beforeend', ' <span class="envtag">تاقیکردنەوە</span>');
@@ -235,6 +237,54 @@ async function start() {
   await pushInit(app);
   auth = app.auth();
   auth.onAuthStateChanged(u => { if (u) signedIn(u); else if (authUser) location.reload(); else showPanel('pLogin'); });
+}
+
+/* ---------- the public demo: made-up people, everything stays in this browser; one can be anyone ---------- */
+const DEMO_WHO = 'kezh-demo-who', DEMO_KEYS = ['kezh-staff-demo', 'kezh-demo-who'];
+async function demoStart() {
+  setSync('نموونە');
+  const has = (await store.doc(`hr/${ENV}/meta/settings`).get()).exists;
+  let who = has ? localStorage.getItem(DEMO_WHO) || 'local' : 'local';
+  const u = who === 'local' ? null : (await store.doc(`hr/${ENV}/users/${who}`).get()).data();
+  if (who !== 'local' && !(u && u.on)) { localStorage.removeItem(DEMO_WHO); who = 'local'; }
+  me.id = who; S.owner = who === 'local'; S.name = S.owner ? 'بەڕێوەبەری کارگە' : u.n; S.ownerReady = true;
+  if (S.owner) { S.role = 'none'; S.roleReady = true; gate(); }
+  else KZS.watch(store, who, ENV, r => { S.role = r; S.roleReady = true; decide(); });
+  if (!has) {
+    const o = document.createElement('div'); o.id = 'demoWait';
+    o.innerHTML = '<div><b>نموونەکە ئامادە دەکرێت…</b><br><small>کارمەندان، ئامادەبوون، مۆڵەت و هەڵسەنگاندنی نموونەیی</small></div>';
+    document.body.appendChild(o);
+    for (let i = 0; i < 100 && !(KZS.Z && KZS.Z.started && KZS.Z.setOK === false); i++) await new Promise(r => setTimeout(r, 60));
+    try { await KZS.U.demoSetup(12); } catch (e) { console.error(e); }
+    location.reload(); return;
+  }
+  demoBar(who);
+}
+async function demoBar(who) {
+  const set = (await store.doc(`hr/${ENV}/meta/settings`).get()).data() || {};
+  const us = (await store.collection(`hr/${ENV}/users`).get()).docs.map(d => Object.assign({id: d.id}, d.data())).filter(x => x.on);
+  const emps = Object.fromEntries((await store.collection(`hr/${ENV}/emp`).get()).docs.map(d => [d.id, d.data()]));
+  const dn = id => ((set.depts || []).find(x => x.id === id) || {}).n || '';
+  const cur = e => (e && e.hist ? e.hist[e.hist.length - 1] : {}) || {};
+  const pn = id => ((set.pos || []).find(x => x.id === id) || {}).n || '';
+  const rows = us.filter(x => x.emp && emps[x.emp]).map(x => ({id: x.id, n: x.n, sup: x.role === 'sup', l: `${x.n} · ${pn(cur(emps[x.emp]).p)} · ${dn(cur(emps[x.emp]).d)}`})).sort((a, b) => a.l.localeCompare(b.l));
+  const opt = (v, l) => `<option value="${esc(v)}"${v === who ? ' selected' : ''}>${esc(l)}</option>`;
+  const bar = document.createElement('div'); bar.id = 'demoBar';
+  bar.innerHTML = `<div class="db1"><b>نموونە بۆ تاقیکردنەوە</b><label for="demoWho">چوونەژوورەوە وەک</label><select id="demoWho">
+    <optgroup label="بەڕێوەبەرایەتی">${opt('local', 'بەڕێوەبەری کارگە (هەموو دەسەڵاتێک)')}${us.filter(x => x.role === 'exec').map(x => opt(x.id, 'بینەر · بەڕێوەبەری جێبەجێکار')).join('')}</optgroup>
+    <optgroup label="سەرپەرشتیاران">${rows.filter(x => x.sup).map(x => opt(x.id, x.l)).join('')}</optgroup>
+    <optgroup label="کارمەندان">${rows.filter(x => !x.sup).map(x => opt(x.id, x.l)).join('')}</optgroup></select>
+    <button type="button" id="demoReset">دەستپێکردنەوە</button></div>
+    <div class="db2">ناوەکان نموونەن و داتای ڕاستەقینە نییە. هەر شتێک بکەیت تەنها لەم وێبگەڕەدا دەمێنێتەوە و شوێنی GPS ناپشکنرێت.</div>`;
+  document.body.insertBefore(bar, document.body.firstChild);
+  $('#demoWho').addEventListener('change', e => { localStorage.setItem(DEMO_WHO, e.target.value); location.hash = ''; location.reload(); });   // each person starts on their home page
+  $('#demoReset').addEventListener('click', async () => {
+    const ok = await modal('دەستپێکردنەوەی نموونە', '<p>هەموو ئەوەی لەم نموونەیەدا کردووتە دەسڕێتەوە و داتای نموونەیی نوێ دروست دەکرێت.</p>', 'دەستپێکردنەوە');
+    if (!ok) return;
+    location.hash = '';
+    try { Object.keys(localStorage).filter(k => DEMO_KEYS.includes(k) || k.startsWith('kezh-srep-test-')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    location.reload();
+  });
 }
 
 /* ---------- install and updates ---------- */

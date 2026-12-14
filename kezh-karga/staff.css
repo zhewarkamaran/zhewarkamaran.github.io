@@ -169,3 +169,10 @@
 .kbx{flex:0 0 22px;height:22px;border:1.5px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold}
 .kband>div.on .kbx{border-color:var(--g);color:var(--g)}
 #kpF .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+/* the public demo */
+#demoBar{position:sticky;top:0;z-index:60;background:#7a5b16;color:#fff8e6;padding:6px 12px;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+#demoBar .db1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#demoBar select{max-width:min(420px,100%);flex:1 1 220px;font:inherit;padding:4px 6px;border-radius:8px;border:0;background:#fff;color:#1f2a1f}
+#demoBar button{font:inherit;padding:4px 10px;border-radius:8px;border:1px solid #fff8e6;background:transparent;color:inherit;cursor:pointer}
+#demoBar .db2{font-size:12px;opacity:.9;margin-top:3px}
+#demoWait{position:fixed;inset:0;z-index:99;background:rgba(244,240,230,.96);display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;line-height:1.8}

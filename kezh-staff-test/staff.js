@@ -228,7 +228,7 @@ function navHTML() {
   const b = n => { const c = badge(n.id); return c ? `<b>${c}</b>` : ''; };
   const who = Z.viewAs ? `${esc(nameOf(Z.viewAs.emp) !== '—' ? nameOf(Z.viewAs.emp) : ROLE_N[Z.viewAs.role])} · ${ROLE_N[Z.viewAs.role]}` : `${esc(ROLE_N[Z.role] || '')}${Z.env === 'test' ? ' · تاقیکردنەوە' : ''}`;
   let va = '';
-  if (Z.role === 'owner' && Z.env === 'test') {
+  if (Z.role === 'owner' && Z.env === 'test' && !window.KEZH_DEMO) {
     const opts = [['owner', '', 'خۆم (بەڕێوەبەری کارگە)'], ['exec', '', 'بینەر (بەڕێوەبەری جێبەجێکار)'], ...people().map(e => [A(e.id).p === 'super' || e.role === 'sup' ? 'sup' : 'emp', e.id, `${e.n} · ${A(e.id).p === 'super' || e.role === 'sup' ? 'سەرپەرشتیار' : 'کارمەند'}`])];
     const cur = Z.viewAs ? `${Z.viewAs.role}:${Z.viewAs.emp || ''}` : 'owner:';
     va = `<div class="viewas"><span>بینین وەک (تەنها بۆ تاقیکردنەوە)</span><select id="sViewAs">${opts.map(([r, id, l]) => `<option value="${r}:${id}"${cur === `${r}:${id}` ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
@@ -700,7 +700,14 @@ async function demoMake() {
   if (!guardOwner() || Z.env !== 'test') return;
   const n = Math.min(40, Math.max(1, Math.round(num($('#dmDays').value) || 12)));
   const ok = await ask('داتای نموونەیی', `<p>بۆ ${n} ڕۆژی ڕابردوو تۆماری نموونەیی دروست دەکرێت (ئەوانەی پێشتر هەن نوێ دەکرێنەوە).</p>`, 'دروستکردن'); if (!ok) return;
-  const msg = $('#dmMsg'); let total = 0;
+  const total = await demoRun(n, $('#dmMsg'));
+  toast(`${total} تۆماری نموونەیی دروست کرا`); needMonth(today().slice(0, 7)); paint(true);
+}
+const until = async (f, ms = 6000) => { const t0 = Date.now(); while (!f() && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 60)); };
+async function demoRun(n, msg) {
+  let total = 0;
+  for (let k = n; k >= 0; k -= 28) needMonth(C.addDays(today(), -k).slice(0, 7));
+  needMonth(today().slice(0, 7));
   // a generator returns [path, value, phase]: phase 1 entries are merged after phase 0 is saved (an approval after its request, as the rules require)
   for (const g of MOD.demoGen) {
     try {
@@ -710,9 +717,41 @@ async function demoMake() {
         for (let i = 0; i < part.length; i += 400) { const b = batch(); part.slice(i, i + 400).forEach(([p, v]) => b.set(p, Object.assign(v, {demo: true}), ph === 1)); await b.commit(); }
         total += part.length; if (msg) msg.textContent = `${total} تۆمار…`;
       }
+      await new Promise(r => setTimeout(r, 250));   // the next generator reads what this one wrote
     } catch (e) { console.error(e); }
   }
-  toast(`${total} تۆماری نموونەیی دروست کرا`); needMonth(today().slice(0, 7)); paint(true);
+  return total;
+}
+
+/* ---------- the public demo: made-up people, everything stays in the visitor's own browser ---------- */
+if (window.KEZH_DEMO) C.SREP.from = C.addDays(today(), -20);   // the demo's sample days all have the daily report
+const DEMO_NAMES = {e_eman: 'ڕۆژان', e_gulan: 'تارا', e_hawre: 'ئاراس', e_hiran: 'هێڤی', e_kale: 'چنار', e_kawsar: 'ژیلا', e_mariya: 'دیلان', e_mohammed: 'کاروان',
+  e_rahand: 'هێرش', e_sana: 'شادی', e_shanga: 'بەفرین', e_shima: 'نازدار', e_sumaya: 'پەری', e_vian: 'سۆز', e_yahya: 'لاوین', e_bazar: 'سۆران'};
+async function demoSetup(n = 12) {
+  if (!window.KEZH_DEMO || !isOwn()) return 0;
+  const start = today().slice(0, 8) + '01', now = isoNow();
+  const set = C.fixSettings({leave: {start}, places: [{id: 'bh', n: 'بازاڕی هەڵەبجە', lat: null, lng: null, r: 100}]});
+  const T = C.seedTemplates(start), b = batch();
+  b.set('meta/settings', set);
+  for (const [id, t] of Object.entries(T)) b.set('tpl/' + id, t);
+  // the factory as it is now: هیران supervises محەمەد, ڕەهەند and the branch salesperson are under بینەر, هاوڕێ has no leave
+  const over = {hiran: {p: 'super', role: 'sup'}, mohammed: {sup: 'hiran'}, rahand: {sup: 'exec'}, hawre: {ld: 0}};
+  const list = [...SEED_PEOPLE, ['bazar', 'سۆران', '', 'sales', 'bseller', {sup: 'exec', pl: 'bh'}]];
+  for (const [k, n0, , d, p0, x0] of list) {
+    const x = Object.assign({}, x0, over[k] || {}), id = 'e_' + k, n1 = DEMO_NAMES[id] || n0;
+    const hist = [{f: start, d, p: x.p || p0, sup: x.sup === 'exec' ? 'exec' : x.sup ? 'e_' + x.sup : '', pl: x.pl || '', sh: x.sh || 'day', ld: x.ld ?? 20, dh: x.dh || 8, oc: !!x.oc}];
+    b.set('emp/' + id, {n: n1, nl: '', ph: '', em: '', hire: '', svc: '', cend: '', skills: x.sk || [], role: x.role || 'emp', dep: x.dep ? 'e_' + x.dep : '', hist, on: true, uid: 'u_' + k, at: now, log: [logLine('دانرا (نموونە)', '')]});
+    b.set('users/u_' + k, {on: true, req: false, role: x.role || 'emp', emp: id, n: n1, em: '', team: [], dteam: [], dev: '', at: now, by: Z.uid});
+  }
+  b.set('users/u_binar', {on: true, req: false, role: 'exec', emp: '', n: 'بینەر', em: '', team: [], dteam: [], at: now, by: Z.uid});
+  b.set('users/u_wait', {on: false, req: true, n: 'ڕێبوار عەلی', em: 'rebwar@example.com', at: now});   // an account waiting for approval
+  await b.commit();
+  await until(() => Z.emps.size >= list.length && Z.users.size >= list.length + 1 && Z.tpls && Z.tpls.seller);
+  await syncAll();
+  const total = await demoRun(n);
+  // two people have not come in yet today, to try «هاتن»
+  for (const id of ['e_shima', 'e_kale']) { try { await del(`att/${id}_${today()}`); } catch (e) {} }
+  return total;
 }
 async function demoDel() {
   if (!guardOwner() || Z.env !== 'test') return;
@@ -988,6 +1027,6 @@ function reg(m) {
 }
 window.KZS = {watch, start, stop, show, hide, reg, MOD, Z, C,
   U: {$, $$, esc, rid, clone, fmtD, fmtDs, today, num, norm, conv, R, ME, isOwn, isBoss, isSup, team, leads, rates, E, nameOf, A, deptN, posN, shN, people, byName, supOf, userOfEmp, visibleIds,
-    LTR, labelStacks, P, dref, cref, TS, TSAT, isoNow, put, upd, del, batch, needMonth, attOf, evalOf, srepOf, monthReady, leavesOf, ledgerOf, infoOf, balOf, live,
+    LTR, labelStacks, P, dref, cref, TS, TSAT, isoNow, put, upd, del, batch, needMonth, attOf, evalOf, srepOf, monthReady, demoSetup, leavesOf, ledgerOf, infoOf, balOf, live,
     paint, setView, pill, kv, empty, tabs, curTab, opt, empSelect, monthNav, dayNav, monOf, dayOf, localDevice, openForm, openView, drawerKey, closeDr, toast, ask, guardOwner, logLine, alertsHTML, syncAll, ROLE_N, DAY_S, ACT, openEmp, supervisors, lastDay, notify}};
 })();
