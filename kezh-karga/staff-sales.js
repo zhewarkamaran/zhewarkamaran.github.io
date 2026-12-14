@@ -205,14 +205,120 @@ KZS.MOD.alerts.push(() => {
   return miss.length ? [{c: 'partial', t: `ڕاپۆرتی فرۆشتنی دوێنێ نەنێردراوە: ${miss.map(e => e.n).join('، ')}`, s: isLocked(y) ? 'ڕۆژەکە داخرا؛ ئەرکەکانی بە نەکراو دەژمێردرێن' : 'تا نیوەڕۆی ئەمڕۆ دەتوانێت بینێرێت', a: `srOpen:${miss[0].id}:${y}`, b: 'بینین'}] : [];
 });
 
+/* ---------- the branch salesperson's monthly form «فۆرمی هەڵسەنگاندنی مانگانەی فرۆشیار» ---------- */
+const K = C.MKPI_ROWS;
+const kpiOf = (id, m) => Z.mkpi.get(`${id}_${m}`) || null;
+const mName = m => C.monthName(m);
+const kOpen = m => today() >= m + '-01' && today() <= C.nextMonth(m) + '-10';   // the supervisor fills it in until the 10th of the next month
+const canKpi = (id, m) => !Z.viewAs && (Z.role === 'owner' || (rates(id) && kOpen(m)));
+const dueMonth = () => { const d = today(), m = d.slice(0, 7), left = C.monthDays(m).length - +d.slice(8); return +d.slice(8) <= 10 ? C.addMonths(m + '-01', -1).slice(0, 7) : left < 3 ? m : null; };
+const bandsHTML = total => `<div class="kband">${C.MKPI_BANDS.map((b, i) => { const lo = b[0], hi = i ? C.MKPI_BANDS[i - 1][0] - 1 : 100, on = total != null && C.kpiBand(total) === b;
+  return `<div class="${on ? 'on' : ''}"><span class="kbx">${on ? '✓' : ''}</span><span><b>${lo === -Infinity ? `کەمتر لە ${LTR(C.MKPI_BANDS[i - 1][0] + '%')}` : LTR(lo + '% – ' + hi + '%')}</b> · ${esc(b[1])}: ${esc(b[2])}</span></div>`; }).join('')}</div>`;
+const tgText = (r, tg) => r.id === 'k1' ? `گەیشتن بە ${money(tg.sales)} فرۆشی ڕاستەقینە` : r.id === 'k2' ? `فرۆشتنی ${LTR(tg.honey)} کیلۆ هەنگوین + فرۆشتنی هەمەچەشنی بەرهەمەکانی کەژ` : r.id === 'k3' ? 'نەبوون/کەمترین گەڕاندنەوەی بەرهەم + ڕازیبوون و گەڕانەوەی کڕیار' : 'تۆمارکردنی ڕۆژانەی فرۆش و پارە + پاک و ڕێکڕاگرتنی دوکان';
+const resText = (r, k) => { const x = (k && k.r) || {}; return r.id === 'k1' ? (x.sales != null ? money(x.sales) : '–') : r.id === 'k2' ? (x.honey != null ? LTR(x.honey) + ' کیلۆ هەنگوین' : '–') : esc(x[r.id] || '–'); };
+const lastTargets = (id, m) => { for (let i = 1; i <= 12; i++) { const k = kpiOf(id, C.addMonths(m + '-01', -i).slice(0, 7)); if (k && k.tg) return k.tg; } return C.MKPI.tg; };
+function kpiViewHTML(id, m, k) {
+  if (!k) return empty('فۆرمی ئەم مانگە هێشتا پڕ نەکراوەتەوە.');
+  const total = C.kpiTotal(k), tg = k.tg || C.MKPI.tg;
+  return `<div class="box"><h3>١. زانیارییە گشتییەکان</h3>${U.kv([['ناوی فرۆشیار', esc(nameOf(id))], ['ماوەی هەڵسەنگاندن', esc(mName(m))], ['ناوی سەرپەرشتیار', esc(k.supN || '–')], ['بەرواری پڕکردنەوەی فۆرم', k.fd ? fmtD(k.fd) : '–']])}</div>
+  <div class="box"><h3>٢. ئەنجام و نمرەکان</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>#</th><th>پێوەر</th><th>تارگێت</th><th>کێش</th><th>ئەنجام</th><th>نمرە</th><th>تێبینی</th></tr></thead><tbody>${K.map((r, i) => `<tr><td class="n">${i + 1}</td><td>${esc(r.n)}</td><td>${tgText(r, tg)}</td><td class="n">${r.w}%</td><td>${resText(r, k)}</td><td class="n"><b>${(k.s || {})[r.id] ?? '–'}</b> / ${r.w}</td><td>${esc((k.nt || {})[r.id] || '')}</td></tr>`).join('')}<tr><td></td><td><b>کۆی گشتی</b></td><td></td><td class="n">100%</td><td></td><td class="n"><b class="score">${total ?? '–'}</b> / 100</td><td></td></tr></tbody></table></div></div>
+  <div class="box"><h3>٣. دەرەنجام و پۆلێنکردنی ئاستی کارکردن</h3>${bandsHTML(total)}</div>
+  <div class="box"><h3>٤. ڕاسپاردە و پلانی مانگی داهاتوو</h3><div class="fld"><span class="lab">خاڵە بەهێزەکانی فرۆشیار لەم مانگەدا</span><div class="srtx">${esc(k.strong || '–')}</div></div><div class="fld"><span class="lab">خاڵەکانی چاکسازی و گرنگیپێدان بۆ مانگی داهاتوو</span><div class="srtx">${esc(k.improve || '–')}</div></div></div>`;
+}
+function kpiFormHTML(id, m, k) {
+  const tg = (k && k.tg) || lastTargets(id, m), r = (k && k.r) || {}, sc = (k && k.s) || {}, nt = (k && k.nt) || {};
+  const sup = (k && k.supN) || (Z.u && Z.u.role === 'exec' ? 'بینەر' : Z.role === 'owner' ? (reviewerN(id, m + '-01')) : nameOf(ME()));
+  const row = (x, i, tgt, res) => `<div class="box kr" data-k="${x.id}"><h3>${i + 1}. ${esc(x.n)} <small class="hint">· کێش ${x.w}%</small></h3>
+    <div class="fld"><span class="lab">تارگێتی دیاریکراو</span>${tgt}</div><div class="fld"><span class="lab">ئەنجامی تۆمارکراو</span>${res}</div>
+    <div class="grid2"><div class="fld"><label for="kS_${x.id}">نمرەی بەدەستهاتوو (لە ${x.w})</label><input id="kS_${x.id}" class="kS" data-w="${x.w}" inputmode="decimal" value="${sc[x.id] ?? ''}"></div>
+    <div class="fld"><label for="kN_${x.id}">تێبینی</label><input id="kN_${x.id}" value="${esc(nt[x.id] || '')}" maxlength="300"></div></div><p class="hint kH" style="margin:0"></p></div>`;
+  return `<div id="kpF" data-id="${esc(id)}" data-m="${m}">
+    <div class="infobox"><b>فۆرمی هەڵسەنگاندنی مانگانەی فرۆشیار</b><br>${esc(nameOf(id))} · ${esc(mName(m))}<br><small>تا 10ی ${esc(mName(C.nextMonth(m)))} دەتوانیت پڕی بکەیتەوە و بیگۆڕیت. نمرەی هەر پێوەرێک لە کێشەکەی زیاتر نابێت.</small></div>
+    <div class="box"><h3>١. زانیارییە گشتییەکان</h3><div class="grid2"><div class="fld"><span class="lab">ناوی فرۆشیار</span><b>${esc(nameOf(id))}</b></div><div class="fld"><span class="lab">ماوەی هەڵسەنگاندن</span><b>${esc(mName(m))}</b></div>
+      <div class="fld"><label for="kSup">ناوی سەرپەرشتیار</label><input id="kSup" value="${esc(sup)}" maxlength="80"></div><div class="fld"><span class="lab">بەرواری پڕکردنەوەی فۆرم</span><b>${fmtD(today())}</b></div></div></div>
+    <h3 style="margin:14px 0 8px">٢. خشتەی تۆمارکردنی ئەنجام و نمرەکان (کۆی گشتی: 100%)</h3>
+    ${row(K[0], 0, `<div class="srl"><input id="kTs" inputmode="numeric" value="${Math.round(tg.sales).toLocaleString('en-US')}"><span>دینار فرۆشی ڕاستەقینە</span></div>`, `<div class="srl"><input id="kRs" inputmode="numeric" value="${r.sales != null ? Math.round(r.sales).toLocaleString('en-US') : ''}" placeholder="کۆی فرۆشی مانگ"><span>دینار</span></div>`)}
+    ${row(K[1], 1, `<div class="srl"><input id="kTh" inputmode="decimal" value="${tg.honey}"><span>کیلۆ هەنگوین + فرۆشتنی هەمەچەشنی بەرهەمەکانی کەژ</span></div>`, `<div class="srl"><input id="kRh" inputmode="decimal" value="${r.honey ?? ''}"><span>کیلۆ هەنگوین</span></div>`)}
+    ${row(K[2], 2, `<div>${tgText(K[2])}</div>`, `<input id="kR3" value="${esc(r.k3 || '')}" maxlength="300" placeholder="بۆ نموونە: 2 گەڕانەوە، کڕیاری ڕازی">`)}
+    ${row(K[3], 3, `<div>${tgText(K[3])}</div>`, `<input id="kR4" value="${esc(r.k4 || '')}" maxlength="300">`)}
+    <div class="box"><h3>کۆی گشتیی نمرەی مانگ: <b class="score" id="kTot">–</b> / 100</h3><h3 style="margin-top:12px">٣. دەرەنجام و پۆلێنکردنی ئاستی کارکردن</h3><div id="kBands"></div></div>
+    <div class="box"><h3>٤. ڕاسپاردە و پلانی مانگی داهاتوو</h3><div class="fld"><label for="kStr">خاڵە بەهێزەکانی فرۆشیار لەم مانگەدا</label><textarea id="kStr" rows="2" maxlength="1500">${esc((k && k.strong) || '')}</textarea></div>
+      <div class="fld"><label for="kImp">خاڵەکانی چاکسازی و گرنگیپێدان بۆ مانگی داهاتوو</label><textarea id="kImp" rows="2" maxlength="1500">${esc((k && k.improve) || '')}</textarea></div></div></div>`;
+}
+function kpiRead() {
+  const v = s2 => ($(s2) || {}).value || '', n = s2 => amtOf(v(s2));
+  const s2 = {}, nt = {};
+  for (const x of K) { const t = v('#kS_' + x.id).trim(); s2[x.id] = t === '' ? null : Math.min(x.w, Math.max(0, Math.round(num(t) * 10) / 10)); nt[x.id] = norm(v('#kN_' + x.id)).slice(0, 300); }
+  return {tg: {sales: n('#kTs') || 0, honey: n('#kTh') || 0}, r: {sales: n('#kRs'), honey: n('#kRh'), k3: norm(v('#kR3')).slice(0, 300), k4: norm(v('#kR4')).slice(0, 300)},
+    s: s2, nt, strong: v('#kStr').trim().slice(0, 1500), improve: v('#kImp').trim().slice(0, 1500), supN: norm(v('#kSup')).slice(0, 80)};
+}
+function kpiCalc(auto) {
+  const f = $('#kpF'); if (!f) return;
+  const k = kpiRead();
+  if (auto && k.r.sales != null && k.tg.sales > 0) {   // a suggestion for the sales score, until the supervisor types his own
+    const sug = Math.round(Math.min(1, k.r.sales / k.tg.sales) * 40 * 2) / 2, el = $('#kS_k1');
+    if (el.value === '' || el.dataset.auto === '1') { el.value = sug; el.dataset.auto = '1'; k.s.k1 = sug; }
+  }
+  const h1 = $('[data-k="k1"] .kH', f), h2 = $('[data-k="k2"] .kH', f);
+  h1.textContent = k.r.sales != null && k.tg.sales > 0 ? `${Math.round(k.r.sales / k.tg.sales * 100)}%ی تارگێتی فرۆش · پێشنیار: ${Math.round(Math.min(1, k.r.sales / k.tg.sales) * 80) / 2} لە 40` : '';
+  h2.textContent = k.r.honey != null && k.tg.honey > 0 ? `${Math.round(k.r.honey / k.tg.honey * 100)}%ی تارگێتی هەنگوین؛ هەمەچەشنی فرۆشیش لەبەرچاو بگرە` : '';
+  const total = C.kpiTotal(k);
+  $('#kTot').textContent = total == null ? '–' : total;
+  $('#kBands').innerHTML = bandsHTML(total);
+}
+function openKpi(id, m) {
+  needMonth(m);
+  const k = kpiOf(id, m);
+  if (!canKpi(id, m)) {
+    if (!isBoss() && !rates(id)) return;
+    return openView(`kpi:${id}:${m}`, `فۆرمی مانگانە · ${nameOf(id)} · ${mName(m)}`, kpiViewHTML(id, m, k), '<button class="btn" data-close>داخستن</button>');
+  }
+  openForm('kpi', `فۆرمی مانگانە · ${nameOf(id)}`, kpiFormHTML(id, m, k), `<button class="btn pri" data-a="kpiSave:${id}:${m}:done">تەواوکردن و ناردن بۆ بەڕێوەبەری کارگە</button><button class="btn" data-a="kpiSave:${id}:${m}:draft">پاشەکەوتکردن (ڕەشنووس)</button><button class="btn" data-close>داخستن</button>`);
+  const f = $('#kpF'); if (!f) return;
+  f.addEventListener('input', e => { if (e.target.id === 'kS_k1') e.target.dataset.auto = ''; kpiCalc(['kRs', 'kTs'].includes(e.target.id)); });
+  kpiCalc(false);
+}
+async function kpiSave(id, m, st) {
+  if (!canKpi(id, m)) return toast('ئەم مانگە داخراوە', true);
+  const k = kpiRead();
+  if (st === 'done') {
+    const miss = K.filter(x => k.s[x.id] == null);
+    if (miss.length) return toast(`نمرەی «${miss[0].n}» بنووسە`, true);
+    if (k.r.sales == null) return toast('کۆی فرۆشی مانگ بنووسە', true);
+    if (!k.supN) return toast('ناوی سەرپەرشتیار بنووسە', true);
+  }
+  const old = kpiOf(id, m);
+  try { await put(`mkpi/${id}_${m}`, Object.assign({emp: id, m}, k, {fd: today(), st, by: Z.uid, up: isoNow()})); } catch (e) { return; }
+  const total = C.kpiTotal(k);
+  if (st === 'done' && !(old && old.st === 'done') && Z.role !== 'owner') notify('own', id, `فۆرمی هەڵسەنگاندنی مانگانەی ${nameOf(id)} بۆ ${mName(m)} تەواو کرا: ${total} / 100 · ${C.kpiBand(total)[1]}`, {t: 'فۆرمی مانگانە', link: '#s-eval/res'});
+  toast(st === 'done' ? `تەواو کرا: ${total} / 100` : 'پاشەکەوت کرا'); closeDr(); paint(true);
+}
+function kpiListHTML(ids) {
+  const m = Z.mon.kfm || dueMonth() || today().slice(0, 7); needMonth(m);
+  let h = `<p class="hint">فرۆشیاری لق ڕۆژانە هەڵناسەنگێندرێت: سەرپەرشتیارەکەی مانگانە ئەم فۆرمە پڕ دەکاتەوە (تا 10ی مانگی دواتر) و کۆی نمرەکەی (لە 100) ئەنجامی مانگەکەیەتی.</p><div class="row-bar">${monthNav('kfm', m)}</div>`;
+  const who = ids.filter(id => C.kpiTaker(E(id), m));
+  if (!who.length) return h + empty('لەم مانگەدا کەس نییە بەم فۆرمە هەڵبسەنگێندرێت.');
+  return h + who.map(id => { const k = kpiOf(id, m), t = C.kpiTotal(k), b = C.kpiBand(t);
+    const st = !k ? '<span class="tag">پڕ نەکراوەتەوە</span>' : k.st === 'done' ? '<span class="tag g">تەواو کراوە</span>' : '<span class="tag w">ڕەشنووس</span>';
+    return `<div class="box"><div class="row-bar"><h3 style="margin:0">${esc(nameOf(id))} · ${esc(mName(m))}</h3>${st}</div>${k ? `<p style="margin:8px 0"><b class="score">${t ?? '–'}</b> / 100${b ? ` · ${esc(b[1])}` : ''}${k.r && k.r.sales != null ? ` · فرۆش ${money(k.r.sales)}` : ''}</p>` : ''}<button class="btn sm${!k || k.st !== 'done' ? ' pri' : ''}" data-a="kpiOpen:${id}:${m}">${canKpi(id, m) ? (k ? 'کردنەوە و گۆڕین' : 'پڕکردنەوەی فۆرم') : 'بینین'}</button></div>`; }).join('');
+}
+const kpiDue = () => { const m = dueMonth(); if (!m || Z.viewAs || R() === 'emp') return []; return people().filter(e => C.kpiTaker(e, m) && rates(e.id) && !(Z.role === 'owner' && supAt(e.id, m + '-01')) && !((kpiOf(e.id, m) || {}).st === 'done')).map(e => [e.id, m]); };
+const kpiBadge = () => kpiDue().length;
+function homeKpi() {
+  const w = kpiDue(); if (!w.length) return '';
+  return `<div class="banner"><h3>فۆرمی هەڵسەنگاندنی مانگانە</h3><p class="hint" style="margin:0 0 8px">${w.map(([id, m]) => `${esc(nameOf(id))} · ${esc(mName(m))}`).join('، ')} — تا 10ی ${esc(mName(C.nextMonth(w[0][1])))}.</p>${w.map(([id, m]) => `<button class="btn sm pri" data-a="kpiOpen:${id}:${m}">${esc(nameOf(id))}</button>`).join(' ')}</div>`;
+}
+
 KZS.reg({
-  homes: [{o: 11, f: homeTaker}, {o: 13, f: homeReviewer}],
+  homes: [{o: 11, f: homeTaker}, {o: 13, f: homeReviewer}, {o: 14, f: homeKpi}],
   acts: {
     srOpen: (id, d) => open(id, d),
     srEdit: (id, d) => { closeDr(); openFormFor(id, d); },
     srSend: (id, d) => send(id, d),
-    srSeen: (id, d) => seen(id, d)
+    srSeen: (id, d) => seen(id, d),
+    kpiOpen: (id, m) => openKpi(id, m),
+    kpiSave: (id, m, st) => kpiSave(id, m, st)
   }
 });
-KZS.sales = {open, listHTML, mineHTML, badge, taker};
+KZS.sales = {open, listHTML, mineHTML, badge, taker, openKpi, kpiListHTML, kpiViewHTML, kpiBadge};
 })();

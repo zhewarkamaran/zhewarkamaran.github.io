@@ -23,7 +23,7 @@ const DAY_S = ['یەک', 'دوو', 'سێ', 'چوار', 'پێنج', 'هەینی',
 const Z = {
   K: null, env: 'live', started: false, sig: '', role: 'none', uid: '', u: null, owner: false, shown: false,
   set: C.fixSettings(), setOK: null, tpls: {}, emps: new Map(), users: new Map(), dir: {}, prof: {},
-  attM: {}, evalM: {}, srepM: {}, req: new Map(), ledger: new Map(), mres: new Map(),
+  attM: {}, evalM: {}, srepM: {}, mkpi: new Map(), req: new Map(), ledger: new Map(), mres: new Map(),
   sugg: new Map(), cmp: new Map(), cmpstat: new Map(), warn: new Map(), ann: new Map(), alerts: new Map(), eom: new Map(), survey: new Map(),
   keys: null, vault: null, monthSubs: {}, denied: {},
   view: 'home', tab: {}, mon: {}, dayv: {}, hold: false, viewAs: null
@@ -102,7 +102,7 @@ function stopAll() {
   Object.values(Z.monthSubs).forEach(u => { try { u(); } catch (e) {} }); Z.monthSubs = {};
 }
 function resetData() {
-  Object.assign(Z, {set: C.fixSettings(), setOK: null, tpls: {}, emps: new Map(), users: new Map(), dir: {}, prof: {}, attM: {}, evalM: {}, srepM: {}, req: new Map(), ledger: new Map(), mres: new Map(),
+  Object.assign(Z, {set: C.fixSettings(), setOK: null, tpls: {}, emps: new Map(), users: new Map(), dir: {}, prof: {}, attM: {}, evalM: {}, srepM: {}, mkpi: new Map(), req: new Map(), ledger: new Map(), mres: new Map(),
     sugg: new Map(), cmp: new Map(), cmpstat: new Map(), warn: new Map(), ann: new Map(), alerts: new Map(), eom: new Map(), survey: new Map(), keys: null, vault: null, denied: {}});
 }
 function subscribeAll() {
@@ -110,6 +110,7 @@ function subscribeAll() {
   sub(dref('meta/settings'), s => { Z.set = C.fixSettings(s.exists ? conv(s.data()) : null); Z.setOK = !!s.exists; syncPill(s); }, 'settings');
   sub(dref('meta/dir'), s => { Z.dir = s.exists ? (conv(s.data()).e || {}) : {}; }, 'dir');
   sub(cref('tpl'), s => { Z.tpls = C.withSalesRep(Object.fromEntries(s.docs.map(d => [d.id, conv(d.data())]))); }, 'tpl');
+  if (isBoss() || (R() === 'sup' && team().length)) sub(isBoss() ? cref('mkpi') : cref('mkpi').where('emp', 'in', team().slice(0, 30)), s => { Z.mkpi = docsMap(s); }, 'mkpi');   // the branch salesperson's monthly forms
   sub(cref('ann'), s => { Z.ann = docsMap(s); }, 'ann');
   if (r === 'owner' || r === 'exec') {
     sub(cref('emp'), s => { Z.emps = docsMap(s); }, 'emp');
@@ -360,6 +361,7 @@ function empFormHTML(e, isNew) {
     <div class="grid3"><div class="fld"><label for="eD">بەش</label><select id="eD">${Z.set.depts.map(d => opt(d.id, d.n, d.id === a.d)).join('')}</select></div>
     <div class="fld"><label for="eP">پۆست</label><select id="eP">${Z.set.pos.map(p => opt(p.id, p.n, p.id === a.p)).join('')}</select></div>
     <div class="fld"><label for="eSup">سەرپەرشتیار</label><select id="eSup">${opt('', 'هیچ (بەڕێوەبەری کارگە)', !a.sup)}${opt('exec', 'بینەر (بەڕێوەبەری جێبەجێکار)', a.sup === 'exec')}${sups.map(s => opt(s.id, s.n, s.id === a.sup)).join('')}</select></div>
+    <div class="fld"><label for="ePl">شوێنی کار (بۆ هاتن و ڕۆیشتن)</label><select id="ePl">${opt('', 'کارگە', !a.pl)}${(Z.set.places || []).map(x => opt(x.id, x.n, a.pl === x.id)).join('')}</select></div>
     <div class="fld"><label for="eSh">دەوام</label><select id="eSh">${Z.set.shifts.map(s => opt(s.id, `${s.n} ${LTR(s.s + '–' + s.e)}`, s.id === a.sh)).join('')}</select></div>
     <div class="fld"><label for="eLd">ڕۆژی مۆڵەت لە ساڵێکدا</label><input id="eLd" inputmode="decimal" value="${esc(a.ld ?? 20)}"><span class="hint" style="margin:0">دەوامی تەواو 20، نیو دەوام 10</span></div>
     <div class="fld"><label for="eDh">درێژی ڕۆژی کار (کاتژمێر)</label><input id="eDh" inputmode="decimal" value="${esc(a.dh ?? 8)}"></div></div>
@@ -376,12 +378,16 @@ function empFormHTML(e, isNew) {
     <div class="fld"><label>شارەزایی لە بەشەکانی تر (بۆ جێگرتنەوە)</label><div class="chk2">${Z.set.depts.map(d => `<label><input type="checkbox" class="eSk" value="${esc(d.id)}"${(e.skills || []).includes(d.id) ? ' checked' : ''}> ${esc(d.n)}</label>`).join('')}</div></div>
   </form>`;
 }
+/* one place of work in the settings */
+const plRow = x => `<div class="box plrow" data-pl="${esc(x.id)}"><div class="grid3"><div class="fld"><label>ناو</label><input class="plN" value="${esc(x.n || '')}" placeholder="بۆ نموونە بازاڕی هەڵەبجە"></div><div class="fld"><label>شوێن (بەستەری Google Maps یان پانی و درێژی)</label><input class="plLoc" dir="ltr" value="${x.lat != null ? esc(x.lat + ', ' + x.lng) : ''}"></div><div class="fld"><label>نیوەتیرە (مەتر)</label><input class="plR" inputmode="numeric" value="${esc(x.r ?? 100)}"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-a="plHere:${esc(x.id)}">شوێنی ئێستام</button>${x.lat != null ? `<a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(x.lat + ',' + x.lng)}">بینین لەسەر نەخشە</a>` : ''}<button type="button" class="btn sm" data-a="rmRow">لابردن</button></div><p class="hint plMsg" style="margin:6px 0 0">${x.lat == null && x.n ? '⚠ شوێنەکەی هێشتا دیاری نەکراوە' : ''}</p></div>`;
+
 /* what changed between two assignments, in words */
 function asgDiff(p, x) {
   const ch = [], sn = id => id ? nameOf(id) : 'بەڕێوەبەری کارگە';
   if (p.p !== x.p) ch.push(`${posN(p.p)} ← ${posN(x.p)}`);
   if (p.d !== x.d) ch.push(`بەش: ${deptN(p.d)} ← ${deptN(x.d)}`);
   if ((p.sup || '') !== (x.sup || '')) ch.push(`سەرپەرشتیار: ${sn(p.sup)} ← ${sn(x.sup)}`);
+  if ((p.pl || '') !== (x.pl || '')) ch.push(`شوێنی کار: ${C.placeOf(Z.set, p.pl).n} ← ${C.placeOf(Z.set, x.pl).n}`);
   if (p.sh !== x.sh) ch.push(`دەوام: ${C.shiftOf(Z.set, p.sh).n} ← ${C.shiftOf(Z.set, x.sh).n}`);
   if (+p.ld !== +x.ld || +p.dh !== +x.dh) ch.push(`مۆڵەت ${p.ld}/${p.dh}ک ← ${x.ld}/${x.dh}ک`);
   if (!!p.oc !== !!x.oc) ch.push(x.oc ? 'بەپێی پێویست' : 'دەوامی ڕێک');
@@ -407,7 +413,7 @@ function openEmp(id) {
   const foot = `<button class="btn pri" data-a="empSave:${esc(id)}">پاشەکەوتکردن</button>${cur ? `<button class="btn warn" data-a="empEnd:${esc(id)}">کۆتایی خزمەت</button>` : `<button class="btn" data-a="empBack:${esc(id)}">دامەزراندنەوە</button>`}${!u && e.em ? `<button class="btn" data-a="invite:${esc(id)}">ناردنی بەستەری چوونەژوورەوە</button>` : ''}<button class="btn" data-a="empFile:${esc(id)}">فایلی تەواو</button><button class="btn" data-close>داخستن</button>`;
   openForm('emp:' + id, e.n, info + empFormHTML(e, false) + '<h4>مێژووی پۆست</h4>' + empHistHTML(e) + extra, foot);
   wireEmpForm();
-  const f = $('#sEmpF'); const watchA = () => { const a2 = C.asg(e, today()) || {}; const ch = ['eD', 'eP', 'eSup', 'eSh', 'eLd', 'eDh'].some(k => String($('#' + k).value) !== String({eD: a2.d, eP: a2.p, eSup: a2.sup || '', eSh: a2.sh, eLd: a2.ld, eDh: a2.dh}[k])) || $('#eOc').checked !== !!a2.oc; $('#eFromW').hidden = !ch; };
+  const f = $('#sEmpF'); const watchA = () => { const a2 = C.asg(e, today()) || {}; const ch = ['eD', 'eP', 'eSup', 'ePl', 'eSh', 'eLd', 'eDh'].some(k => String($('#' + k).value) !== String({eD: a2.d, eP: a2.p, eSup: a2.sup || '', ePl: a2.pl || '', eSh: a2.sh, eLd: a2.ld, eDh: a2.dh}[k])) || $('#eOc').checked !== !!a2.oc; $('#eFromW').hidden = !ch; };
   f.addEventListener('input', watchA); f.addEventListener('change', watchA);
 }
 function wireEmpForm() {
@@ -420,7 +426,7 @@ function readEmpForm() {
   const v = id => $('#' + id).value.trim();
   return {n: norm(v('eN')), nl: v('eNl'), ph: v('ePh'), em: v('eEm').toLowerCase(), hire: v('eHire'), svc: v('eSvc') ? num(v('eSvc')) : '', cend: v('eCend'),
     skills: $$('.eSk').filter(x => x.checked).map(x => x.value), role: $('#eRole').checked ? 'sup' : 'emp',
-    a: {d: v('eD'), p: v('eP'), sup: v('eSup'), sh: v('eSh'), ld: num(v('eLd')) || 0, dh: num(v('eDh')) || 8, oc: $('#eOc').checked}};
+    a: {d: v('eD'), p: v('eP'), sup: v('eSup'), pl: v('ePl'), sh: v('eSh'), ld: num(v('eLd')) || 0, dh: num(v('eDh')) || 8, oc: $('#eOc').checked}};
 }
 async function saveEmp(id) {
   if (!guardOwner()) return;
@@ -437,7 +443,7 @@ async function saveEmp(id) {
   if (isNew) { const st = $('#eStart').value || today(); e.hist = [Object.assign({f: st}, f.a)]; e.on = true; e.log = [logLine('زیادکرا', posN(f.a.p))]; e.at = isoNow(); }
   else {
     const cur = C.asg(e, today());
-    const changed = cur && ['d', 'p', 'sup', 'sh', 'ld', 'dh', 'oc'].some(k => String(cur[k] ?? '') !== String(f.a[k] ?? ''));
+    const changed = cur && ['d', 'p', 'sup', 'pl', 'sh', 'ld', 'dh', 'oc'].some(k => String(cur[k] ?? '') !== String(f.a[k] ?? ''));
     if (changed) {
       const from = $('#eFrom').value || today();
       const sorted = e.hist.slice().sort((x, y) => x.f < y.f ? -1 : 1), last = sorted[sorted.length - 1];
@@ -650,6 +656,8 @@ function viewSet() {
   <div class="box"><h3>شوێنی کارگە بۆ تۆمارکردنی هاتن و ڕۆیشتن</h3><p class="hint">شوێن تەنها لە ساتی داگرتنی دوگمەکەدا دەپشکنرێت، بەبێ شوێنکەوتنی بەردەوام. لە دەرەوەی بازنەکە، تۆمارەکە بە نیشانەی ⚠ «دەرەوەی شوێن» دەچێت بۆ سەرپەرشتیار.</p>
     <div class="grid3"><div class="fld"><label for="gLat">Latitude</label><input id="gLat" dir="ltr" value="${esc(s.geo.lat ?? '')}"></div><div class="fld"><label for="gLng">Longitude</label><input id="gLng" dir="ltr" value="${esc(s.geo.lng ?? '')}"></div><div class="fld"><label for="gR">نیوەتیرە (مەتر)</label><input id="gR" inputmode="numeric" value="${esc(s.geo.r ?? 150)}"></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-a="geoHere">شوێنی کارگە لێرەوە دیاری بکە</button>${s.geo.lat != null ? `<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(s.geo.lat + ',' + s.geo.lng)}">بینین لەسەر نەخشە</a>` : ''}</div><p class="hint" id="geoMsg"></p></div>
+  <div class="box"><h3>شوێنەکانی تری کار (لق)</h3><p class="hint">بۆ کارمەندێک کە لە دەرەوەی کارگە کار دەکات (بۆ نموونە دوکانێک). لە فایلی کارمەندەکەدا «شوێنی کار» هەڵبژێرە. شوێن: بەستەری Google Maps یان «35.17, 45.98» دابنێ، یان کاتێک لەوێیت «شوێنی ئێستام» دابگرە.</p>
+    <div id="stPl">${(s.places || []).map(x => plRow(x)).join('')}</div><button type="button" class="btn sm" data-a="addPlace">+ شوێنی کار</button></div>
   <div class="box"><h3>دواکەوتن و لەبیرچوونی ڕۆیشتن</h3><div class="grid3"><div class="fld"><label for="pA">تا چەند خولەک دواکەوتن = 4</label><input id="pA" inputmode="numeric" value="${s.punct[0]}"></div><div class="fld"><label for="pB">تا چەند خولەک = 3</label><input id="pB" inputmode="numeric" value="${s.punct[1]}"></div><div class="fld"><label for="pC">تا چەند خولەک = 2 (زیاتر = 1)</label><input id="pC" inputmode="numeric" value="${s.punct[2]}"></div>
     <div class="fld"><label for="fA">«ڕۆیشتن تۆمار نەکراوە» چەند خولەک دوای کۆتایی دەوام دەردەکەوێت</label><input id="fA" inputmode="numeric" value="${s.forgotAfter}"></div></div><p class="hint">لە کاتی خۆی = 5 · نەهاتن بێ مۆڵەت = 0 · ڕۆیشتنی زوو بێ مۆڵەت = 1.</p></div>
   <button class="btn pri" data-a="saveTime">پاشەکەوتکردن</button>`;
@@ -735,7 +743,7 @@ const ACT = {
   devNo: uid => devDecision(uid, false),
   devReset: uid => devReset(uid),
   skill: (id, d) => toggleSkill(id, d),
-  rmRow: el => { el.closest('.rowx, tr').remove(); Z.hold = true; },
+  rmRow: el => { el.closest('.plrow, .rowx, tr').remove(); Z.hold = true; },
   addDept: () => { $('#stDepts').insertAdjacentHTML('beforeend', `<div class="rowx" data-id="d${rid(5)}"><input class="sdN" aria-label="ناوی بەش"><button type="button" class="xb" data-a="rmRow">×</button></div>`); Z.hold = true; },
   saveDepts: () => { const depts = rowsOf('#stDepts').map(r => ({id: r.dataset.id, n: norm($('.sdN', r).value)})).filter(d => d.n); if (!depts.length) return toast('بەلایەنی کەمەوە یەک بەش پێویستە', true); Z.hold = false; saveSettings({depts}); },
   addPos: async () => {
@@ -755,14 +763,29 @@ const ACT = {
     navigator.geolocation.getCurrentPosition(p => { $('#gLat').value = p.coords.latitude.toFixed(6); $('#gLng').value = p.coords.longitude.toFixed(6); m.textContent = `دۆزرایەوە (وردی ±${Math.round(p.coords.accuracy)} مەتر). بۆ تۆمارکردن «پاشەکەوتکردن» دابگرە.`; Z.hold = true; },
       e => { m.textContent = e.code === 1 ? 'ڕێگە بە دۆزینەوەی شوێن نەدراوە؛ لە ڕێکخستنەکانی وێبگەڕ ڕێگەی بدە.' : 'شوێن نەدۆزرایەوە، دووبارە هەوڵ بدەرەوە.'; }, {enableHighAccuracy: true, timeout: 20000, maximumAge: 0});
   },
+  addPlace: () => { $('#stPl').insertAdjacentHTML('beforeend', plRow({id: 'pl' + rid(5), n: '', lat: null, lng: null, r: 100})); Z.hold = true; },
+  plHere: (id) => {
+    const r = $(`#stPl [data-pl="${id}"]`), m = $('.plMsg', r); m.textContent = 'شوێن دەپشکنرێت…';
+    if (!navigator.geolocation) { m.textContent = 'ئەم ئامێرە شوێن نادۆزێتەوە.'; return; }
+    navigator.geolocation.getCurrentPosition(p => { $('.plLoc', r).value = p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6); m.textContent = `دۆزرایەوە (وردی ±${Math.round(p.coords.accuracy)} مەتر). «پاشەکەوتکردن» دابگرە.`; Z.hold = true; },
+      e => { m.textContent = e.code === 1 ? 'ڕێگە بە دۆزینەوەی شوێن نەدراوە.' : 'شوێن نەدۆزرایەوە، دووبارە هەوڵ بدەرەوە.'; }, {enableHighAccuracy: true, timeout: 20000, maximumAge: 0});
+  },
   saveTime: () => {
     const weekOff = $$('#stWo input').filter(x => x.checked).map(x => +x.value);
     const hol = $$('#stHol .rowx').map(r => ({d: $('.hD', r).value, n: norm($('.hN', r).value)})).filter(x => x.d);
     const lat = $('#gLat').value.trim(), lng = $('#gLng').value.trim();
     const geo = {lat: lat === '' ? null : num(lat), lng: lng === '' ? null : num(lng), r: Math.max(20, Math.round(num($('#gR').value) || 150))};
+    const places = [];
+    for (const r of $$('#stPl [data-pl]')) {
+      const n = norm($('.plN', r).value), t = $('.plLoc', r).value.trim(), ll = t ? C.parseLatLng(t) : null;
+      if (!n && !t) continue;
+      if (!n) return toast('ناوی شوێنی کار بنووسە', true);
+      if (t && !ll) return toast(`شوێنی «${n}» نەناسرایەوە: بەستەری تەواوی Google Maps یان «35.17, 45.98» دابنێ`, true);
+      places.push({id: r.dataset.pl, n, lat: ll ? ll.lat : null, lng: ll ? ll.lng : null, r: Math.max(20, Math.round(num($('.plR', r).value) || 100))});
+    }
     const punct = [num($('#pA').value), num($('#pB').value), num($('#pC').value)].map(x => Math.max(0, Math.round(x)));
     if (!(punct[0] <= punct[1] && punct[1] <= punct[2])) return toast('سنوورەکانی دواکەوتن دەبێت بە ڕیز گەورە ببن', true);
-    Z.hold = false; saveSettings({weekOff, hol, geo, punct, forgotAfter: Math.max(0, Math.round(num($('#fA').value)))});
+    Z.hold = false; saveSettings({weekOff, hol, geo, places, punct, forgotAfter: Math.max(0, Math.round(num($('#fA').value)))});
   },
   saveLeave: () => {
     const L = Object.assign({}, Z.set.leave, {mode: $('#lMode').value === 'month' ? 'month' : 'period', defDays: num($('#lDays').value) || 20, defHours: num($('#lHours').value) || 8, probM: Math.max(0, Math.round(num($('#lProb').value))), start: $('#lStart').value,
@@ -826,7 +849,7 @@ async function seedAll() {
 }
 
 /* ---------- backup ---------- */
-const COLS = ['emp', 'users', 'att', 'req', 'ledger', 'eval', 'srep', 'mres', 'sugg', 'cmp', 'cmpstat', 'warn', 'ann', 'alerts', 'eom', 'survey', 'tpl', 'files'];
+const COLS = ['emp', 'users', 'att', 'req', 'ledger', 'eval', 'srep', 'mkpi', 'mres', 'sugg', 'cmp', 'cmpstat', 'warn', 'ann', 'alerts', 'eom', 'survey', 'tpl', 'files'];
 async function backup() {
   if (!guardOwner()) return;
   try {

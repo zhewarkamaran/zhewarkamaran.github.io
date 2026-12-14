@@ -70,7 +70,8 @@ const DEF = {
     {id: 'master', n: 'وەستای بەرهەمهێنان'},
     {id: 'dataentry', n: 'بەرپرسی داتا ئێنتری'},
     {id: 'store', n: 'کۆگا و ئۆپەراسیۆن'},
-    {id: 'seller', n: 'فرۆشیار'}
+    {id: 'seller', n: 'فرۆشیار'},
+    {id: 'bseller', n: 'فرۆشیاری لق'}
   ],
   shifts: [
     {id: 'day', n: 'دەوامی ئاسایی', s: '08:00', e: '17:00', bs: '12:00', bm: 60},
@@ -92,6 +93,7 @@ const DEF = {
   punct: [5, 15, 30],
   forgotAfter: 120,
   geo: {lat: null, lng: null, r: 150},
+  places: [],   // other places of work (a branch shop): {id, n, lat, lng, r}; the factory is geo
   showDaily: true,
   binarCounts: true,
   evalLockH: 12
@@ -102,6 +104,8 @@ function fixSettings(s) {
   o.geo = Object.assign({}, DEF.geo, (s || {}).geo || {});
   for (const k of ['depts', 'pos', 'shifts', 'ltypes', 'reasons', 'weekOff', 'punct']) if (!Array.isArray(o[k]) || !o[k].length) o[k] = JSON.parse(JSON.stringify(DEF[k]));
   if (!Array.isArray(o.hol)) o.hol = [];
+  if (!Array.isArray(o.places)) o.places = [];
+  if (!o.pos.some(x => x.id === 'bseller')) o.pos.push({id: 'bseller', n: 'فرۆشیاری لق'});
   return o;
 }
 
@@ -293,7 +297,7 @@ function verAt(tpl, date) {
 }
 function critsAt(tpls, posId, date) {
   const c = verAt(tpls._common, date), p = verAt(tpls[posId], date), rep = (p && p.rep) || '';
-  const cl = (c ? c.c : []).filter(x => !rep || x.auto);   // a report-based position keeps only the automatic shared criteria (punctuality)
+  const cl = (c ? c.c : []).filter(x => !rep || (rep === 'sales' && x.auto));   // the daily report keeps punctuality; the monthly form has no shared criteria
   return {cv: c ? c.f : '', pv: p ? p.f : '', rep, list: [...cl.map(x => Object.assign({g: 'c'}, x)), ...(p ? p.c : []).map(x => Object.assign({g: 'p'}, x))]};
 }
 
@@ -312,13 +316,50 @@ const repVersion = () => ({f: SREP.from, rep: 'sales', c: SREP_TASKS.map(([id, n
 function withSalesRep(tpls) {
   const t = Object.assign({n: 'فرۆشیار'}, tpls[SREP.pos] || {});
   t.v = [...(t.v || []).filter(x => x.f < SREP.from), repVersion()];
-  return Object.assign({}, tpls, {[SREP.pos]: t});
+  const k = Object.assign({n: 'فرۆشیاری لق'}, tpls[MKPI.pos] || {}), kv = kpiVersion();
+  k.v = [...(k.v || []).filter(x => x.f < kv.f), kv];
+  return Object.assign({}, tpls, {[SREP.pos]: t, [MKPI.pos]: k});
 }
 const repTaker = (e, d) => { const a = asg(e, d); return !!a && a.p === SREP.pos && d >= SREP.from; };
 function repEval(r, closed) {
   if (!r && !closed) return null;
   return {rep: true, s: Object.fromEntries(SREP_TASKS.map(([id]) => [id, r && r.t && r.t[id] === true ? 5 : 1]))};
 }
+/* ---------- a place of work: the factory (geo) or a branch (places); an assignment names it in pl ---------- */
+function placeOf(set, pl) {
+  const p = pl && ((set || {}).places || []).find(x => x.id === pl);
+  const g = (set || {}).geo || {};
+  return p ? {id: p.id, n: p.n, lat: p.lat, lng: p.lng, r: p.r} : {id: '', n: 'کارگە', lat: g.lat, lng: g.lng, r: g.r};
+}
+/* coordinates from a Google Maps link or «35.17, 45.98» */
+function parseLatLng(t) {
+  t = String(t || '').trim();
+  const pats = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /@(-?\d+\.\d+),(-?\d+\.\d+)/, /[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i, /^(-?\d{1,2}\.\d+)\s*[,،]\s*(-?\d{1,3}\.\d+)$/];
+  for (const re of pats) { const m = t.match(re); if (m) { const lat = +m[1], lng = +m[2]; if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return {lat: +lat.toFixed(6), lng: +lng.toFixed(6)}; } }
+  return null;
+}
+
+/* ---------- the branch salesperson's monthly form «فۆرمی هەڵسەنگاندنی مانگانەی فرۆشیار» ----------
+   From MKPI.from the evaluation of the position MKPI.pos is one form a month, filled in by the supervisor (for محەمەد: بینەر):
+   four criteria with their weights, the total out of 100 is the month's result, no daily evaluation. */
+const MKPI = {pos: 'bseller', from: '2026-12', tg: {sales: 7000000, honey: 3}};
+const MKPI_ROWS = [
+  {id: 'k1', n: 'تارگێتی گشتیی فرۆش', w: 40},
+  {id: 'k2', n: 'تارگێتی هەنگوین و هەمەچەشنی', w: 30},
+  {id: 'k3', n: 'نەبوونی گەڕانەوە و ڕازیبوونی کڕیار', w: 20},
+  {id: 'k4', n: 'سیستەم و ڕێکخستنی دوکان', w: 10}];
+const MKPI_BANDS = [
+  [85, 'نموونەیی / زۆر باش', 'تارگێتەکانی مانگەکەی بە تەواوی و بە شێوەیەکی تەندروست جێبەجێ کردووە.'],
+  [70, 'باش / پێویست بە باشترکردن', 'کارەکانی قبووڵکراون، بەڵام پێویستی بە کارکردنی زیاترە لە خاڵە لاوازەکاندا.'],
+  [-Infinity, 'لاواز', 'تارگێتی مانگانەی نەپێکاوە و پێویستە چاوخشاندنەوە بە شێوازی کارکردن و مانەوەیدا بکرێت.']];
+const kpiTotal = k => { if (!k || !k.s) return null; let t = 0, n = 0; for (const r of MKPI_ROWS) { const v = k.s[r.id]; if (v != null && v !== '' && isFinite(v)) { t += Math.min(r.w, Math.max(0, +v)); n++; } } return n ? Math.round(t * 10) / 10 : null; };
+const kpiBand = t => t == null ? null : MKPI_BANDS.find(b => t >= b[0]);
+function kpiTaker(e, m) {   // under the monthly form for that month: the position on its last day (or today, for the running month)
+  if (!e || m < MKPI.from) return false;
+  const days = monthDays(m), a = asg(e, days[days.length - 1]) || days.map(d => asg(e, d)).filter(Boolean).pop();
+  return !!a && a.p === MKPI.pos;
+}
+const kpiVersion = () => ({f: MKPI.from + '-01', rep: 'kpi', c: MKPI_ROWS.map(r => ({id: r.id, n: r.n, w: r.w, d: 'فۆرمی مانگانە: سەرپەرشتیار لە کۆتایی مانگ دەینووسێت'}))});
 const repConv = r => r && +r.vis > 0 ? Math.round(+r.buy / +r.vis * 1000) / 10 : null;
 const repDone = r => r && r.t ? SREP_TASKS.filter(([id]) => r.t[id] === true).length : 0;
 const wsum = list => sum(list, c => +c.w || 0);
@@ -424,7 +465,8 @@ const api = {OFF, pad, addDays, addMonths, dow, dayDiff, monthOf, nextMonth, mon
   MONTHS, DAYS, monthName, GRADES, grade, durTxt, hmTxt, DEF, fixSettings, asg, firstDay, shiftOf, shiftWork, isHol, isRest, workDays,
   attTimes, delayed, accrualNote, leaveOn, dayInfo, dayTotals, punct, CODE, periodOf, accrualStart, monthlyCredit, accruals, balance, useEntries, reqMinutes, noticeWarn,
   verAt, critsAt, wsum, dayScore, monthEval, distM, TPL_SEED, SCALE, seedTemplates,
-  SREP, SREP_TASKS, withSalesRep, repTaker, repEval, repConv, repDone};
+  SREP, SREP_TASKS, withSalesRep, repTaker, repEval, repConv, repDone,
+  placeOf, parseLatLng, MKPI, MKPI_ROWS, MKPI_BANDS, kpiTotal, kpiBand, kpiTaker};
 root.KZC = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -49,8 +49,8 @@ function locate() {
       e => res({nogps: true, err: e.code}), {enableHighAccuracy: true, timeout: 15000, maximumAge: 0});
   });
 }
-async function stamp() {
-  const g = Z.set.geo, rec = {t: TS(), c: Date.now(), dev: localDevice(), by: Z.uid, x: false};
+async function stamp(pl) {   // pl: the person's place of work (a branch), '' = the factory
+  const g = C.placeOf(Z.set, pl), rec = {t: TS(), c: Date.now(), dev: localDevice(), by: Z.uid, x: false};
   if (g && g.lat != null && g.lng != null) {
     const p = await locate();
     if (p.nogps) rec.nogps = true;
@@ -74,15 +74,15 @@ async function punch(kind, date) {
   punching = kind; paint(true);
   try {
     if (!asOwner && !u.dev) { await upd('users/' + Z.uid, {dev}); Z.u.dev = dev; }
-    const rec = await stamp();
-    const d = date || today(), id = `${me}_${d}`;
+    const d = date || today(), id = `${me}_${d}`, pl = (C.asg(E(me), d) || {}).pl || '', pn = C.placeOf(Z.set, pl).n;
+    const rec = await stamp(pl);
     const w = kind === 'in' ? put('att/' + id, {emp: me, date: d, ci: rec}) : upd('att/' + id, {co: rec});
     w.catch(() => {});
     const t = C.bHM(Date.now());
     toast(`${kind === 'in' ? 'هاتنت' : 'ڕۆیشتنت'} تۆمار کرا · ${t}${navigator.onLine ? '' : ' · کە ئینتەرنێت گەڕایەوە دەنێردرێت'}`);
     if (navigator.onLine === false && !asOwner && !rec.x && !rec.nogps) U.notify('sup', me, `${nameOf(me)} ${kind === 'in' ? 'هاتنی' : 'ڕۆیشتنی'} بێ ئینتەرنێت تۆمار کرد (کاتی مۆبایل ${t})؛ سەیری بکە`, {t: 'ئامادەبوون', link: '#s-att'});
-    if ((rec.x || rec.nogps) && !asOwner) U.notify('sup', me, `${nameOf(me)} ${kind === 'in' ? 'هاتنی' : 'ڕۆیشتنی'} ${rec.x ? `لە ${rec.dist} مەتر دوور لە کارگەوە` : 'بێ شوێن (GPS)'} تۆمار کرد؛ پەسەندکردنی دەوێت`, {t: 'ئامادەبوون', link: '#s-att'});
-    if (rec.x) setTimeout(() => toast(`⚠ ${rec.dist} مەتر دووریت لە کارگە؛ سەرپەرشتیار پەسەندی دەکات`, true), 2700);
+    if ((rec.x || rec.nogps) && !asOwner) U.notify('sup', me, `${nameOf(me)} ${kind === 'in' ? 'هاتنی' : 'ڕۆیشتنی'} ${rec.x ? `لە ${rec.dist} مەتر دوور لە ${pn}ەوە` : 'بێ شوێن (GPS)'} تۆمار کرد؛ پەسەندکردنی دەوێت`, {t: 'ئامادەبوون', link: '#s-att'});
+    if (rec.x) setTimeout(() => toast(`⚠ ${rec.dist} مەتر دووریت لە ${pn}؛ سەرپەرشتیار پەسەندی دەکات`, true), 2700);
     else if (rec.nogps) setTimeout(() => toast('⚠ شوێنەکەت نەدۆزرایەوە؛ سەرپەرشتیار پەسەندی دەکات', true), 2700);
   } catch (e) { /* the write function already showed the reason */ }
   finally { punching = ''; paint(true); }
@@ -234,7 +234,7 @@ function openDay(id, d) {
   const i = infoOf(id, d), att = attOf(id, d), s = statusOf(i);
   if (!i) return;
   const can = Z.viewAs ? Z.role === 'owner' : leads(id);
-  const src = x => !x ? '' : x.sv ? 'سەرپەرشتیار تۆماری کرد' : x.nogps ? 'بێ شوێن (GPS نەدۆزرایەوە)' : x.dist != null ? `${x.dist} مەتر لە کارگە (±${x.acc || '?'})${x.x ? ' · دەرەوەی بازنە' : ''}` : 'مۆبایل';
+  const src = x => !x ? '' : x.sv ? 'سەرپەرشتیار تۆماری کرد' : x.nogps ? 'بێ شوێن (GPS نەدۆزرایەوە)' : x.dist != null ? `${x.dist} مەتر لە ${esc(C.placeOf(Z.set, (C.asg(E(id), d) || {}).pl).n)} (±${x.acc || '?'})${x.x ? ' · دەرەوەی بازنە' : ''}` : 'مۆبایل';
   const late = x => C.delayed(x) ? ` · بێ ئینتەرنێت: کاتی مۆبایل ${C.bHM(x.c)}، گەیشتە سێرڤەر ${C.bHM(x.t)}` : '';
   let body = kv([['ڕۆژ', `${C.DAYS[C.dow(d)]} ${fmtD(d)}`], ['دەوام', esc(shN((i.a || {}).sh))], ['دۆخ', pill(s.t, s.c)],
     ['هاتن', i.code === 'P' ? `${hm(i.tin)}<br><small>${esc(src(att && att.ci) + late(att && att.ci))}</small>` : '–'], ['ڕۆیشتن', i.code === 'P' && i.tout != null ? `${hm(i.tout)}<br><small>${esc(src(att && att.co) + late(att && att.co))}</small>` : '–'],

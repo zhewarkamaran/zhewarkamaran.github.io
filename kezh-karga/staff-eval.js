@@ -24,7 +24,9 @@ const evaluees = () => {
 };
 const critsFor = (id, d) => { const a = A(id, d) || {}; return Object.assign(C.critsAt(Z.tpls, a.p, d), {p: a.p}); };
 /* a salesperson (from C.SREP.from) is judged by the daily report he fills in, not by scores */
-const isRep = (id, d) => !!critsFor(id, d).rep;
+const isRep = (id, d) => critsFor(id, d).rep === 'sales';
+const isKpi = (id, d) => critsFor(id, d).rep === 'kpi';   // the branch salesperson: one form a month, no daily evaluation
+const noDaily = (id, d) => !!critsFor(id, d).rep;      // not among the daily evaluation cards
 const evalFor = (id, d) => isRep(id, d) ? C.repEval(srepOf(id, d), isLocked(d)) : evalOf(id, d);
 const doneFor = (id, d) => isRep(id, d) ? !!srepOf(id, d) : !!evalOf(id, d);
 const evalScore = (id, d) => { const ev = evalFor(id, d), i = infoOf(id, d); if (!i || i.code !== 'P') return null; const cr = critsFor(id, d); return C.dayScore(cr.list, ev && ev.s, C.punct(i, Z.set)); };
@@ -106,7 +108,7 @@ async function saveOne(id, d, opts = {}) {
 function todayHTML() {
   let d = dayOf('ev'); needMonth(d.slice(0, 7));
   const owner = Z.role === 'owner' && !Z.viewAs;
-  const ids = evaluees().filter(id => (infoOf(id, d) || {}).code === 'P' && !isRep(id, d));
+  const ids = evaluees().filter(id => (infoOf(id, d) || {}).code === 'P' && !noDaily(id, d));
   const locked = isLocked(d), ro = locked && !owner;
   let h = `<div class="row-bar">${dayNav('ev', d)}<div class="tools">${ids.length && !ro ? '<button class="btn" data-a="evLikeAll">وەک دوێنێ بۆ هەموو</button><button class="btn pri" data-a="evSaveAll">پاشەکەوتکردنی هەموو</button>' : ''}</div></div>`;
   if (d > today()) return h + empty('ناتوانرێت ڕۆژێکی داهاتوو هەڵبسەنگێندرێت.');
@@ -122,7 +124,7 @@ function statusHTML() {
   let h = `<div class="row-bar">${dayNav('evs', d)}</div><p class="hint">کێ هەڵسەنگاندنی ڕۆژانەی تیمەکەی تەواو کردووە. هەر کارتێک بکەرەوە بۆ بینین یان گۆڕینی نمرەکان.</p>`;
   const groups = [...supervisors().map(s => ({who: s.id, n: s.n, ids: people(d).filter(x => (C.asg(x, d) || {}).sup === s.id).map(x => x.id)})), {who: 'exec', n: 'بینەر (بەڕێوەبەری جێبەجێکار)', ids: people(d).filter(x => (C.asg(x, d) || {}).sup === 'exec').map(x => x.id)}, {who: '', n: 'بەڕێوەبەری کارگە (خۆت)', ids: people(d).filter(x => !(C.asg(x, d) || {}).sup).map(x => x.id)}];
   for (const g of groups.filter(g => g.who !== 'exec' || g.ids.length)) {
-    const pres = g.ids.filter(id => (infoOf(id, d) || {}).code === 'P'), done = pres.filter(id => doneFor(id, d)), miss = pres.filter(id => !doneFor(id, d));
+    const pres = g.ids.filter(id => (infoOf(id, d) || {}).code === 'P' && !isKpi(id, d)), done = pres.filter(id => doneFor(id, d)), miss = pres.filter(id => !doneFor(id, d));
     h += `<div class="box"><div class="row-bar"><h3 style="margin:0">${esc(g.n)}</h3>${pres.length ? (miss.length ? `<span class="tag w">${done.length} لە ${pres.length}</span>` : '<span class="tag g">✓ تەواو</span>') : '<span class="tag">کەس ئامادە نەبوو</span>'}</div>${pres.length ? `<div class="chk2" style="margin-top:8px">${pres.map(id => { const s = evalScore(id, d); return `<button class="cf" data-a="evOpen:${id}:${d}">${esc(nameOf(id))}${isRep(id, d) ? ' · ڕاپۆرت' : ''} ${doneFor(id, d) ? `<b class="score" style="font-size:14px">${fmt1(s)}</b>` : '<span class="short-txt">✗</span>'}</button>`; }).join('')}</div>` : ''}</div>`;
   }
   return h;
@@ -130,7 +132,7 @@ function statusHTML() {
 function gridHTML(ids, m) {
   if (!monthReady(m)) { needMonth(m); return '<p class="hint">دەهێنرێت…</p>'; }
   const days = C.monthDays(m).filter(d => !C.isRest(Z.set, d));
-  const rows = ids.filter(id => E(id) && days.some(d => C.asg(E(id), d)));
+  const rows = ids.filter(id => E(id) && days.some(d => C.asg(E(id), d)) && !C.kpiTaker(E(id), m));
   if (!rows.length) return empty('هیچ کەسێک نییە.');
   const body = rows.map(id => {
     const res = monthRes(id, m);
@@ -141,6 +143,12 @@ function gridHTML(ids, m) {
 }
 function monthRes(id, m) {
   const e = E(id); if (!e) return {segs: [], score: null};
+  if (C.kpiTaker(e, m)) {
+    const k = Z.mkpi.get(`${id}_${m}`) || null, total = C.kpiTotal(k), b = C.kpiBand(total);
+    const present = C.monthDays(m).filter(d => d <= today() && (infoOf(id, d) || {}).code === 'P').length;
+    return {kpi: true, present, segs: [], form: k ? {tg: k.tg || null, r: k.r || {}, s: k.s || {}, nt: k.nt || {}, strong: k.strong || '', improve: k.improve || '', supN: k.supN || '', fd: k.fd || '', st: k.st || 'draft'} : null,
+      score: total == null ? null : Math.round(total / 20 * 100) / 100, pct: total, grade: b ? {g: '', n: b[1]} : null};
+  }
   const infos = {}, evals = {};
   for (const d of C.monthDays(m)) { if (d > today()) break; infos[d] = infoOf(id, d); const ev = evalFor(id, d); if (ev) evals[d] = ev; }
   return C.monthEval({e, month: m, infos, evals, tpls: Z.tpls, set: Z.set, upTo: today()});
@@ -155,12 +163,13 @@ function resultsHTML() {
   const rows = ids.map(id => { const live = monthRes(id, m), saved = Z.mres.get(`${m}_${id}`); return {id, live, saved}; }).sort((a, b) => (b.live.score ?? -1) - (a.live.score ?? -1));
   h += `<div class="scroll"><table class="tbl stack"><thead><tr><th>#</th><th>ناوی کارمەند</th><th>نمرەی کۆتایی (5)</th><th>ڕێژەی سەدی</th><th>پلە</th><th>ڕۆژی ئامادە</th><th>دۆخ</th><th></th></tr></thead><tbody>${rows.map((x, k) => {
     const s = x.saved, st = !s ? '<span class="tag">هێشتا پاشەکەوت نەکراوە</span>' : s.st === 'pub' ? `<span class="tag g">بڵاوکراوەتەوە</span>${s.app ? ' <span class="tag w">ناڕەزایی هەیە</span>' : ''}${s.rep ? ' <span class="tag">وەڵام دراوەتەوە</span>' : ''}` : '<span class="tag w">ڕەشنووس</span>';
-    const pres = x.live.segs.reduce((t, g) => t + g.present, 0);
-    return `<tr><td class="n">${k + 1}</td><td>${esc(nameOf(x.id))}</td><td class="n"><b class="score" style="font-size:18px">${fmt1(x.live.score)}</b>${s && s.score != null && Math.abs(s.score - (x.live.score ?? 0)) > 0.005 ? `<br><small>پاشەکەوتکراو: ${fmt1(s.score)}</small>` : ''}</td><td class="n">${pct0(x.live.pct)}</td><td>${grTag(x.live.score)} <small>${esc(x.live.grade ? x.live.grade.n : '')}</small></td><td class="n">${pres}</td><td>${st}</td><td><button class="btn sm" data-a="mresOpen:${m}:${x.id}">وردەکاری</button></td></tr>`;
+    const pres = x.live.kpi ? x.live.present : x.live.segs.reduce((t, g) => t + g.present, 0);
+    return `<tr><td class="n">${k + 1}</td><td>${esc(nameOf(x.id))}</td><td class="n"><b class="score" style="font-size:18px">${fmt1(x.live.score)}</b>${s && s.score != null && Math.abs(s.score - (x.live.score ?? 0)) > 0.005 ? `<br><small>پاشەکەوتکراو: ${fmt1(s.score)}</small>` : ''}</td><td class="n">${pct0(x.live.pct)}</td><td>${x.live.kpi ? '' : grTag(x.live.score)} <small>${esc(x.live.grade ? x.live.grade.n : '')}</small>${x.live.kpi ? ' <small class="hint">(فۆرمی مانگانە)</small>' : ''}</td><td class="n">${pres}</td><td>${st}</td><td><button class="btn sm" data-a="mresOpen:${m}:${x.id}">وردەکاری</button></td></tr>`;
   }).join('')}</tbody></table></div>`;
   return h;
 }
 function mresDetailHTML(id, m, res) {
+  if (res.kpi && KZS.sales) return KZS.sales.kpiViewHTML(id, m, res.form);
   const segs = res.segs || [];
   if (!segs.length) return empty('لەم مانگەدا هیچ ڕۆژێکی ئامادەبوون یان هەڵسەنگاندن نییە.');
   return segs.map(g => `<div class="box"><h3>${esc(posN(g.p))} <small style="color:var(--mut);font-size:14px">${fmtD(g.from)} – ${fmtD(g.to)} · ${g.present} ڕۆژی ئامادە</small></h3>
@@ -170,7 +179,7 @@ function openMres(m, id) {
   const live = monthRes(id, m), s = Z.mres.get(`${m}_${id}`);
   const owner = Z.role === 'owner' && !Z.viewAs;
   const res = owner || !s ? live : s;
-  let body = kv([['کارمەند', esc(nameOf(id))], ['مانگ', esc(C.monthName(m))], ['نمرەی کۆتایی', `<b class="score">${fmt1(res.score)}</b> / 5`], ['ڕێژە', pct0(res.pct)], ['پلە', `${grTag(res.score)} ${esc(res.grade ? res.grade.n : C.grade(res.score)?.n || '')}`]]) + mresDetailHTML(id, m, res);
+  let body = kv([['کارمەند', esc(nameOf(id))], ['مانگ', esc(C.monthName(m))], res.kpi ? ['نمرەی کۆتایی (فۆرمی مانگانە)', `<b class="score">${res.pct ?? '–'}</b> / 100`] : ['نمرەی کۆتایی', `<b class="score">${fmt1(res.score)}</b> / 5`], res.kpi ? null : ['ڕێژە', pct0(res.pct)], ['پلە', `${res.kpi ? '' : grTag(res.score)} ${esc(res.grade ? res.grade.n : C.grade(res.score)?.n || '')}`]]) + mresDetailHTML(id, m, res);
   if (s && s.note) body += `<div class="infobox"><b>تێبینیی بەڕێوەبەر:</b> ${esc(s.note)}</div>`;
   if (s && s.app) body += `<div class="warnbox"><b>ناڕەزایی کارمەند</b> (${fmtD((s.app.at || '').slice(0, 10))})<div class="cmsg">${esc(s.app.txt)}</div>${s.rep ? `<b>وەڵام:</b><div class="cmsg">${esc(s.rep.txt)}</div>` : ''}</div>`;
   const foot = [];
@@ -185,7 +194,7 @@ function openMres(m, id) {
 }
 function mresDoc(m, id, st, note) {
   const live = monthRes(id, m), s = Z.mres.get(`${m}_${id}`);
-  const doc = {emp: id, m, segs: live.segs, score: live.score, pct: live.pct, grade: live.grade, st, note: note ?? ((s && s.note) || ''), by: Z.uid, up: isoNow()};
+  const doc = {emp: id, m, segs: live.segs, score: live.score, pct: live.pct, grade: live.grade, kpi: !!live.kpi, form: live.form || null, st, note: note ?? ((s && s.note) || ''), by: Z.uid, up: isoNow()};
   if (st === 'pub') doc.pubAt = s && s.st === 'pub' && s.pubAt ? TSAT(s.pubAt) : TS();
   return doc;
 }
@@ -222,6 +231,7 @@ async function mresReply(m, id) {
 function openEval(id, d) {
   needMonth(d.slice(0, 7));
   if (isRep(id, d) && KZS.sales) return KZS.sales.open(id, d);
+  if (isKpi(id, d) && KZS.sales) return KZS.sales.openKpi(id, d.slice(0, 7));
   const owner = Z.role === 'owner' && !Z.viewAs;
   const canEdit = owner || (!Z.viewAs && rates(id) && !isLocked(d));
   const ev = evalOf(id, d);
@@ -254,13 +264,15 @@ function viewEval() {
   const owner = Z.role === 'owner';
   const ids = isBoss() ? people().map(e => e.id) : team();
   const repIds = ids.filter(id => C.repTaker(E(id), today()));   // salespeople: their daily report is their evaluation
-  const rater = r !== 'exec' ? r !== 'sup' || team().some(id => !isRep(id, today())) : team().some(id => !isRep(id, today()));
-  const t = curTab('eval', rater ? 'today' : repIds.length ? 'srep' : 'status');
+  const kpiIds = ids.filter(id => C.kpiTaker(E(id), today().slice(0, 7)) || C.kpiTaker(E(id), C.addMonths(today().slice(0, 7) + '-01', -1).slice(0, 7)));   // branch salespeople: a monthly form
+  const rater = r !== 'exec' ? r !== 'sup' || team().some(id => !noDaily(id, today())) : team().some(id => !noDaily(id, today()));
+  const t = curTab('eval', rater ? 'today' : repIds.length ? 'srep' : kpiIds.length ? 'kpi' : 'status');
   let h = `<div class="shead"><h2>هەڵسەنگاندن</h2>${owner && !Z.viewAs ? '<div class="tools"><button class="btn" data-a="go:set:tpl">پێوەرەکان</button></div>' : ''}</div>`;
-  h += tabs('eval', [...(rater ? [['today', 'هەڵسەنگاندنی ئەمڕۆ', evalBadge() || '']] : []), ...(repIds.length && KZS.sales ? [['srep', 'ڕاپۆرتی فرۆشتن', KZS.sales.badge() || '']] : []), ...(isBoss() ? [['status', 'دۆخی ئەمڕۆ']] : []), ['grid', 'خشتەی مانگ'], ['res', 'ئەنجامی مانگانە'], ...(ME() ? [['mine', 'هی خۆم']] : [])]);
+  h += tabs('eval', [...(rater ? [['today', 'هەڵسەنگاندنی ئەمڕۆ', evalBadge() || '']] : []), ...(repIds.length && KZS.sales ? [['srep', 'ڕاپۆرتی فرۆشتن', KZS.sales.badge() || '']] : []), ...(kpiIds.length && KZS.sales ? [['kpi', 'فۆرمی مانگانە', KZS.sales.kpiBadge() || '']] : []), ...(isBoss() ? [['status', 'دۆخی ئەمڕۆ']] : []), ['grid', 'خشتەی مانگ'], ['res', 'ئەنجامی مانگانە'], ...(ME() ? [['mine', 'هی خۆم']] : [])]);
   if (t === 'today') h += todayHTML();
   else if (t === 'status') h += statusHTML();
   else if (t === 'srep' && KZS.sales) h += KZS.sales.listHTML(repIds);
+  else if (t === 'kpi' && KZS.sales) h += KZS.sales.kpiListHTML(kpiIds);
   else if (t === 'grid') { const m = monOf('evg'); h += `<div class="row-bar">${monthNav('evg', m)}</div>` + gridHTML(ids, m); }
   else if (t === 'res') h += isBoss() ? resultsHTML() : teamResultsHTML(ids);
   else if (t === 'mine') h += myEvalHTML(true);
@@ -274,14 +286,14 @@ function teamResultsHTML(ids) {
 function evalBadge() {
   if (R() === 'emp' || (R() === 'exec' && !team().length)) return 0;
   const d = today(); if (!monthReady(d.slice(0, 7))) return 0;
-  return evaluees().filter(id => (infoOf(id, d) || {}).code === 'P' && !isRep(id, d) && !evalOf(id, d)).length;
+  return evaluees().filter(id => (infoOf(id, d) || {}).code === 'P' && !noDaily(id, d) && !evalOf(id, d)).length;
 }
 
 /* ---------- reminders on the home screen ---------- */
 function homeRemind() {
   if (R() === 'emp' || (R() === 'exec' && !team().length)) return '';
   const d = today(); if (!monthReady(d.slice(0, 7))) return '';
-  const ids = evaluees().filter(id => (infoOf(id, d) || {}).code === 'P' && !isRep(id, d) && !evalOf(id, d));
+  const ids = evaluees().filter(id => (infoOf(id, d) || {}).code === 'P' && !noDaily(id, d) && !evalOf(id, d));
   if (!ids.length) return '';
   const ends = ids.map(id => { const sh = C.shiftOf(Z.set, (A(id) || {}).sh); return C.toMin(sh.s) + C.shiftWork(sh) + (+sh.bm || 0); });
   const late = C.bNowMin(d) >= Math.min(...ends) - 30;
@@ -290,7 +302,7 @@ function homeRemind() {
 KZS.MOD.alerts.push(() => {
   if (Z.role !== 'owner' || Z.viewAs) return [];
   const y = C.addDays(today(), -1); if (!monthReady(y.slice(0, 7)) || C.isRest(Z.set, y)) return [];
-  const miss = people(y).filter(e => (infoOf(e.id, y) || {}).code === 'P' && !isRep(e.id, y) && !evalOf(e.id, y));
+  const miss = people(y).filter(e => (infoOf(e.id, y) || {}).code === 'P' && !noDaily(e.id, y) && !evalOf(e.id, y));
   return miss.length ? [{c: 'partial', t: `هەڵسەنگاندنی دوێنێ بۆ ${miss.length} کەس نەنووسراوە`, s: miss.map(e => e.n).join('، '), a: 'evDay:' + y, b: 'بینین'}] : [];
 });
 function homeEmp() {
@@ -410,5 +422,5 @@ KZS.reg({
     tplSave: () => tplSave()
   }
 });
-KZS.ev = {monthRes, evalScore, critsFor, fmt1, grTag, evaluees, isLocked, isRep, evalFor};
+KZS.ev = {monthRes, evalScore, critsFor, fmt1, grTag, evaluees, isLocked, isRep, isKpi, evalFor};
 })();
