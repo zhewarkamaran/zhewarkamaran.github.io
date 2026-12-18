@@ -41,23 +41,73 @@ function flags(i) {
 }
 const needsAction = i => !!(i && i.code === 'P' && (i.xIn || i.xOut || i.forgot || i.clock));
 
-/* ---------- location, once, at the moment of the press ---------- */
-function locate() {
+/* ---------- location, at the moment of the press ----------
+   The first fix indoors is often rough (hundreds of metres), so the phone is listened to for a few seconds and the best fix is kept;
+   it stops as soon as a fix puts the person inside the place. If the precise GPS gives nothing, a quick rough fix is tried.
+   A fix counts as inside when the place is within its own accuracy (up to 100 m) of the circle. */
+const GEO_K = () => 'kz_geo_' + Z.env;
+const geoMem = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem(GEO_K()) || '{}'); localStorage.setItem(GEO_K(), JSON.stringify(v)); } catch (e) {} return {}; };
+const inside = (g, p) => C.distM(g, p) - Math.min(p.acc || 0, 100) <= (+g.r || 150);
+function locate(g, wait = 10000) {
   return new Promise(res => {
-    if (!navigator.geolocation) return res({nogps: true});
-    navigator.geolocation.getCurrentPosition(p => res({lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy)}),
-      e => res({nogps: true, err: e.code}), {enableHighAccuracy: true, timeout: 15000, maximumAge: 0});
+    if (!navigator.geolocation) return res({nogps: true, err: 'none'});
+    let best = null, done = false, wid = null, t1 = null;
+    const finish = r => { if (done) return; done = true; if (wid != null) navigator.geolocation.clearWatch(wid); clearTimeout(t1); res(r); };
+    const take = p => { const r = {lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy)}; if (!best || r.acc < best.acc) best = r; if (best.acc <= 20 || (g && inside(g, best))) finish(best); };
+    const rough = () => navigator.geolocation.getCurrentPosition(p => { take(p); finish(best); }, e => finish(best || {nogps: true, err: e.code}), {enableHighAccuracy: false, maximumAge: 60000, timeout: 8000});
+    try { wid = navigator.geolocation.watchPosition(take, e => { if (e.code === 1) finish({nogps: true, err: 1}); }, {enableHighAccuracy: true, maximumAge: 0, timeout: wait}); } catch (e) { return rough(); }
+    t1 = setTimeout(() => { if (best) finish(best); else { if (wid != null) navigator.geolocation.clearWatch(wid); wid = null; rough(); } }, wait);
   });
 }
 async function stamp(pl) {   // pl: the person's place of work (a branch), '' = the factory
   const g = C.placeOf(Z.set, pl), rec = {t: TS(), c: Date.now(), dev: localDevice(), by: Z.uid, x: false};
   if (g && g.lat != null && g.lng != null) {
-    const p = await locate();
-    if (p.nogps) rec.nogps = true;
-    else { rec.lat = p.lat; rec.lng = p.lng; rec.acc = p.acc; rec.dist = Math.round(C.distM(g, p)); rec.x = rec.dist > (+g.r || 150); }
+    const p = await locate(g);
+    if (p.nogps) { rec.nogps = true; rec.gerr = p.err ?? ''; geoMem({err: p.err ?? 'x', at: Date.now()}); }
+    else { rec.lat = p.lat; rec.lng = p.lng; rec.acc = p.acc; rec.dist = Math.round(C.distM(g, p)); rec.x = !inside(g, p); geoMem({ok: Date.now()}); }
   }
   return rec;
 }
+
+/* «لۆکەیشن» on the home page, like the card that switches on notifications: shown until the phone gives a location */
+let geoPerm = '', geoBusy = false;
+function watchPerm() {
+  try { navigator.permissions && navigator.permissions.query({name: 'geolocation'}).then(st => { geoPerm = st.state; paint(); st.onchange = () => { geoPerm = st.state; paint(); }; }).catch(() => {}); } catch (e) {}
+}
+const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function geoHelp() {
+  return isIOS()
+    ? '<ol class="geo-steps"><li>Location Services داگیرسێنە: <bdi dir="ltr">Settings → Privacy &amp; Security → Location Services</bdi></li><li>لە هەمان لیست: <bdi dir="ltr">Safari Websites (or Chrome) → While Using the App</bdi></li><li>دواتر ئێرە «تاقیکردنەوە» دابگرە.</li></ol>'
+    : '<ol class="geo-steps"><li>لە سەرەوەی شاشەکە ڕایبکێشە بۆ خوارەوە و <bdi dir="ltr">Location</bdi> داگیرسێنە.</li><li>ڕێگە بە ئەپەکە بدە: <bdi dir="ltr">Settings → Apps → Chrome → Permissions → Location → Allow</bdi></li><li>دواتر ئێرە «تاقیکردنەوە» دابگرە.</li></ol>';
+}
+function geoCardHTML() {
+  if (isBoss() || Z.viewAs) return '';
+  const me = ME(); if (!me || !E(me)) return '';
+  const g = C.placeOf(Z.set, (A(me) || {}).pl || '');
+  if (!g || g.lat == null || g.lng == null) return '';
+  const m = geoMem(), errNow = m.err != null && !(m.ok && m.ok > (m.at || 0));
+  if (geoPerm === 'granted' && !errNow) return '';
+  if (!geoPerm && m.ok && !errNow) return '';
+  const btn = geoBusy ? '<button class="btn pri" disabled>شوێن دەپشکنرێت…</button>' : `<button class="btn pri" data-a="geoTest">${geoPerm === 'denied' || errNow ? 'تاقیکردنەوە' : 'چالاککردن'}</button>`;
+  let t, s, help = '';
+  if (geoPerm === 'denied' || m.err === 1) { t = 'لۆکەیشن بۆ ئەم ئەپە ڕێگەی پێنەدراوە'; s = 'بێ لۆکەیشن، هاتن و ڕۆیشتنت بە «بێ شوێن» تۆمار دەکرێت و پەسەندکردنی سەرپەرشتیاری دەوێت.'; help = geoHelp(); }
+  else if (errNow) { t = 'مۆبایلەکەت شوێنی نەدۆزییەوە'; s = 'لەوانەیە Location لە مۆبایلەکەت کوژابێتەوە. دایبگیرسێنە و تاقیی بکەرەوە.'; help = geoHelp(); }
+  else { t = 'لۆکەیشن لەسەر ئەم مۆبایلە چالاک بکە'; s = 'بۆ ئەوەی هاتن و ڕۆیشتنت لە کارگە ڕاستەوخۆ و بێ پەسەندکردن تۆمار بکرێت.'; }
+  return `<div class="banner geo-card"><div class="row-bar"><div><h3 style="margin:0">📍 ${t}</h3><p class="hint" style="margin:4px 0 0">${s}</p></div>${btn}</div>${help}</div>`;
+}
+async function geoTest() {
+  if (geoBusy) return;
+  const me = ME(), g = C.placeOf(Z.set, (A(me) || {}).pl || '');
+  geoBusy = true; paint(true);
+  const p = await locate(g && g.lat != null ? g : null, 12000);
+  geoBusy = false;
+  if (p.nogps) { geoMem({err: p.err ?? 'x', at: Date.now()}); toast(p.err === 1 ? 'ڕێگە بە لۆکەیشن نەدراوە؛ هەنگاوەکانی خوارەوە بکە' : 'شوێن نەدۆزرایەوە؛ Location داگیرسێنە و دووبارە تاقیبکەرەوە', true); }
+  else { geoMem({ok: Date.now()}); const d = g && g.lat != null ? Math.round(C.distM(g, p)) : null; toast(`✓ لۆکەیشن کار دەکات${d != null ? ` · ${d} مەتر لە ${g.n} (±${p.acc} م)` : ''}`); }
+  watchPerm(); paint(true);
+}
+const geoCss = document.createElement('style');
+geoCss.textContent = '.geo-card .row-bar{align-items:center}.geo-steps{margin:10px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.7}.geo-steps li{margin:2px 0}.geo-steps bdi{display:inline-block;font-size:13px;background:var(--soft);border-radius:6px;padding:0 6px}';
+document.head.appendChild(geoCss);
 let punching = '';
 async function punch(kind, date) {
   if (punching) return;
@@ -420,10 +470,12 @@ function empHome() {
 
 KZS.reg({
   views: {att: viewAtt},
-  homes: [{o: 1, f: empHome}, {o: 10, f: bossHome}, {o: 20, f: supHome}],
+  homes: [{o: 0.5, f: geoCardHTML}, {o: 1, f: empHome}, {o: 10, f: bossHome}, {o: 20, f: supHome}],
+  onStart: [watchPerm],
   badges: {att: () => { if (R() === 'emp' || Z.role === 'exec') return 0; const ids = isBoss() ? people().map(e => e.id) : team(); return ids.filter(id => needsAction(infoOf(id, today()))).length; }},
   acts: {
     punch: (k, d) => punch(k, typeof d === 'string' ? d : ''),
+    geoTest: () => geoTest(),
     attDay: (id, d) => openDay(id, d),
     setTime: (f, id, d) => setTime(f, id, d),
     editAtt: (id, d) => editAtt(id, d),
