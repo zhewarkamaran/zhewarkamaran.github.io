@@ -160,13 +160,23 @@ function resultsHTML() {
   let h = `<div class="row-bar">${monthNav('evr', m)}<div class="tools">${owner ? '<button class="btn" data-a="mresCalc">هەژمارکردن و پاشەکەوتکردنی ڕەشنووس</button><button class="btn pri" data-a="mresPub">بڵاوکردنەوەی هەموو</button>' : ''}<button class="btn" data-a="repGo:kpi">چاپ / Excel</button></div></div>`;
   if (!monthReady(m)) return h + '<p class="hint">دەهێنرێت…</p>';
   h += '<p class="hint">ئەنجامی هەر پێوەرێک = تێکڕای نمرەکانی ڕۆژانی ئامادەبوون × کێشەکەی. ئەگەر لە ناوەڕاستی مانگدا پۆست گۆڕابێت، هەر پۆستێک بەپێی ڕۆژەکانی خۆی دەژمێردرێت. دوای پەسەندکردن و بڵاوکردنەوە کارمەند دەیبینێت و تا 7 ڕۆژ مافی ناڕەزایی هەیە.</p>';
-  const rows = ids.map(id => { const live = monthRes(id, m), saved = Z.mres.get(`${m}_${id}`); return {id, live, saved}; }).sort((a, b) => (b.live.score ?? -1) - (a.live.score ?? -1));
+  const rows = ids.map(id => { const live = monthRes(id, m), saved = Z.mres.get(`${m}_${id}`); return {id, live, saved}; }).filter(x => !(x.saved && x.saved.src === 'excel' && x.live.score == null)).sort((a, b) => (b.live.score ?? -1) - (a.live.score ?? -1));
+  const arch = archHTML(m, rows);
+  if (!rows.length && arch) return h + arch;
   h += `<div class="scroll"><table class="tbl stack"><thead><tr><th>#</th><th>ناوی کارمەند</th><th>نمرەی کۆتایی (5)</th><th>ڕێژەی سەدی</th><th>پلە</th><th>ڕۆژی ئامادە</th><th>دۆخ</th><th></th></tr></thead><tbody>${rows.map((x, k) => {
     const s = x.saved, st = !s ? '<span class="tag">هێشتا پاشەکەوت نەکراوە</span>' : s.st === 'pub' ? `<span class="tag g">بڵاوکراوەتەوە</span>${s.app ? ' <span class="tag w">ناڕەزایی هەیە</span>' : ''}${s.rep ? ' <span class="tag">وەڵام دراوەتەوە</span>' : ''}` : '<span class="tag w">ڕەشنووس</span>';
     const pres = x.live.kpi ? x.live.present : x.live.segs.reduce((t, g) => t + g.present, 0);
     return `<tr><td class="n">${k + 1}</td><td>${esc(nameOf(x.id))}</td><td class="n"><b class="score" style="font-size:18px">${fmt1(x.live.score)}</b>${s && s.score != null && Math.abs(s.score - (x.live.score ?? 0)) > 0.005 ? `<br><small>پاشەکەوتکراو: ${fmt1(s.score)}</small>` : ''}</td><td class="n">${pct0(x.live.pct)}</td><td>${x.live.kpi ? '' : grTag(x.live.score)} <small>${esc(x.live.grade ? x.live.grade.n : '')}</small>${x.live.kpi ? ' <small class="hint">(فۆرمی مانگانە)</small>' : ''}</td><td class="n">${pres}</td><td>${st}</td><td><button class="btn sm" data-a="mresOpen:${m}:${x.id}">وردەکاری</button></td></tr>`;
   }).join('')}</tbody></table></div>`;
-  return h;
+  return h + arch;
+}
+/* results brought in from the old Excel KPI files (months before the app): saved in mres with src 'excel', shown read-only */
+function archHTML(m, rows) {
+  const shown = new Set(rows.map(x => x.id));
+  const L = [...Z.mres.values()].filter(x => x.m === m && x.src === 'excel' && !shown.has(x.emp)).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  if (!L.length) return '';
+  return `<h3 style="margin:16px 0 4px">ئەرشیفی ئەنجامەکان (لە Excel)</h3><p class="hint">ئەم نمرانە لە فایلی KPIی Excelەوە هێنراون، پێش ئەوەی ئەپەکە بەکاربێت. پێوەرەکانی ئەو کاتە جیاواز بوون و تەنها بۆ بینینن.</p>
+    <div class="scroll"><table class="tbl stack"><thead><tr><th>#</th><th>ناوی کارمەند</th><th>نمرەی کۆتایی (5)</th><th>ڕێژەی سەدی</th><th>پلە</th><th>ڕۆژی هەڵسەنگێندراو</th><th>سەرچاوە</th></tr></thead><tbody>${L.map((x, k) => `<tr><td class="n">${k + 1}</td><td>${esc(nameOf(x.emp))}</td><td class="n"><b class="score" style="font-size:18px">${fmt1(x.score)}</b></td><td class="n">${pct0(x.pct)}</td><td>${grTag(x.score)} <small>${esc(x.grade ? x.grade.n : '')}</small></td><td class="n">${x.days ?? '–'}</td><td><small>${esc(x.file || 'Excel')}</small>${x.note ? `<br><small class="hint">${esc(x.note)}</small>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function mresDetailHTML(id, m, res) {
   if (res.kpi && KZS.sales) return KZS.sales.kpiViewHTML(id, m, res.form);
