@@ -177,8 +177,10 @@ function dayInfo({e, date, att, leaves, set, today, nowTs}) {
     const sched = rest ? 0 : Math.max(0, shiftWork(sh) - lv.hours);
     out.sched = sched;
     if (!rest) {
-      const late = Math.max(0, Math.floor(tin - s));
-      const early = tout != null ? Math.max(0, Math.floor(en - tout)) : 0;
+      /* minutes of work missed at the start and at the end: the break is not work, so it is not counted as lateness or leaving early */
+      const brk = (x, y) => sh.bs && +sh.bm ? Math.max(0, Math.min(y, toMin(sh.bs) + (+sh.bm)) - Math.max(x, toMin(sh.bs))) : 0;
+      const late = Math.max(0, Math.floor(tin - s - brk(s, tin)));
+      const early = tout != null ? Math.max(0, Math.floor(en - tout - brk(tout, en))) : 0;
       let cover = lv.hours;
       const lateU = Math.max(0, late - cover); cover = Math.max(0, cover - late);
       const earlyU = Math.max(0, early - cover);
@@ -212,9 +214,11 @@ function punct(i, set) {
   if (!i) return null;
   if (i.code === 'A') return 0;
   if (i.code !== 'P' || i.rest) return null;
-  const [a, b, c] = set.punct || DEF.punct, L = i.lateU || 0;
+  const [a, b, c] = set.punct || DEF.punct;
+  /* with an approved hourly leave, the minutes beyond the leave (coming later or going earlier) are scored like lateness */
+  const L = (i.lateU || 0) + (i.hourly > 0 ? i.earlyU || 0 : 0);
   let s = L <= 0 ? 5 : L <= a ? 4 : L <= b ? 3 : L <= c ? 2 : 1;
-  if ((i.earlyU || 0) > 0) s = 1;
+  if (!(i.hourly > 0) && (i.earlyU || 0) > 0) s = 1;
   return s;
 }
 const CODE = {P: '√', L: 'ز', R: 'پ', A: 'X', W: '…', '': ''};
