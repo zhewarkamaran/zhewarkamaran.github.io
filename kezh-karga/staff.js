@@ -209,6 +209,7 @@ const NAV = [
   {id: 'voice', l: 'سکاڵا و پێشنیار', lm: 'سکاڵا', i: '✉'},
   {id: 'ann', l: 'ڕاگەیاندن', i: '✦'},
   {id: 'org', l: 'هەیکەلی کارگە', lm: 'هەیکەل', i: '⧉'},
+  {id: 'inv', l: 'جەردی کەلوپەل', lm: 'جەرد', i: '▦', only: 'inv'},
   {id: 'rep', l: 'ڕاپۆرتەکان', i: '▤', only: 'bossup'},
   {id: 'me', l: 'پرۆفایلی من', lm: 'پرۆفایل', i: '☺', only: 'staff'},
   {id: 'set', l: 'ڕێکخستنەکان', lm: 'ڕێکخستن', i: '⚙', only: 'owner'}
@@ -220,6 +221,7 @@ function navOK(n) {
   if (n.only === 'bossup') return r !== 'emp';
   if (n.only === 'staff') return r === 'emp' || r === 'sup';
   if (n.only === 'owner') return r === 'owner';
+  if (n.only === 'inv') return r === 'owner' || r === 'exec' || !!(MOD.invMine && MOD.invMine());   // the asset count: managers, and whoever counts a room now
   return true;
 }
 const label = n => (isBoss() && n.lb) || (isSup() && n.ls) || n.l;
