@@ -170,13 +170,14 @@ function resultsHTML() {
   }).join('')}</tbody></table></div>`;
   return h + arch;
 }
-/* results brought in from the old Excel KPI files (months before the app): saved in mres with src 'excel', shown read-only */
+/* results brought in from the old Excel KPI files (months before the app): saved in mres with src 'excel', shown read-only;
+   someone who left before the app keeps only a name (n) and an emp id that is no one's */
 function archHTML(m, rows) {
   const shown = new Set(rows.map(x => x.id));
   const L = [...Z.mres.values()].filter(x => x.m === m && x.src === 'excel' && !shown.has(x.emp)).sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
   if (!L.length) return '';
   return `<h3 style="margin:16px 0 4px">ئەرشیفی ئەنجامەکان (لە Excel)</h3><p class="hint">ئەم نمرانە لە فایلی KPIی Excelەوە هێنراون، پێش ئەوەی ئەپەکە بەکاربێت. پێوەرەکانی ئەو کاتە جیاواز بوون و تەنها بۆ بینینن.</p>
-    <div class="scroll"><table class="tbl stack"><thead><tr><th>#</th><th>ناوی کارمەند</th><th>نمرەی کۆتایی (5)</th><th>ڕێژەی سەدی</th><th>پلە</th><th>ڕۆژی هەڵسەنگێندراو</th><th>سەرچاوە</th></tr></thead><tbody>${L.map((x, k) => `<tr><td class="n">${k + 1}</td><td>${esc(nameOf(x.emp))}</td><td class="n"><b class="score" style="font-size:18px">${fmt1(x.score)}</b></td><td class="n">${pct0(x.pct)}</td><td>${grTag(x.score)} <small>${esc(x.grade ? x.grade.n : '')}</small></td><td class="n">${x.days ?? '–'}</td><td><small>${esc(x.file || 'Excel')}</small>${x.note ? `<br><small class="hint">${esc(x.note)}</small>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+    <div class="scroll"><table class="tbl stack"><thead><tr><th>#</th><th>ناوی کارمەند</th><th>نمرەی کۆتایی (5)</th><th>ڕێژەی سەدی</th><th>پلە</th><th>ڕۆژی هەڵسەنگێندراو</th><th>سەرچاوە</th></tr></thead><tbody>${L.map((x, k) => `<tr><td class="n">${k + 1}</td><td>${esc(x.n || nameOf(x.emp))}</td><td class="n"><b class="score" style="font-size:18px">${fmt1(x.score)}</b></td><td class="n">${pct0(x.pct)}</td><td>${grTag(x.score)} <small>${esc(x.grade ? x.grade.n : '')}</small></td><td class="n">${x.days ?? '–'}</td><td><small>${esc(x.file || 'Excel')}</small>${x.note ? `<br><small class="hint">${esc(x.note)}</small>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function mresDetailHTML(id, m, res) {
   if (res.kpi && KZS.sales) return KZS.sales.kpiViewHTML(id, m, res.form);
