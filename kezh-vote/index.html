@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>دەنگدان بۆ کارمەندی ساڵ · خۆماڵی کەژ</title>
+<link rel="icon" href="../kezh-karga/icons/favicon-32.png">
+<style>
+/* خۆماڵی کەژ — secret vote for the employee of the year. Each committee member gets a personal link (#t=…); only the factory manager makes the links and sees the result (#admin). */
+@font-face{font-family:Rudaw;src:url(../kezh-karga/rudaw.ttf) format("truetype");font-display:swap}
+:root{color-scheme:light;--g:#414f3e;--g2:#2f3a2d;--cr:#e7e1b1;--bg:#f4f2e9;--card:#fff;--ink:#1c251b;--mut:#5b6657;--line:#e1ddcc;--soft:#ebe8d8;--prep:#bd820f;--done:#2e7d45;--cancel:#b3372a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Rudaw,"Noto Naskh Arabic",Tahoma,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 55%,var(--cr));outline-offset:2px}
+.top{background:var(--g);color:var(--cr)}
+.top .w{max-width:760px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 18px 16px;display:flex;align-items:center;gap:12px}
+.top img{width:46px;height:46px;border-radius:12px;background:var(--cr);object-fit:cover}
+.top h1{margin:0;font-size:20px;font-weight:normal;line-height:1.3}
+.top small{opacity:.8}
+main{max-width:760px;margin:auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.box h2{margin:0 0 6px;font-size:19px;font-weight:normal}
+.box h3{margin:0 0 8px;font-size:17px;font-weight:normal}
+.hint{color:var(--mut);font-size:14.5px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 16px;min-height:46px}
+.btn.pri{background:var(--g);color:var(--cr);border-color:var(--g)}
+.btn.sm{min-height:36px;padding:3px 12px;font-size:14px;border-radius:10px}
+.btn.warn{color:var(--cancel)}
+.btn:disabled{opacity:.55;cursor:default}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.wide{width:100%}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:46px;font-size:16px;width:100%}
+textarea{min-height:120px;resize:vertical;line-height:1.7}
+label.l{display:block;font-size:14px;color:var(--mut);margin:0 0 4px}
+.fld{margin-bottom:14px}
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:6px 0 14px}
+.cand{position:relative}
+.cand input{position:absolute;opacity:0;pointer-events:none}
+.cand span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:54px;border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card);font-size:16.5px;line-height:1.4}
+.cand input:checked+span{border-color:var(--g);background:var(--g);color:var(--cr)}
+.cand input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--g) 55%,var(--cr))}
+.note{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px;margin:0 0 14px}
+.ok{border-color:color-mix(in srgb,var(--done) 45%,var(--line))}
+.err{border-color:color-mix(in srgb,var(--cancel) 45%,var(--line))}
+.big{font-size:42px;line-height:1;margin:6px 0 10px;color:var(--done)}
+.chk{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}
+.chk input{width:20px;height:20px;min-height:0;flex:0 0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.vl{display:grid;gap:8px}
+.vr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.vr b{font-weight:normal;font-size:16.5px;flex:1 1 140px}
+.tag{font-size:13px;border-radius:99px;padding:1px 10px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.g{color:var(--done);border-color:color-mix(in srgb,var(--done) 40%,var(--line))}
+.res{display:grid;gap:10px}
+.rr{border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.rr.win{border-color:var(--prep);box-shadow:0 0 0 2px color-mix(in srgb,var(--prep) 35%,transparent)}
+.rr .h{display:flex;align-items:center;gap:10px}
+.rr .h b{font-weight:normal;font-size:18px;flex:1}
+.rr .n{font-size:20px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--g)}
+.why{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.why li{background:var(--soft);border-radius:10px;padding:6px 10px;font-size:15px;white-space:pre-wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));background:var(--g2);color:var(--cr);border-radius:12px;padding:8px 16px;z-index:9;max-width:92vw}
+.toast.e{background:var(--cancel);color:#fff}
+.cnt{font-size:13px;color:var(--mut);text-align:left}
+</style>
+</head>
+<body>
+<header class="top"><div class="w"><img src="../kezh-karga/logo.jpg" alt=""><div><h1 id="hT">کارمەندی ساڵ</h1><small>خۆماڵی کەژ · دەنگدانی نهێنی</small></div></div></header>
+<main id="app"><div class="box"><p class="hint" style="margin:0">ئامادە دەکرێت…</p></div></main>
+<div class="toast" id="toast" hidden></div>
+<script src="../kezh-karga/firebase-config.js"></script>
+<script src="../kezh-karga/vendor/firebase-app-compat.js"></script>
+<script src="../kezh-karga/vendor/firebase-auth-compat.js"></script>
+<script src="../kezh-karga/vendor/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const te = new TextEncoder();
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const tok = (n = 24) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); };
+const fmtD = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '';
+const today = () => { const d = new Date(Date.now() + 3 * 3600e3); return d.toISOString().slice(0, 10); };   // Iraq time
+let tT; const toast = (m, e) => { const t = $('#toast'); t.textContent = m; t.className = 'toast' + (e ? ' e' : ''); t.hidden = false; clearTimeout(tT); tT = setTimeout(() => t.hidden = true, e ? 5000 : 2600); };
+const app = $('#app');
+const ENV = window.KEZH_ENV === 'test' ? 'test' : 'live';
+const DEF_COMMITTEE = ['کاک بینەر', 'کاک ڕاستگۆ', 'ژێوار', 'کاک چۆمان', 'سەنا', 'گوڵان'];
+
+/* the store: Firebase, or a stand-in given by a test page */
+let db, auth = null, TS;
+if (window.KV_TEST_DB) { db = window.KV_TEST_DB; TS = () => Date.now(); }
+else {
+  const fb = firebase.initializeApp(window.FIREBASE_CONFIG, 'kezh-staff');   // same name as the staff app, so the factory manager is already signed in here
+  db = fb.firestore(); auth = fb.auth(); TS = () => firebase.firestore.FieldValue.serverTimestamp();
+}
+const P = p => `hr/${ENV}/${p}`;
+const doc = p => db.doc(P(p));
+const col = p => db.collection(P(p));
+const ms = v => v && typeof v.toMillis === 'function' ? v.toMillis() : v;
+
+const hash = location.hash.slice(1);
+const params = new URLSearchParams(hash.replace(/^admin&?/, ''));
+
+/* ======================= a committee member votes ======================= */
+async function voteStart(t) {
+  if (!t || t.length < 16) return msg('بەستەرەکە تەواو نییە', 'تکایە بەستەرەکە وەک خۆی بکەرەوە کە بۆت نێردراوە.', true);
+  let h, T, B;
+  try { h = await sha(t); T = await doc('eoyt/' + h).get(); }
+  catch (e) { return msg('نەتوانرا بکرێتەوە', 'ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدە.', true); }
+  if (!T.exists) return msg('ئەم بەستەرە دروست نییە', 'لەوانەیە بەستەرەکە کۆن بێت. داوای بەستەرێکی نوێ لە بەڕێوەبەری کارگە بکە.', true);
+  const d = T.data();
+  $('#hT').textContent = d.title || 'کارمەندی ساڵ';
+  try { B = await doc('eoyb/' + h).get(); } catch (e) { B = null; }
+  if (B && B.exists) { const b = B.data(); return done(d, (d.cands.find(c => c.id === b.c) || {}).n || ''); }
+  if (!d.open) return msg('دەنگدان داخراوە', 'کاتی دەنگدان تەواو بووە.', true);
+  app.innerHTML = `<div class="box">
+      <h2>بەڕێز ${esc(d.n)}، سڵاو</h2>
+      <p style="margin:0 0 8px">تۆ ئەندامی لیژنەی هەڵبژاردنی <b>${esc(d.title || 'کارمەندی ساڵ')}</b>یت. تکایە یەک کارمەند هەڵبژێرە کە بە بۆچوونی تۆ لە ساڵی ${esc(d.y)}دا شایەنی ئەم ناونیشانەیە، و هۆکارەکەی بنووسە.</p>
+      <p class="note">🔒 دەنگەکەت نهێنییە: ناوی تۆ لە ئەنجامەکاندا دەرناکەوێت و کەسی تری لیژنە نازانێت دەنگت بە کێ داوە.${d.due ? `<br>دوا ڕۆژی دەنگدان: <b>${fmtD(d.due)}</b>` : ''}</p>
+    </div>
+    <form class="box" id="vf" novalidate>
+      <h3>دەنگەکەت بۆ کێیە؟</h3>
+      <div class="cands" role="radiogroup" aria-label="کارمەندەکان">${d.cands.map(c => `<label class="cand"><input type="radio" name="c" value="${esc(c.id)}"><span>${esc(c.n)}</span></label>`).join('')}</div>
+      <div class="fld"><label class="l" for="why">بۆچی؟ (لانیکەم یەک دوو ڕستە)</label><textarea id="why" maxlength="1500" placeholder="نموونە: هەموو ساڵ بە وردی کاری کرد، هاوکاری هاوڕێکانی دەکرد، و بەرهەمەکەی…"></textarea><div class="cnt" id="cnt">0 / 1500</div></div>
+      <button class="btn pri wide" type="submit" id="go">ناردنی دەنگ</button>
+      <p class="hint" style="margin:8px 0 0">دوای ناردن دەنگەکە ناگۆڕدرێت.</p>
+    </form>`;
+  $('#why').addEventListener('input', e => $('#cnt').textContent = `${e.target.value.length} / 1500`);
+  $('#vf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const c = ($('input[name=c]:checked') || {}).value, why = $('#why').value.trim();
+    if (!c) return toast('تکایە کارمەندێک هەڵبژێرە', true);
+    if (why.length < 10) { $('#why').focus(); return toast('تکایە هۆکارەکە بنووسە', true); }
+    const name = (d.cands.find(x => x.id === c) || {}).n;
+    if (!confirm(`دەنگەکەت بۆ «${name}» دەنێردرێت و دواتر ناگۆڕدرێت. دڵنیایت؟`)) return;
+    $('#go').disabled = true;
+    try { await doc('eoyb/' + h).set({y: d.y, c, why: why.slice(0, 1500), at: TS()}); done(d, name); }
+    catch (er) { $('#go').disabled = false; console.error(er); toast(er && er.code === 'permission-denied' ? 'دەنگەکە وەرنەگیرا؛ لەوانەیە پێشتر دەنگت دابێت یان دەنگدان داخرابێت.' : 'نەنێردرا؛ ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدە.', true); }
+  });
+}
+function done(d, name) {
+  app.innerHTML = `<div class="box ok" style="text-align:center"><div class="big">✓</div><h2>سوپاس، دەنگەکەت وەرگیرا</h2>${name ? `<p style="margin:0">دەنگت دا بە <b>${esc(name)}</b>.</p>` : ''}<p class="hint">ئەنجام لە ئاهەنگی کۆتایی ساڵدا ڕادەگەیەنرێت.</p></div>`;
+}
+function msg(t, s, bad) { app.innerHTML = `<div class="box${bad ? ' err' : ''}"><h2>${esc(t)}</h2><p class="hint" style="margin:0">${esc(s)}</p></div>`; }
+
+/* ======================= the factory manager: links, who has voted, result ======================= */
+const Y = () => +(params.get('y') || new Date().getFullYear());
+let A = {y: Y(), cfg: null, votes: [], dir: {}, hide: []};
+async function adminStart() {
+  $('#hT').textContent = 'کارمەندی ساڵ · بەڕێوەبردن';
+  if (auth) { await new Promise(r => { const u = auth.onAuthStateChanged(x => { u(); r(x); }); }); if (!auth.currentUser) return msg('سەرەتا بچۆ ژوورەوە', 'ئەم پەڕەیە تەنها بۆ بەڕێوەبەری کارگەیە. لەسەر هەمان وێبگەڕ بەشی کارمەندان بکەرەوە و بچۆ ژوورەوە، پاشان ئەم پەڕەیە نوێ بکەرەوە.', true); }
+  await load();
+}
+async function load() {
+  try {
+    const c = await doc('eoy/' + A.y).get();
+    A.cfg = c.exists ? c.data() : null;
+    A.votes = A.cfg ? (await col('eoyb').where('y', '==', A.y).get()).docs.map(x => Object.assign({h: x.id}, x.data())) : [];
+    if (!A.cfg) { const dr = await doc('meta/dir').get(); A.dir = dr.exists ? (dr.data().e || {}) : {}; const st = await doc('meta/settings').get(); A.hide = st.exists ? (st.data().orgHide || []) : []; }
+  } catch (e) { console.error(e); return msg('دەسەڵات نییە', 'ئەم پەڕەیە تەنها بۆ بەڕێوەبەری کارگەیە (یان یاساکانی پاراستن هێشتا دانەنراون).', true); }
+  A.cfg ? dash() : setup();
+}
+function setup() {
+  const L = Object.entries(A.dir).filter(([, d]) => d && d.on && d.d && d.d !== 'mgmt').map(([id, d]) => ({id, n: d.n})).sort((a, b) => a.n.localeCompare(b.n, 'ckb'));
+  const due = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
+  app.innerHTML = `<div class="box"><h2>دروستکردنی دەنگدان</h2><p class="hint" style="margin:0">بۆ هەر ئەندامێکی لیژنە بەستەرێکی تایبەت دروست دەکرێت. هەر بەستەرێک تەنها یەک جار دەنگ دەدات. ناوی دەنگدەر لە ئەنجامدا پیشان نادرێت.</p></div>
+    <div class="box">
+      <div class="fld"><label class="l" for="aT">ناونیشان</label><input id="aT" value="کارمەندی ساڵی ${A.y}" maxlength="80"></div>
+      <div class="fld"><label class="l" for="aD">دوا ڕۆژی دەنگدان</label><input id="aD" type="date" value="${due}"></div>
+      <h3>پاڵێوراوەکان</h3><p class="hint" style="margin:-4px 0 8px">ئەوانەی دەتەوێت لە لیستەکەدا بن هەڵبژێرە.</p>
+      <div class="grid" id="aC">${L.map(x => `<label class="chk"><input type="checkbox" value="${esc(x.id)}" data-n="${esc(x.n)}"${A.hide.includes(x.id) ? '' : ' checked'}> ${esc(x.n)}</label>`).join('') || '<p class="hint">لیستی کارمەندان نەهێنرا.</p>'}</div>
+      <h3 style="margin-top:16px">ئەندامانی لیژنە (هەر ناوێک لە دێڕێک)</h3>
+      <textarea id="aM" style="min-height:170px">${DEF_COMMITTEE.join('\n')}</textarea>
+      <button class="btn pri wide" id="aGo" style="margin-top:14px">دروستکردنی بەستەرەکان</button>
+    </div>`;
+  $('#aGo').onclick = create;
+}
+async function create() {
+  const title = $('#aT').value.trim() || `کارمەندی ساڵی ${A.y}`, due = $('#aD').value;
+  const cands = $$('#aC input:checked').map(i => ({id: i.value, n: i.dataset.n}));
+  const mem = [...new Set($('#aM').value.split('\n').map(s => s.trim()).filter(Boolean))].slice(0, 30);
+  if (cands.length < 2) return toast('لانیکەم دوو پاڵێوراو هەڵبژێرە', true);
+  if (!mem.length) return toast('ناوی ئەندامانی لیژنە بنووسە', true);
+  $('#aGo').disabled = true;
+  const links = [];
+  for (const n of mem) { const t = tok(); links.push({n, t, h: await sha(t)}); }
+  const ids = cands.map(c => c.id);
+  const b = db.batch();
+  b.set(doc('eoy/' + A.y), {y: A.y, title, due, open: true, cands, links, at: TS()});
+  for (const l of links) b.set(doc('eoyt/' + l.h), {y: A.y, n: l.n, title, due, open: true, cands, ids});
+  try { await b.commit(); toast('بەستەرەکان دروست کران'); await load(); }
+  catch (e) { console.error(e); $('#aGo').disabled = false; toast('دروست نەکرا: ' + (e.code || e.message), true); }
+}
+const linkOf = t => `${location.origin}${location.pathname}#t=${t}`;
+const waText = (l, c) => `سڵاو ${l.n}،\nتۆ ئەندامی لیژنەی هەڵبژاردنی «${c.title}»یت. تکایە لەم بەستەرەوە دەنگەکەت بدە (نهێنییە و تەنها یەک جار بەکاردێت)${c.due ? `، تا ${fmtD(c.due)}` : ''}:\n${linkOf(l.t)}\n\nسوپاس — ژێوار`;
+function dash() {
+  const c = A.cfg, voted = new Set(A.votes.map(v => v.h)), all = c.links.length, n = c.links.filter(l => voted.has(l.h)).length;
+  const showRes = !c.open || n === all || A.peek;
+  app.innerHTML = `<div class="box"><div class="row"><div><h2>${esc(c.title)}</h2><p class="hint" style="margin:0">${c.open ? `دەنگدان کراوەیە${c.due ? ` · دوا ڕۆژ ${fmtD(c.due)}` : ''}` : 'دەنگدان داخراوە'} · ${n} لە ${all} دەنگیان داوە</p></div>
+      <div><button class="btn sm" id="aRe">نوێکردنەوە</button> <button class="btn sm${c.open ? ' warn' : ''}" id="aOpen">${c.open ? 'داخستنی دەنگدان' : 'کردنەوەی دووبارە'}</button></div></div></div>
+    <div class="box"><h3>بەستەرەکان</h3><p class="hint" style="margin:-4px 0 10px">بۆ هەر کەسێک بەستەری خۆی بنێرە. «کۆپی» یان «واتساپ» دابگرە و خۆت بینێرە.</p>
+      <div class="vl">${c.links.map((l, i) => `<div class="vr"><b>${esc(l.n)}</b>${voted.has(l.h) ? '<span class="tag g">✓ دەنگی دا</span>' : '<span class="tag">چاوەڕێ</span>'}<button class="btn sm" data-cp="${i}">کۆپی</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waText(l, c))}">واتساپ</a></div>`).join('')}</div></div>
+    <div class="box"><h3>ئەنجام</h3>${showRes ? resHTML() : `<p class="hint">ئەنجام دوای ئەوەی هەموو لیژنە دەنگیان دا (یان دەنگدان داخرا) لێرە دەردەکەوێت، بۆ ئەوەی کەس پێش کۆتایی نەیبینێت.</p><button class="btn sm" id="aPeek">پیشاندانی ئێستا</button>`}</div>
+    <div class="box"><button class="btn sm warn" id="aDel">سڕینەوەی ئەم دەنگدانە و دەستپێکردنەوە</button></div>`;
+  $$('[data-cp]').forEach(b => b.onclick = async () => { const l = c.links[+b.dataset.cp]; try { await navigator.clipboard.writeText(waText(l, c)); toast('کۆپی کرا'); } catch (e) { prompt('کۆپی بکە:', linkOf(l.t)); } });
+  $('#aRe').onclick = load;
+  $('#aOpen').onclick = toggle;
+  $('#aDel').onclick = wipe;
+  if ($('#aPeek')) $('#aPeek').onclick = () => { if (confirm('ئەنجام پێش کۆتایی دەبینیت. بەردەوام بیت؟')) { A.peek = true; dash(); } };
+}
+function resHTML() {
+  const c = A.cfg, by = new Map(c.cands.map(x => [x.id, {n: x.n, v: 0, why: []}]));
+  for (const v of A.votes) { const r = by.get(v.c); if (r) { r.v++; r.why.push(v.why); } }
+  const L = [...by.values()].filter(r => r.v).sort((a, b) => b.v - a.v || a.n.localeCompare(b.n, 'ckb'));
+  if (!L.length) return '<p class="hint">هێشتا هیچ دەنگێک نەدراوە.</p>';
+  const tot = A.votes.length, top = L[0].v, tie = L.filter(r => r.v === top).length > 1;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  return `${tie ? '<p class="note">یەکسانی هەیە لە یەکەمدا؛ بڕیاری کۆتایی بە لیژنە یان بە تۆیە.</p>' : ''}<div class="res">${L.map(r => `<div class="rr${r.v === top && !tie ? ' win' : ''}"><div class="h"><b>${r.v === top && !tie ? '🏆 ' : ''}${esc(r.n)}</b><span class="n">${r.v}</span><span class="hint">دەنگ</span></div><div class="bar"><i style="width:${Math.round(r.v / tot * 100)}%"></i></div><ul class="why">${shuffle(r.why).map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>`).join('')}</div><p class="hint" style="margin:10px 0 0">هۆکارەکان بێ ناو و بە ڕیزی هەڕەمەکی پیشان دەدرێن.</p>`;
+}
+async function toggle() {
+  const c = A.cfg, open = !c.open, b = db.batch();
+  b.update(doc('eoy/' + A.y), {open});
+  for (const l of c.links) b.update(doc('eoyt/' + l.h), {open});
+  try { await b.commit(); toast(open ? 'دەنگدان کرایەوە' : 'دەنگدان داخرا'); await load(); } catch (e) { toast('نەکرا: ' + (e.code || e.message), true); }
+}
+async function wipe() {
+  if (!confirm('هەموو بەستەرەکان و هەموو دەنگەکان دەسڕدرێنەوە و ناگەڕێنەوە. دڵنیایت؟')) return;
+  const c = A.cfg, b = db.batch();
+  for (const l of c.links) { b.delete(doc('eoyt/' + l.h)); b.delete(doc('eoyb/' + l.h)); }
+  b.delete(doc('eoy/' + A.y));
+  try { await b.commit(); toast('سڕایەوە'); A.peek = false; await load(); } catch (e) { toast('نەکرا: ' + (e.code || e.message), true); }
+}
+
+if (/^admin/.test(hash)) adminStart(); else voteStart(params.get('t') || '');
+window.addEventListener('hashchange', () => location.reload());
+})();
+</script>
+</body>
+</html>
